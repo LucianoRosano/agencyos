@@ -42,8 +42,9 @@ export async function ensureDocText(f: FileRow, opts: { force?: boolean } = {}):
     try {
       ({ text, pages } = await extractDocument(await getStorage().get(f.storageKey), f.mime, f.name));
       if (countWords(text) < 5) status = "empty";
-    } catch {
+    } catch (e) {
       status = "error";
+      console.error(`[cerebro] no se pudo leer el archivo ${f.id}:`, e instanceof Error ? e.message : e);
     }
   }
   const a = status === "ready" ? analyzeText(text) : { words: countWords(text), summary: [] as string[], facts: [] };

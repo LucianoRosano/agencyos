@@ -33,9 +33,10 @@ export function makePdf(pages: string[][]): Buffer {
   return build(pages.map((lines) => ["BT", "/F1 11 Tf", "15 TL", "56 780 Td", ...lines.map((l) => `(${esc(l)}) Tj T*`), "ET"].join("\n")));
 }
 
-/** Una página sin texto (solo un rectángulo): como un PDF escaneado. `seed` cambia el dibujo (archivos distintos). */
-export function blankPdf(seed = 0): Buffer {
-  return build([`0.8 g 56 ${500 + (seed % 200)} 480 280 re f`]);
+/** Una página sin texto (solo un rectángulo): como un PDF escaneado. `seed` hace cada archivo distinto (sin duplicados). */
+export function blankPdf(seed: number | string = 0): Buffer {
+  const n = typeof seed === "number" ? seed : [...seed].reduce((a, c) => a + c.charCodeAt(0), 0);
+  return build([`% ${String(seed).replace(/[\r\n]/g, " ")}\n0.8 g 56 ${500 + (n % 200)} 480 280 re f`]);
 }
 
 /** Contrato de ejemplo (2 páginas) con fechas, montos, CUIT, email, teléfono y web: lo usan la integración y la e2e. */

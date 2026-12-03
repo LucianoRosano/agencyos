@@ -17,7 +17,7 @@ test("Cerebro: subir PDFs como información, leerlos, preguntarles y buscar dent
   await expect(async () => {
     await input.setInputFiles([
       { name, mimeType: "application/pdf", buffer: contractPdf(tag) },
-      { name: scan, mimeType: "application/pdf", buffer: blankPdf(tag.length) },
+      { name: scan, mimeType: "application/pdf", buffer: blankPdf(tag) },
     ]);
     await expect(page.getByTestId("doc-upload").getByRole("listitem").first()).toBeVisible({ timeout: 3000 });
   }).toPass({ timeout: 20_000 });
@@ -67,7 +67,7 @@ test("Cerebro: subir PDFs como información, leerlos, preguntarles y buscar dent
   // Guardar el resumen como nota (con enlace al documento)
   await page.getByRole("button", { name: "Guardar como nota" }).click();
   await expect(page).toHaveURL(/\/notas\/[0-9a-f-]{36}/, { timeout: 15_000 });
-  await expect(page.getByText(`Resumen: Contrato ${tag}`).first()).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Título de la nota" })).toHaveValue(`Resumen: Contrato ${tag}`);
 
   // El escaneado explica por qué no tiene texto
   await page.goto("/cerebro/documentos");

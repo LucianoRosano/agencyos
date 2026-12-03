@@ -1,3 +1,4 @@
+/// <reference path="./pdfjs-worker.d.ts" />
 /**
  * Extracción de texto para el Cerebro: PDF (pdf.js), Word .docx (XML dentro del ZIP), texto, Markdown, CSV, HTML y JSON.
  * Sin servicios externos. Los demás formatos (imágenes, planillas, zip) se indexan solo por nombre y descripción.
@@ -29,6 +30,9 @@ export function htmlToText(html: string) {
 
 async function pdfText(buf: Buffer): Promise<{ text: string; pages: number }> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  // En el servidor pdf.js trabaja sin hilo aparte («worker» falso): cargarlo antes deja `globalThis.pdfjsWorker` listo y
+  // evita que lo busque por una ruta relativa que no existe una vez empaquetado (Next) o copiado (standalone).
+  await import("pdfjs-dist/legacy/build/pdf.worker.mjs");
   const task = pdfjs.getDocument({ data: new Uint8Array(buf), disableFontFace: true, useSystemFonts: false, verbosity: 0 });
   const doc = await task.promise;
   const pages = doc.numPages;
