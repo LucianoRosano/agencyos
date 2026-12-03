@@ -8,11 +8,11 @@ export function Progress({
 }: {
   value: number;
   className?: string;
-  tone?: "gradient" | "warning" | "success";
+  tone?: "gradient" | "warning" | "success" | "danger";
   label?: string;
 }) {
   const v = Math.max(0, Math.min(100, Math.round(value)));
-  const fill = tone === "gradient" ? "bg-[image:var(--gradient)]" : tone === "warning" ? "bg-warning" : "bg-success";
+  const fill = tone === "gradient" ? "bg-[image:var(--gradient)]" : tone === "warning" ? "bg-warning" : tone === "danger" ? "bg-danger" : "bg-success";
   return (
     <div
       className={cn("h-1.5 w-full overflow-hidden rounded-full bg-surface-3", className)}

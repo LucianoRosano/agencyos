@@ -28,7 +28,9 @@ describe("servidor MCP", () => {
     const { client } = await connect(token);
 
     const tools = await client.listTools();
-    expect(tools.tools.map((t) => t.name)).toEqual(expect.arrayContaining(["ver_hoy", "crear_tarea", "registrar_decision", "proponer_cambio"]));
+    expect(tools.tools.map((t) => t.name)).toEqual(
+      expect.arrayContaining(["ver_hoy", "crear_tarea", "registrar_decision", "proponer_cambio", "leer_documento", "salud_clientes"]),
+    );
 
     const hoy = await client.callTool({ name: "ver_hoy", arguments: {} });
     expect(hoy.isError).toBeFalsy();
@@ -125,5 +127,15 @@ describe("servidor MCP · fechas escritas y abonos", () => {
     const doc = JSON.parse(textOf(await client.callTool({ name: "leer_documento", arguments: { id: file.id } })));
     expect(doc.datos).toEqual(expect.arrayContaining([{ tipo: "date", valor: "15/03/2027", fecha: "2027-03-15" }]));
     expect(doc.texto).toContain("Panadería La Espiga");
+
+    // Salud de clientes: el prospecto no se mide; al pasar a activo aparece con su puntaje y motivos
+    const { setClientStatus } = await import("@agencyos/modules/crm/service");
+    expect(JSON.parse(textOf(await client.callTool({ name: "salud_clientes", arguments: {} })))).toEqual([]);
+    await setClientStatus(owner, c.id, "active");
+    const health = JSON.parse(textOf(await client.callTool({ name: "salud_clientes", arguments: { cliente_id: c.id } })));
+    expect(health).toHaveLength(1);
+    expect(health[0]).toMatchObject({ cliente: "Cliente MCP", enlace: `/crm/clientes/${c.id}` });
+    expect(health[0].puntaje).toBeGreaterThanOrEqual(0);
+    expect(["Sana", "Atención", "En riesgo"]).toContain(health[0].nivel);
   });
 });

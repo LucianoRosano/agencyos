@@ -6,7 +6,7 @@ import { cursorColumn, orderByKeys, paginate, type SortKey } from "../shared/pag
 
 const OPEN = ["new", "contacted", "meeting", "proposal_sent", "negotiation"];
 
-export type ClientFilters = { status?: string; q?: string; spaceId?: string };
+export type ClientFilters = { status?: string; q?: string; spaceId?: string /** Solo estos clientes (filtro «Necesitan atención»). */; ids?: string[] };
 
 const CLIENT_KEYS: SortKey[] = [
   { col: schema.client.lastActivityAt, dir: "desc" },
@@ -19,6 +19,7 @@ function clientQuery(ctx: Ctx, f: ClientFilters, extra: SQL | undefined, limit: 
   if (f.status) where.push(eq(schema.client.status, f.status));
   else where.push(ne(schema.client.status, "archived"));
   if (f.spaceId) where.push(eq(schema.client.spaceId, f.spaceId));
+  if (f.ids) where.push(f.ids.length ? inArray(schema.client.id, f.ids) : sql`false`);
   if (f.q) {
     where.push(
       sql`f_search_norm(coalesce(${schema.client.name},'') || ' ' || coalesce(${schema.client.tradeName},'') || ' ' || coalesce(${schema.client.industry},'') || ' ' || coalesce(${schema.client.city},'')) like '%' || f_search_norm(${f.q}) || '%'`,

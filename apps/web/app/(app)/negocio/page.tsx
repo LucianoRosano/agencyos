@@ -1,5 +1,6 @@
 import { can, cmpMoney, formatDate, formatMoney, L, label, subMoney } from "@agencyos/core";
 import { businessKpis, type Range, resolveRange } from "@agencyos/modules/business/queries";
+import { healthOverview } from "@agencyos/modules/crm/health";
 import { npsSummary } from "@agencyos/modules/crm/satisfaction";
 import { listPipelineStages } from "@agencyos/modules/crm/stages";
 import { retainerMrr } from "@agencyos/modules/retainers/service";
@@ -10,6 +11,7 @@ import { BarPairs, BlockCard, Card, EmptyState, HBars, PageHeader, Tabs } from "
 import { Activity, CalendarClock, ChartNoAxesCombined, Gauge, Target, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { ActivityList } from "@/components/activity-list";
+import { HealthOverviewBlock } from "@/components/crm/health";
 import { CapacityAhead } from "@/components/tasks/capacity-ahead";
 import { requireCtx } from "@/lib/session";
 
@@ -71,12 +73,13 @@ export default async function BusinessPage({ searchParams }: { searchParams: Pro
   const range = (["mes", "trimestre", "anio", "personalizado"].includes(sp.rango ?? "") ? sp.rango : "mes") as Range;
   const r = resolveRange(range, undefined, sp.desde, sp.hasta);
   const k = await businessKpis(ctx, r);
-  const [hoursOf, pipelineStages, mrr, ahead, nps] = await Promise.all([
+  const [hoursOf, pipelineStages, mrr, ahead, nps, health] = await Promise.all([
     minutesByClient(ctx, [...new Set(k.profit.map((p) => p.id))], r.start, r.end),
     listPipelineStages(ctx),
     can(ctx, "read", "finance") ? retainerMrr(ctx) : Promise.resolve(null),
     can(ctx, "read", "task") ? capacityAhead(ctx, { weeks: 6 }) : Promise.resolve([]),
     can(ctx, "read", "crm") ? npsSummary(ctx, r) : Promise.resolve(null),
+    can(ctx, "read", "crm") ? healthOverview(ctx) : Promise.resolve(null),
   ]);
   const hasLoad = ahead.some((w) => w.taskMinutes || w.retainerMinutes || w.tasks);
   const target = targetRate(ctx);
@@ -354,6 +357,7 @@ export default async function BusinessPage({ searchParams }: { searchParams: Pro
             <EmptyState compact icon={<CalendarClock />} title="Nada vence en 30 días" />
           )}
         </BlockCard>
+        {health ? <HealthOverviewBlock {...health} /> : null}
       </div>
       <BlockCard
         icon={<Activity />}

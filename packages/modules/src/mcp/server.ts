@@ -6,6 +6,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { DOC_STATUS_LABEL, getDocument, listDocuments } from "../brain/documents";
 import { askBrain, type SourceType } from "../brain/knowledge";
+import { clientsHealth } from "../crm/health";
 import {
   addGoalNote,
   claimGoal,
@@ -143,6 +144,30 @@ export function buildMcpServer(ctx: Ctx) {
         texto: (doc?.text ?? "").slice(0, 20_000),
         enlace: `/cerebro/documentos/${file.id}`,
       };
+    }),
+  );
+
+  server.registerTool(
+    "salud_clientes",
+    {
+      title: "Salud de los clientes",
+      description:
+        "Puntaje de 0 a 100 de cada cliente activo o en pausa (Sana ≥ 75, Atención 50–74, En riesgo < 50) con los motivos que lo bajan y la acción sugerida para cada uno. Con `solo_atencion` devuelve solo los que necesitan atención (peor primero).",
+      inputSchema: { solo_atencion: z.boolean().optional(), cliente_id: z.string().uuid().optional() },
+    },
+    wrap("salud_clientes", async ({ solo_atencion, cliente_id }: { solo_atencion?: boolean; cliente_id?: string }) => {
+      const rows = await clientsHealth(ctx, cliente_id ? [cliente_id] : undefined);
+      return rows
+        .filter((r) => !solo_atencion || r.health.level !== "healthy")
+        .map((r) => ({
+          cliente_id: r.clientId,
+          cliente: r.name,
+          puntaje: r.health.score,
+          nivel: label(L.clientHealth, r.health.level),
+          motivos: r.health.reasons.map((m) => ({ motivo: m.text, resta: m.points, accion: m.action, enlace: m.href })),
+          bien: r.health.good,
+          enlace: `/crm/clientes/${r.clientId}`,
+        }));
     }),
   );
 

@@ -1,4 +1,5 @@
 import { formatDate, formatMoney, formatTime, L, label, relativeFromDate, subMoney, todayAR } from "@agencyos/core";
+import { clientHealth } from "@agencyos/modules/crm/health";
 import { clientActivity, clientMoney, contactOptions, getClient, mergeCandidates, nextStepsOf } from "@agencyos/modules/crm/queries";
 import { clientSatisfaction } from "@agencyos/modules/crm/satisfaction";
 import { pipelineFor } from "@agencyos/modules/crm/stages";
@@ -43,6 +44,7 @@ import {
   LazyWhatsappImportSheet as WhatsappImportSheet,
 } from "@/components/crm/client-tabs-lazy";
 import { ContactLinks } from "@/components/crm/contact-links";
+import { HealthBadge, HealthCard } from "@/components/crm/health";
 import { NextStepDone } from "@/components/crm/interaction-form";
 import type { PipelineOpp } from "@/components/crm/pipeline";
 import { CLIENT_STATUS_TONE, CRM_ACCENT, dueTone, OPEN_STAGES, stageColor, stageName } from "@/components/crm/shared";
@@ -89,7 +91,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const openOpps = data.opportunities.filter((o) => OPEN_STAGES.includes(o.stage));
   const activeProjects = data.projects.filter((p) => !p.archivedAt && !["done", "archived"].includes(p.status));
   const steps = nextStepsOf(data);
-  const [spaces, merge, allContacts, { stages, stageOf }, clientSites, interactionFiles, satisfaction] = await Promise.all([
+  const [spaces, merge, allContacts, { stages, stageOf }, clientSites, interactionFiles, satisfaction, health] = await Promise.all([
     spaceOpts(ctx),
     mergeCandidates(ctx, id),
     tab === "contactos" ? contactOptions(ctx) : Promise.resolve([]),
@@ -103,6 +105,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         )
       : Promise.resolve(undefined),
     tab === "resumen" ? clientSatisfaction(ctx, id) : Promise.resolve(null),
+    tab === "resumen" ? clientHealth(ctx, id) : Promise.resolve(null),
   ]);
   const linked = new Set(data.contacts.map((x) => x.ct.id));
   const pipelineOpps: PipelineOpp[] = data.opportunities.map((o) => ({
@@ -209,6 +212,15 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
       {tab === "resumen" ? (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="flex min-w-0 flex-col gap-5">
+            {health ? (
+              <a
+                href="#salud"
+                className="flex min-h-11 items-center gap-2.5 rounded-[var(--radius-card)] border border-border bg-surface px-4 py-2.5 text-[14px] text-text-muted lg:hidden"
+              >
+                <HealthBadge health={health} className="shrink-0" />
+                <span className="min-w-0 truncate">{health.reasons[0]?.text ?? "Sin alertas"}</span>
+              </a>
+            ) : null}
             <BlockCard icon={<ListTodo />} title="Próximos pasos">
               {steps.length ? (
                 <ul className="flex flex-col divide-y divide-border">
@@ -305,6 +317,11 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           </div>
 
           <div className="flex min-w-0 flex-col gap-5">
+            {health ? (
+              <div id="salud" className="scroll-mt-24">
+                <HealthCard health={health} />
+              </div>
+            ) : null}
             <Card className="p-5">
               <SectionLabel icon={<Info />} className="mb-4">
                 Propiedades

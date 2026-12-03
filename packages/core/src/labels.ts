@@ -34,6 +34,8 @@ export const L = {
   taskStatus: { todo: "Por hacer", doing: "En curso", waiting: "Esperando", done: "Hecha", cancelled: "Cancelada" },
   priority: { 1: "P1 · Urgente", 2: "P2 · Alta", 3: "P3 · Normal", 4: "P4 · Baja" } as Record<number, string>,
   clientStatus: { prospect: "Prospecto", active: "Activo", paused: "En pausa", finished: "Terminado", archived: "Archivado" },
+  /** Salud del cliente (puntaje 0–100 según conversaciones, cobros, encuesta, proyectos, entregas y sitios). */
+  clientHealth: { healthy: "Sana", attention: "Atención", risk: "En riesgo" },
   relationship: { family: "Familia", referral: "Referido", external: "Externo" },
   interactionKind: { whatsapp: "WhatsApp", call: "Llamada", email: "Email", meeting: "Reunión", message: "Mensaje", note: "Nota" },
   stage: {
