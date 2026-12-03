@@ -127,3 +127,27 @@ export const knowledgeSource = pgTable(
   },
   (t) => [primaryKey({ columns: [t.sourceType, t.sourceId] }), index("knowledge_source_ws").on(t.workspaceId)],
 );
+
+/** Dato detectado en un documento (fecha, monto, CUIT, email, teléfono o web). */
+export type DocFact = { kind: "date" | "money" | "cuit" | "email" | "phone" | "url"; value: string; label: string; iso?: string };
+
+/**
+ * Documentos del Cerebro: texto leído de un PDF, Word o texto de la Biblioteca, con resumen y datos detectados.
+ * Se lee una vez por versión del archivo y se reutiliza (lectura, búsqueda e índice del Cerebro).
+ */
+export const docText = pgTable(
+  "doc_text",
+  {
+    fileId: uuid("file_id").primaryKey(),
+    workspaceId: uuid("workspace_id").notNull(),
+    version: integer("version").notNull(),
+    status: text("status").notNull(),
+    pages: integer("pages"),
+    words: integer("words").notNull().default(0),
+    text: text("text").notNull().default(""),
+    summary: jsonb("summary").$type<string[]>().notNull().default([]),
+    facts: jsonb("facts").$type<DocFact[]>().notNull().default([]),
+    extractedAt: tz("extracted_at").notNull().defaultNow(),
+  },
+  (t) => [index("doc_text_ws").on(t.workspaceId), check("doc_text_status", sql`${t.status} in ('ready','empty','error')`)],
+);

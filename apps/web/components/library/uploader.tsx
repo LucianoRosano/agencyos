@@ -48,6 +48,8 @@ export function UploadZone({
   hint,
   onUploaded,
   className,
+  accept = ACCEPT,
+  inputId,
 }: {
   endpoint?: string;
   query?: Record<string, string | null | undefined>;
@@ -57,13 +59,18 @@ export function UploadZone({
   hint?: string;
   onUploaded?: (files: Uploaded[]) => void;
   className?: string;
+  /** Tipos aceptados (por defecto, todos los de la Biblioteca). */
+  accept?: string;
+  /** id del campo de archivo (para abrirlo desde otro botón con <label htmlFor>). */
+  inputId?: string;
 }) {
   const [items, setItems] = useState<Item[]>([]);
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const router = useRouter();
-  const id = useId();
+  const autoId = useId();
+  const id = inputId ?? autoId;
   const qs = new URLSearchParams(Object.entries(query ?? {}).filter((e): e is [string, string] => Boolean(e[1]))).toString();
   const url = qs ? `${endpoint}?${qs}` : endpoint;
 
@@ -131,7 +138,7 @@ export function UploadZone({
           ref={input}
           id={id}
           type="file"
-          accept={ACCEPT}
+          accept={accept}
           multiple={multiple}
           disabled={busy}
           className="sr-only"

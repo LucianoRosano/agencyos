@@ -27,10 +27,11 @@ export function htmlToText(html: string) {
   );
 }
 
-async function pdfText(buf: Buffer): Promise<string> {
+async function pdfText(buf: Buffer): Promise<{ text: string; pages: number }> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const task = pdfjs.getDocument({ data: new Uint8Array(buf), disableFontFace: true, useSystemFonts: false, verbosity: 0 });
   const doc = await task.promise;
+  const pages = doc.numPages;
   const parts: string[] = [];
   let size = 0;
   try {
@@ -48,7 +49,7 @@ async function pdfText(buf: Buffer): Promise<string> {
   } finally {
     await task.destroy();
   }
-  return parts.join("\n\n");
+  return { text: parts.join("\n\n"), pages };
 }
 
 async function docxText(buf: Buffer): Promise<string> {
@@ -65,20 +66,27 @@ async function docxText(buf: Buffer): Promise<string> {
   );
 }
 
-/** Texto plano del archivo (recortado a 400.000 caracteres) o "" si el formato no se puede leer. */
-export async function extractText(buf: Buffer, mime: string, name = ""): Promise<string> {
+/** Texto plano del archivo (recortado a 400.000 caracteres) y páginas (solo PDF); texto "" si el formato no se puede leer. */
+export async function extractDocument(buf: Buffer, mime: string, name = ""): Promise<{ text: string; pages: number | null }> {
   let out = "";
+  let pages: number | null = null;
   const lower = name.toLowerCase();
-  if (mime === "application/pdf" || lower.endsWith(".pdf")) out = await pdfText(buf);
+  if (mime === "application/pdf" || lower.endsWith(".pdf")) ({ text: out, pages } = await pdfText(buf));
   else if (mime.includes("wordprocessingml") || lower.endsWith(".docx")) out = await docxText(buf);
   else if (mime === "text/html" || lower.endsWith(".html") || lower.endsWith(".htm")) out = htmlToText(buf.toString("utf8"));
   else if (mime.startsWith("text/") || mime === "application/json" || mime === "application/xml" || /\.(md|txt|csv|json|xml)$/.test(lower))
     out = buf.toString("utf8");
-  return out
+  const text = out
     .replaceAll("\u0000", "")
     .replace(/\r\n/g, "\n")
     .replace(/[ \t]{2,}/g, " ")
     .replace(/\n{3,}/g, "\n\n")
     .trim()
     .slice(0, MAX_CHARS);
+  return { text, pages };
+}
+
+/** Texto plano del archivo (recortado a 400.000 caracteres) o "" si el formato no se puede leer. */
+export async function extractText(buf: Buffer, mime: string, name = ""): Promise<string> {
+  return (await extractDocument(buf, mime, name)).text;
 }

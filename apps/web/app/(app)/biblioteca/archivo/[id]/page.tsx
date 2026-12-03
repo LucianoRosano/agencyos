@@ -1,9 +1,10 @@
 import { ENTITY_COLORS, formatDateTime, L, label } from "@agencyos/core";
+import { isDocMime } from "@agencyos/modules/brain/doc-text";
 import { folderOptions, getFile, moveTargets, siteOptions } from "@agencyos/modules/library/queries";
 import { isFileShared } from "@agencyos/modules/portal/service";
 import { getStorage } from "@agencyos/modules/shared/storage";
 import { Badge, Button, Card, EntityChip, PageHeader, SectionLabel } from "@agencyos/ui";
-import { ChevronLeft, Download, History, Info, Link2 } from "lucide-react";
+import { BookOpenText, ChevronLeft, Download, History, Info, Link2 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FileThumb, formatBytes, LIBRARY_ACCENT } from "@/components/library/file-visual";
@@ -149,6 +150,13 @@ export default async function FilePage({ params }: { params: Promise<{ id: strin
                 <Download className="size-4" /> Descargar
               </a>
             </Button>
+            {isDocMime(f.mime) && !f.url && ctx.role !== "member" ? (
+              <Button asChild variant="secondary">
+                <Link href={`/cerebro/documentos/${f.id}`}>
+                  <BookOpenText className="size-4" /> Leer en el Cerebro
+                </Link>
+              </Button>
+            ) : null}
             <NewVersionSheet id={f.id} name={f.name} />
             <EditFileSheet
               id={f.id}

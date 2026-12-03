@@ -112,5 +112,18 @@ describe("servidor MCP · fechas escritas y abonos", () => {
     const br = JSON.parse(textOf(await client.callTool({ name: "preguntar_cerebro", arguments: { pregunta: "¿cómo decidimos cobrar?" } })));
     expect(br.fuentes[0]).toMatchObject({ tipo: "Decisión" });
     expect(br.respuesta_probable.texto).toMatch(/Mercado Pago/);
+
+    // Documentos del Cerebro: lista, busca dentro y lee uno (resumen, datos y texto)
+    const { uploadFile } = await import("@agencyos/modules/library/service");
+    const { readDocuments } = await import("@agencyos/modules/brain/documents");
+    const { contractPdf } = await import("../fixtures/pdf");
+    const { file } = await uploadFile(owner, "contrato.pdf", contractPdf());
+    await readDocuments(owner, [file.id]);
+    const docs = JSON.parse(textOf(await client.callTool({ name: "leer_documento", arguments: { buscar: "renovación del dominio" } })));
+    expect(docs).toHaveLength(1);
+    expect(docs[0]).toMatchObject({ id: file.id, nombre: "contrato.pdf", estado: "Leído", paginas: 2 });
+    const doc = JSON.parse(textOf(await client.callTool({ name: "leer_documento", arguments: { id: file.id } })));
+    expect(doc.datos).toEqual(expect.arrayContaining([{ tipo: "date", valor: "15/03/2027", fecha: "2027-03-15" }]));
+    expect(doc.texto).toContain("Panadería La Espiga");
   });
 });

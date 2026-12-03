@@ -2,7 +2,11 @@ import { assertCan, type Ctx, formatDate, L, label } from "@agencyos/core";
 import { getDb, schema } from "@agencyos/db";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { getStorage } from "../shared/storage";
+import { ensureDocText, isDocMime } from "./doc-text";
 import { EXTRACTABLE, extractText } from "./extract";
+import { normText, STOP } from "./text";
+
+export { normText, STOP };
 
 /**
  * Cerebro inteligente (ADR 0014): todo lo que escribís y subís queda indexado en fragmentos con búsqueda de texto
@@ -82,7 +86,10 @@ async function loadSource(workspaceId: string, type: SourceType, id: string): Pr
         .where(and(ws(schema.file.id, id), ws(schema.file.workspaceId, workspaceId), isNull(schema.file.deletedAt)));
       if (!f) return null;
       let body = "";
-      if (EXTRACTABLE.test(f.mime) && f.size <= MAX_FILE_BYTES && !f.url) {
+      // Documentos (PDF, Word, texto): se lee una vez por versión y se reutiliza (doc_text)
+      const doc = isDocMime(f.mime) ? await ensureDocText(f).catch(() => null) : null;
+      if (doc) body = doc.text;
+      else if (EXTRACTABLE.test(f.mime) && f.size <= MAX_FILE_BYTES && !f.url) {
         try {
           body = await extractText(await getStorage().get(f.storageKey), f.mime, f.name);
         } catch {
@@ -92,7 +99,7 @@ async function loadSource(workspaceId: string, type: SourceType, id: string): Pr
       return {
         title: f.name,
         text: [f.description ?? "", body].filter(Boolean).join("\n\n"),
-        href: `/biblioteca/archivo/${f.id}`,
+        href: doc ? `/cerebro/documentos/${f.id}` : `/biblioteca/archivo/${f.id}`,
         meta: { projectId: f.projectId, clientId: f.clientId, mime: f.mime },
         updatedAt: f.updatedAt,
       };
@@ -268,14 +275,6 @@ export async function indexPending(opts: { limit?: number; workspaceId?: string 
 
 // ---------- Preguntar ----------
 
-const STOP = new Set(
-  "a al algo algun alguna algunas alguno algunos ante antes aqui asi aun bajo bien cada como con contra cual cuales cuando de del desde donde dos el ella ellas ellos en entre era es esa esas ese eso esos esta estaba estado estan estar este esto estos fue fueron ha hay hace hacer hasta la las le les lo los mas me mi mis mucho muy nada ni no nos nosotros o otra otro para pero poco por porque que quien se ser si sin sobre son su sus tambien te tenemos tener tengo ti tiene todo todos tu tus un una uno unos y ya yo qué cómo cuál cuándo dónde quién le dije dijimos sobre habia había".split(
-    " ",
-  ),
-);
-
-export const normText = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-
 /** Términos útiles de la pregunta (sin acentos, sin palabras vacías). */
 export function queryTerms(q: string): string[] {
   const words = normText(q).match(/[a-z0-9ñ]{3,}/g) ?? [];
@@ -325,7 +324,11 @@ function tsOr(terms: string[]) {
 }
 
 /** Pregunta en lenguaje natural → pasajes más relevantes agrupados por fuente, con la mejor oración como respuesta. */
-export async function askBrain(ctx: Ctx, question: string, opts: { types?: SourceType[]; limit?: number } = {}): Promise<BrainAnswer> {
+export async function askBrain(
+  ctx: Ctx,
+  question: string,
+  opts: { types?: SourceType[]; limit?: number; sourceId?: string; excerpts?: number } = {},
+): Promise<BrainAnswer> {
   assertCan(ctx, "read", "note");
   const q = question.trim().slice(0, 500);
   const terms = queryTerms(q);
@@ -356,11 +359,13 @@ export async function askBrain(ctx: Ctx, question: string, opts: { types?: Sourc
       and(
         eq(schema.knowledgeChunk.workspaceId, ctx.workspaceId),
         opts.types?.length ? inArray(schema.knowledgeChunk.sourceType, opts.types) : undefined,
+        opts.sourceId ? eq(schema.knowledgeChunk.sourceId, opts.sourceId) : undefined,
         sql`tsv @@ to_tsquery('spanish', ${orQ})`,
       ),
     )
     .orderBy(sql`8 desc`)
-    .limit(40);
+    .limit(opts.sourceId ? 12 : 40);
+  const maxEx = opts.excerpts ?? 3;
   const bySource = new Map<string, BrainHit>();
   for (const r of rows) {
     const key = `${r.sourceType}:${r.sourceId}`;
@@ -368,7 +373,7 @@ export async function askBrain(ctx: Ctx, question: string, opts: { types?: Sourc
     const cur = bySource.get(key);
     if (cur) {
       cur.score += r.rank * 0.3;
-      for (const e of ex) if (cur.excerpts.length < 3 && !cur.excerpts.includes(e)) cur.excerpts.push(e);
+      for (const e of ex) if (cur.excerpts.length < maxEx && !cur.excerpts.includes(e)) cur.excerpts.push(e);
       continue;
     }
     const type = r.sourceType as SourceType;

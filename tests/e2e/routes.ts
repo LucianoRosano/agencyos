@@ -23,6 +23,8 @@ export const MENU_ROUTES = [
   "/biblioteca",
   "/notas",
   "/cerebro",
+  "/cerebro/documentos",
+  "/cerebro/preguntar",
   "/calendario",
   "/facultad",
   "/revision-semanal",

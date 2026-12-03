@@ -6,7 +6,7 @@ import { thumbKeyFor } from "./service";
 
 /**
  * Limpieza de huérfanos (job diario, después de la purga de la papelera):
- * versiones y adjuntos de archivos que ya no existen (purgados) → se borran del storage y de la base.
+ * versiones, adjuntos y texto leído de archivos que ya no existen (purgados) → se borran del storage y de la base.
  * Un blob se borra solo si ningún archivo vivo lo sigue usando (las restauraciones reutilizan blobs).
  */
 export async function cleanupOrphanFiles(): Promise<{ blobs: number; versions: number; attachments: number }> {
@@ -32,6 +32,8 @@ export async function cleanupOrphanFiles(): Promise<{ blobs: number; versions: n
     versions = del.rowCount ?? 0;
   }
   const att = await db.execute(sql`delete from file_attachment a where not exists (select 1 from file f where f.id = a.file_id)`);
+  // texto leído de documentos que ya no existen (el índice del Cerebro lo limpia su propio job)
+  await db.execute(sql`delete from doc_text d where not exists (select 1 from file f where f.id = d.file_id)`);
   if (blobs || versions) {
     await db
       .insert(schema.auditLog)

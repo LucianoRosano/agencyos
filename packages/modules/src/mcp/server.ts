@@ -4,6 +4,7 @@ import { schema } from "@agencyos/db";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
+import { DOC_STATUS_LABEL, getDocument, listDocuments } from "../brain/documents";
 import { askBrain, type SourceType } from "../brain/knowledge";
 import {
   addGoalNote,
@@ -101,6 +102,46 @@ export function buildMcpServer(ctx: Ctx) {
       return {
         respuesta_probable: a.lead ? { texto: a.lead.text, fuente: a.lead.hit.title, tipo: a.lead.hit.typeLabel, fecha: a.lead.hit.date } : null,
         fuentes: a.hits.map((h) => ({ tipo: h.typeLabel, titulo: h.title, fecha: h.date, enlace: h.href, pasajes: h.excerpts })),
+      };
+    }),
+  );
+
+  server.registerTool(
+    "leer_documento",
+    {
+      title: "Leer un documento del Cerebro",
+      description:
+        "Documentos guardados como información (PDF, Word, texto): sin `id` lista los documentos (con `buscar` filtra por lo que dicen); con `id` devuelve su resumen, los datos detectados (fechas, montos, CUIT, emails, teléfonos, webs) y el texto (hasta 20.000 caracteres).",
+      inputSchema: { id: z.string().uuid().optional(), buscar: z.string().max(300).optional() },
+    },
+    wrap("leer_documento", async ({ id, buscar }: { id?: string; buscar?: string }) => {
+      if (!id) {
+        const { items } = await listDocuments(ctx, { q: buscar, limit: 50 });
+        return items.map((d) => ({
+          id: d.id,
+          nombre: d.name,
+          estado: DOC_STATUS_LABEL[d.status],
+          paginas: d.pages,
+          cliente: d.clientName,
+          proyecto: d.projectName,
+          resumen: d.lead,
+          pasajes: d.excerpts,
+          enlace: `/cerebro/documentos/${d.id}`,
+        }));
+      }
+      const { file, doc, client, project } = await getDocument(ctx, id);
+      return {
+        id: file.id,
+        nombre: file.name,
+        estado: DOC_STATUS_LABEL[(doc?.status ?? "error") as keyof typeof DOC_STATUS_LABEL],
+        paginas: doc?.pages ?? null,
+        palabras: doc?.words ?? 0,
+        cliente: client?.name ?? null,
+        proyecto: project?.name ?? null,
+        resumen: doc?.summary ?? [],
+        datos: (doc?.facts ?? []).map((f) => ({ tipo: f.kind, valor: f.label, fecha: f.kind === "date" ? f.iso : undefined })),
+        texto: (doc?.text ?? "").slice(0, 20_000),
+        enlace: `/cerebro/documentos/${file.id}`,
       };
     }),
   );

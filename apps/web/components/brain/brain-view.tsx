@@ -6,6 +6,7 @@ import {
   Activity,
   ArrowUpRight,
   Brain,
+  FileText,
   History,
   List,
   Maximize,
@@ -370,6 +371,13 @@ export function BrainView({ graph, layout, includeTasks, initialNode, initialSpa
             </button>
           ))}
         </div>
+        <Link
+          href="/cerebro/documentos"
+          className="brain-glass flex h-10 shrink-0 items-center gap-2 rounded-[10px] px-3.5 text-[14px] text-text-muted hover:text-text"
+        >
+          <FileText className="size-4" aria-hidden /> <span className="hidden sm:inline">Documentos</span>
+          <span className="sr-only sm:hidden">Documentos</span>
+        </Link>
         <Link
           href="/cerebro/preguntar"
           className="brain-glass flex h-10 shrink-0 items-center gap-2 rounded-[10px] px-3.5 text-[14px] text-text-muted hover:text-text"

@@ -1,9 +1,10 @@
 import { can, formatDate } from "@agencyos/core";
-import { askBrain, type BrainHit, brainStats, normText } from "@agencyos/modules/brain/knowledge";
+import { askBrain, type BrainHit, brainStats } from "@agencyos/modules/brain/knowledge";
 import { Badge, Button, Card, EmptyState, PageHeader, SectionLabel } from "@agencyos/ui";
-import { BookOpen, FileUp, MessageCircleQuestion, Search, Waypoints } from "lucide-react";
+import { BookOpen, FileText, FileUp, MessageCircleQuestion, Search, Waypoints } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Highlight } from "@/components/brain/highlight";
 import { requireCtx } from "@/lib/session";
 import { IndexNowButton } from "./index-button";
 
@@ -26,26 +27,6 @@ const NAMES: Record<string, [string, string]> = {
   project: ["proyecto", "proyectos"],
   client: ["cliente", "clientes"],
 };
-
-/** Resalta las palabras de la pregunta (sin depender de acentos ni mayúsculas). */
-function Highlight({ text, terms }: { text: string; terms: string[] }) {
-  const stems = terms.map((t) => (t.length > 5 ? t.slice(0, t.length - 2) : t));
-  return (
-    <>
-      {text.split(/(\s+)/).map((w, i) => {
-        const n = normText(w).replace(/[^a-z0-9ñ]/g, "");
-        // biome-ignore lint/suspicious/noArrayIndexKey: fragmentos de un texto fijo
-        return n.length > 2 && stems.some((s) => n.startsWith(s)) ? (
-          <mark key={i} className="rounded bg-accent-soft px-0.5 text-text">
-            {w}
-          </mark>
-        ) : (
-          w
-        );
-      })}
-    </>
-  );
-}
 
 function Hit({ h, terms }: { h: BrainHit; terms: string[] }) {
   return (
@@ -86,11 +67,18 @@ export default async function AskBrainPage({ searchParams }: { searchParams: Pro
         description="Buscá en todo lo que escribiste y subiste: notas, documentos, decisiones de proyectos y conversaciones con clientes."
         accent="#A9471F"
         actions={
-          <Button asChild variant="ghost">
-            <Link href="/cerebro">
-              <Waypoints className="size-4" /> Ver el grafo
-            </Link>
-          </Button>
+          <>
+            <Button asChild variant="ghost">
+              <Link href="/cerebro/documentos">
+                <FileText className="size-4" /> Documentos
+              </Link>
+            </Button>
+            <Button asChild variant="ghost">
+              <Link href="/cerebro">
+                <Waypoints className="size-4" /> Ver el grafo
+              </Link>
+            </Button>
+          </>
         }
       />
       <form action="/cerebro/preguntar" className="mb-5 flex flex-col gap-2 sm:flex-row" role="search">
@@ -165,14 +153,14 @@ export default async function AskBrainPage({ searchParams }: { searchParams: Pro
           <p className="text-[14px] text-text-muted">Todavía no indexó nada: se pone al día solo en un minuto, o tocá «Indexar ahora».</p>
         )}
         <p className="mt-3 text-[14px] text-text-muted">
-          Los PDF, Word (.docx) y archivos de texto que subís a la{" "}
-          <Link href="/biblioteca" className="text-accent-text underline underline-offset-2">
-            Biblioteca
+          Los PDF, Word (.docx) y textos que subís a{" "}
+          <Link href="/cerebro/documentos" className="text-accent-text underline underline-offset-2">
+            Documentos
           </Link>{" "}
-          se leen y se suman a las respuestas.
+          (o a la Biblioteca) se leen, se resumen y se suman a las respuestas.
         </p>
         <Button asChild variant="secondary" className="mt-3">
-          <Link href="/biblioteca">
+          <Link href="/cerebro/documentos">
             <FileUp className="size-4" /> Subir documentos
           </Link>
         </Button>

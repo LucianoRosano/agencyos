@@ -96,6 +96,8 @@ export const ROUTE_TITLES: [string, string][] = [
   ["/presupuestos", "Presupuestos"],
   ["/finanzas", "Finanzas"],
   ["/notas", "Notas"],
+  ["/cerebro/documentos", "Documentos"],
+  ["/cerebro/preguntar", "Preguntar"],
   ["/cerebro", "Cerebro"],
   ["/calendario", "Calendario"],
   ["/facultad", "Facultad"],

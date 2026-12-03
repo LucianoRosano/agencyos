@@ -134,6 +134,13 @@
       "when": 1795701096940,
       "tag": "0018_notificaciones_completas",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796324405472,
+      "tag": "0019_documentos_cerebro",
+      "breakpoints": true
     }
   ]
 }
