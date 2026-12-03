@@ -2,6 +2,7 @@
 
 import type { Result } from "@agencyos/core";
 import { setOpportunityServices } from "@agencyos/modules/crm/opportunity-services";
+import * as replies from "@agencyos/modules/crm/replies";
 import * as svc from "@agencyos/modules/crm/service";
 import * as stages from "@agencyos/modules/crm/stages";
 import { importWhatsapp, previewWhatsapp } from "@agencyos/modules/crm/whatsapp-import";
@@ -72,3 +73,23 @@ export const setOpportunityServicesAction = async (opportunityId: string, servic
 export const previewWhatsappAction = async (text: string) => run((ctx) => previewWhatsapp(ctx, { text }), { revalidate: false });
 export const importWhatsappAction = async (input: { clientId: string; contactId?: string; text: string; me?: string }) =>
   run((ctx) => importWhatsapp(ctx, input));
+
+// Respuestas rápidas
+export const createQuickReplyAction = async (_: S, fd: FormData) => run((ctx) => replies.createQuickReply(ctx, obj(fd)));
+export const updateQuickReplyAction = async (id: string, _: S, fd: FormData) => run((ctx) => replies.updateQuickReply(ctx, id, obj(fd)));
+export const deleteQuickReplyAction = async (id: string) => run((ctx) => moveToTrash(ctx, "quick_reply", id));
+export const restoreQuickReplyAction = async (id: string) => run((ctx) => restoreFromTrash(ctx, "quick_reply", id));
+/** Todo lo que necesita la hoja de la ficha: respuestas (las más usadas primero), contactos y datos del cliente. */
+export const replyPanelAction = async (clientId: string) =>
+  run(
+    async (ctx) => {
+      await replies.ensureQuickReplies(ctx);
+      const [{ contacts, base }, list] = await Promise.all([replies.replyContext(ctx, clientId), replies.listQuickReplies(ctx)]);
+      return { contacts, base, replies: list.map((r) => ({ id: r.id, title: r.title, body: r.body, channel: r.channel, useCount: r.useCount })) };
+    },
+    { revalidate: false },
+  );
+export const recordReplyUseAction = async (
+  id: string,
+  input: { clientId: string; contactId?: string | null; channel: "whatsapp" | "email" | "copy"; text: string; register: boolean },
+) => run((ctx) => replies.recordReplyUse(ctx, id, input), { revalidate: input.register });

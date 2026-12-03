@@ -36,6 +36,7 @@ export const L = {
   clientStatus: { prospect: "Prospecto", active: "Activo", paused: "En pausa", finished: "Terminado", archived: "Archivado" },
   /** Salud del cliente (puntaje 0–100 según conversaciones, cobros, encuesta, proyectos, entregas y sitios). */
   clientHealth: { healthy: "Sana", attention: "Atención", risk: "En riesgo" },
+  replyChannel: { any: "WhatsApp o email", whatsapp: "WhatsApp", email: "Email" },
   relationship: { family: "Familia", referral: "Referido", external: "Externo" },
   interactionKind: { whatsapp: "WhatsApp", call: "Llamada", email: "Email", meeting: "Reunión", message: "Mensaje", note: "Nota" },
   stage: {

@@ -2,7 +2,7 @@
 
 import { dowName, formatDate, L, label, parseNaturalDate } from "@agencyos/core";
 import { Command } from "cmdk";
-import { CornerDownLeft, FilePlus2, FileUp, FolderPlus, Inbox, ListPlus, Plus, Search, UserPlus, Wallet } from "lucide-react";
+import { CornerDownLeft, FilePlus2, FileUp, FolderPlus, Inbox, ListPlus, MessageSquareText, Plus, Search, UserPlus, Wallet } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { quickTaskAction, searchAction } from "@/app/actions/shell";
@@ -69,6 +69,7 @@ export function CommandPalette({ enabledModules, role, initialOpen = false }: { 
     { label: "Nuevo presupuesto", href: "/presupuestos/nuevo", icon: <FilePlus2 />, show: has("quotes") },
     { label: "Nueva nota", href: "/notas/nueva", icon: <FilePlus2 />, show: has("notes") },
     { label: "Subir documento al Cerebro (PDF, Word)", href: "/cerebro/documentos", icon: <FileUp />, show: has("brain") || has("notes") },
+    { label: "Respuestas rápidas (WhatsApp y email)", href: "/crm/respuestas", icon: <MessageSquareText />, show: has("crm") },
     { label: "Registrar movimiento", href: "/finanzas/movimientos?nuevo=1", icon: <Wallet />, show: has("finance") },
   ].filter((c) => c.show);
 

@@ -38,6 +38,7 @@ const RESOURCE: Partial<Record<EntityType, Resource>> = {
   site_environment: "project",
   time_entry: "project",
   note_template: "note",
+  quick_reply: "crm",
 };
 
 // biome-ignore lint/suspicious/noExplicitAny: acceso genérico a columnas comunes

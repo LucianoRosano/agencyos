@@ -29,7 +29,7 @@ describe("servidor MCP", () => {
 
     const tools = await client.listTools();
     expect(tools.tools.map((t) => t.name)).toEqual(
-      expect.arrayContaining(["ver_hoy", "crear_tarea", "registrar_decision", "proponer_cambio", "leer_documento", "salud_clientes"]),
+      expect.arrayContaining(["ver_hoy", "crear_tarea", "registrar_decision", "proponer_cambio", "leer_documento", "salud_clientes", "redactar_respuesta"]),
     );
 
     const hoy = await client.callTool({ name: "ver_hoy", arguments: {} });
@@ -137,5 +137,16 @@ describe("servidor MCP · fechas escritas y abonos", () => {
     expect(health[0]).toMatchObject({ cliente: "Cliente MCP", enlace: `/crm/clientes/${c.id}` });
     expect(health[0].puntaje).toBeGreaterThanOrEqual(0);
     expect(["Sana", "Atención", "En riesgo"]).toContain(health[0].nivel);
+
+    // Respuestas rápidas: lista los títulos y redacta una con los datos del cliente (sin mandar nada)
+    const { ensureQuickReplies } = await import("@agencyos/modules/crm/replies");
+    await ensureQuickReplies(owner);
+    const titles = JSON.parse(textOf(await client.callTool({ name: "redactar_respuesta", arguments: { cliente_id: c.id } })));
+    expect(titles.map((t: { titulo: string }) => t.titulo)).toContain("Recordatorio de pago");
+    const draft = JSON.parse(textOf(await client.callTool({ name: "redactar_respuesta", arguments: { cliente_id: c.id, respuesta: "recordatorio" } })));
+    expect(draft).toMatchObject({ titulo: "Recordatorio de pago", cliente: "Cliente MCP", para: null });
+    expect(draft.texto).toMatch(/^Hola Cliente MCP, ¿cómo va\?/);
+    const missing = await client.callTool({ name: "redactar_respuesta", arguments: { cliente_id: c.id, respuesta: "no existe" } });
+    expect(missing.isError).toBe(true);
   });
 });

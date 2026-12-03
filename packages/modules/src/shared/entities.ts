@@ -47,6 +47,7 @@ export const ENTITIES = {
   saved_view: { table: schema.savedView, title: "name", href: (_id: string) => `/hoy` },
   time_entry: { table: schema.timeEntry, title: "note", href: (_id: string) => `/proyectos` },
   note_template: { table: schema.noteTemplate, title: "name", href: (_id: string) => `/notas` },
+  quick_reply: { table: schema.quickReply, title: "title", href: (_id: string) => `/crm/respuestas` },
 } as const;
 
 export type EntityType = keyof typeof ENTITIES;

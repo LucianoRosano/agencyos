@@ -5,7 +5,7 @@ export function CrmNav({
   active,
   counts,
 }: {
-  active: "clientes" | "contactos" | "oportunidades";
+  active: "clientes" | "contactos" | "oportunidades" | "respuestas";
   counts?: Partial<Record<"clientes" | "contactos" | "oportunidades", number>>;
 }) {
   return (
@@ -15,6 +15,7 @@ export function CrmNav({
         { key: "clientes", label: "Clientes", href: "/crm/clientes", count: counts?.clientes },
         { key: "contactos", label: "Contactos", href: "/crm/contactos", count: counts?.contactos },
         { key: "oportunidades", label: "Oportunidades", href: "/crm/oportunidades", count: counts?.oportunidades },
+        { key: "respuestas", label: "Respuestas", href: "/crm/respuestas" },
       ]}
     />
   );

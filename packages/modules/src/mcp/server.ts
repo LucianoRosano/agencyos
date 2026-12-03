@@ -1,4 +1,4 @@
-import { assertCan, type Ctx, DomainError, L, label, notFound, parseNaturalDate } from "@agencyos/core";
+import { assertCan, type Ctx, DomainError, fillVariables, L, label, notFound, parseNaturalDate } from "@agencyos/core";
 import { audit, recordEvent } from "@agencyos/core/events";
 import { schema } from "@agencyos/db";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -7,6 +7,7 @@ import { z } from "zod";
 import { DOC_STATUS_LABEL, getDocument, listDocuments } from "../brain/documents";
 import { askBrain, type SourceType } from "../brain/knowledge";
 import { clientsHealth } from "../crm/health";
+import { listQuickReplies, replyContext, varsFor } from "../crm/replies";
 import {
   addGoalNote,
   claimGoal,
@@ -168,6 +169,35 @@ export function buildMcpServer(ctx: Ctx) {
           bien: r.health.good,
           enlace: `/crm/clientes/${r.clientId}`,
         }));
+    }),
+  );
+
+  server.registerTool(
+    "redactar_respuesta",
+    {
+      title: "Redactar con una respuesta rápida",
+      description:
+        "Respuestas rápidas guardadas (WhatsApp/email) completadas con los datos de un cliente: sin `respuesta` lista los títulos; con `respuesta` (título o parte) devuelve el texto listo para mandar al contacto principal. No envía nada: el envío lo hace una persona.",
+      inputSchema: { cliente_id: z.string().uuid(), respuesta: z.string().max(80).optional() },
+    },
+    wrap("redactar_respuesta", async ({ cliente_id, respuesta }: { cliente_id: string; respuesta?: string }) => {
+      const [list, rc] = await Promise.all([listQuickReplies(ctx), replyContext(ctx, cliente_id)]);
+      if (!respuesta) return list.map((r) => ({ titulo: r.title, canal: label(L.replyChannel, r.channel) }));
+      const norm = (t: string) =>
+        t
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase();
+      const q = norm(respuesta);
+      const r = list.find((x) => norm(x.title) === q) ?? list.find((x) => norm(x.title).includes(q));
+      if (!r) throw notFound("La respuesta rápida");
+      const contact = rc.contacts[0];
+      return {
+        titulo: r.title,
+        cliente: rc.client.name,
+        para: contact ? { nombre: contact.name, whatsapp: contact.whatsapp ?? contact.phone, email: contact.email } : null,
+        texto: fillVariables(r.body, varsFor(rc.base, contact)),
+      };
     }),
   );
 

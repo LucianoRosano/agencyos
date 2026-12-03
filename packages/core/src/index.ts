@@ -3,6 +3,8 @@ export * from "./cuit";
 export * from "./dates";
 export * from "./device";
 export * from "./errors";
+export * from "./fill";
+export * from "./holidays";
 export * from "./labels";
 export * from "./money";
 export * from "./natural-date";

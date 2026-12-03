@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, date, index, integer, jsonb, numeric, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, date, index, integer, jsonb, numeric, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { baseColumns, pk, tz } from "./_common";
 
 // --- Núcleo transversal y extras de F2–F6 ---
@@ -52,6 +52,23 @@ export const noteTemplate = pgTable("note_template", {
   name: text("name").notNull(),
   bodyMd: text("body_md").notNull().default(""),
 });
+
+/**
+ * Respuestas rápidas: textos guardados para mandar por WhatsApp o email desde la ficha del cliente, con variables que se
+ * completan solas ({{nombre}}, {{saldo}}, {{proyecto}}…). Se ordenan por uso.
+ */
+export const quickReply = pgTable(
+  "quick_reply",
+  {
+    ...baseColumns(),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    channel: text("channel").notNull().default("any"),
+    useCount: integer("use_count").notNull().default(0),
+    lastUsedAt: tz("last_used_at"),
+  },
+  (t) => [index("quick_reply_ws").on(t.workspaceId), check("quick_reply_channel", sql`${t.channel} in ('any','whatsapp','email')`)],
+);
 
 /** Servicios de interés de una oportunidad (N–N). */
 export const opportunityService = pgTable(
