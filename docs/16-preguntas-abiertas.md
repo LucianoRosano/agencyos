@@ -36,6 +36,17 @@ Claude Code debe presentarle a Luciano **solo las preguntas de la fase que va a 
 - Exportar los diseños de LibreríaOS desde Claude Design **antes del 14/12/2026**.
 - Certificado de producción de ARCA (Librería Uno): **27/10/2028**.
 
+## Preguntas y dudas abiertas (duodécima vuelta: inversiones, 04/12/2026)
+Todo funciona con el valor por defecto. Respondé cuando quieras.
+
+1. **¿Con qué dólar sumo los activos en pesos?** *Por defecto:* **MEP** (el que se usa para inversiones); si falta, blue y si falta, oficial. ¿Preferís **CCL** (contado con liquidación, el de los CEDEARs)? Se agrega en una línea si querés.
+2. **Método de costo.** *Por defecto:* **promedio ponderado** (el que usan la mayoría de los brokers argentinos en sus resúmenes). Para Ganancias algunos contadores piden **PEPS/FIFO** (primero entrado, primero salido). ¿Tu contador usa alguno en particular?
+3. **Impuestos en el informe.** El informe junta los números (ventas, dividendos, rentas, valuación al 31/12 y dólar oficial comprador), pero **no calcula impuestos**: las exenciones (por ejemplo, de algunas ventas de CEDEARs, acciones y bonos para personas humanas) cambian seguido. ¿Querés que agregue columnas para lo que te pida tu contador?
+4. **Importar desde tu broker o exchange.** Hoy las operaciones se cargan a mano (con vista previa). ¿Qué usás (IOL, Balanz, Cocos, Bull Market, Binance, Lemon, Belo…)? Si me pasás un CSV de ejemplo de cada uno (sin datos personales), armo el importador.
+5. **Saldos de billeteras cripto por dirección** (solo lectura, con la dirección pública, sin claves): ¿tenés criptos en una billetera propia (Ledger, MetaMask)? Se puede leer el saldo sin ninguna clave.
+6. **Fuente de precios argentinos.** *Por defecto:* data912 (gratis, no oficial, con demora). Si algún día preferís una fuente paga y oficial (por ejemplo, la API de tu broker), avisame.
+7. **¿Inversiones en Hoy?** *Por defecto:* no aparecen en Hoy (es personal y Hoy lo usás para la agencia). Los avisos (objetivo, revisión, aportes) sí llegan a la campana. ¿Querés un bloque chico en Hoy con el valor de la cartera?
+
 ## Preguntas y dudas abiertas (undécima vuelta, 04/12/2026)
 Nada de esto bloquea el uso: todo funciona con el valor por defecto indicado. Respondé cuando puedas (alcanza con un mensaje con los números).
 

@@ -32,7 +32,7 @@ export function Stat({ title, children, hint }: { title: string; children: React
   return (
     <Card className="flex min-w-0 flex-col gap-1.5 p-4 md:p-5">
       <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-text-muted">{title}</p>
-      <div className="truncate text-[20px] font-semibold tabular-nums md:text-[24px]">{children}</div>
+      <div className="break-words text-[18px] font-semibold leading-snug tabular-nums md:text-[24px]">{children}</div>
       {hint ? <div className="text-[12px] text-text-muted">{hint}</div> : null}
     </Card>
   );

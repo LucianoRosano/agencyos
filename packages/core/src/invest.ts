@@ -108,12 +108,12 @@ export function formatPrice(v: string | null | undefined, currency: string): str
   return `${n < 0 ? "-" : ""}${prefix} ${nf(min, max).format(abs)}`;
 }
 
-/** «+12,3 %» / «-4,0 %». */
+/** «12,3 %»; con `sign`: «+12,3 %» / «-4,0 %». */
 export function formatPct(v: number | null | undefined, opts: { sign?: boolean; decimals?: number } = {}): string {
   if (v === null || v === undefined || !Number.isFinite(v)) return "—";
   const d = opts.decimals ?? 1;
   const s = nf(d, d).format(Math.abs(v));
-  const sign = v < 0 ? "-" : opts.sign === false || v === 0 ? "" : "+";
+  const sign = v < 0 ? "-" : opts.sign && v !== 0 ? "+" : "";
   return `${sign}${s} %`;
 }
 

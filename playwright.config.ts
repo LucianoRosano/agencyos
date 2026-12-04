@@ -58,6 +58,8 @@ export default defineConfig({
           APP_ENCRYPTION_KEY: "1111111111111111111111111111111111111111111111111111111111111111",
           // GitHub simulado (solo fuera de producción): e2e de Repositorios.
           GITHUB_FAKE: "1",
+          // Inversiones: sin precios de internet (CoinGecko/data912) en las pruebas.
+          INVEST_PRICES_DISABLED: "1",
         },
       },
 });

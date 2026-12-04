@@ -43,7 +43,8 @@ describe("decimales exactos", () => {
     expect(formatPrice("1.2345", "USD")).toBe("US$ 1,23");
     expect(formatPrice("0.0000123", "USD")).toBe("US$ 0,0000123");
     expect(formatPrice("21600.5", "ARS")).toBe("$ 21.600,50");
-    expect(formatPct(12.345)).toBe("+12,3 %");
+    expect(formatPct(12.345)).toBe("12,3 %");
+    expect(formatPct(12.345, { sign: true })).toBe("+12,3 %");
     expect(formatPct(-4)).toBe("-4,0 %");
   });
 });

@@ -28,6 +28,18 @@
 - **Passkeys**: después del primer ingreso, agregá la huella o Face ID de tu celular y de tu PC en Configuración → Seguridad.
 - **Instalá AGENCYOS en el celular** (Chrome → "Agregar a pantalla principal"): así aparece en el menú **Compartir** de cualquier app (WhatsApp, Chrome, Instagram) y lo que compartís cae en la Bandeja. El ícono muestra cuántas notificaciones tenés sin leer.
 
+### Para probar (duodécima vuelta: inversiones)
+Está en el menú, grupo **Personal → Inversiones** (solo lo ves vos). No compra ni vende nada: es tu registro.
+- **Cargá tus activos** («Agregar activo»): tipo, símbolo (BTC, SPY, GGAL, AL30D…), moneda y broker o billetera (IOL, Binance, Ledger…). Dejá tildado «Precio automático» en cripto, CEDEARs, acciones, ETFs y bonos.
+- **Registrá tus compras** con la fecha real, la cantidad (con coma: 0,0025), el precio y la comisión. Si ya tenés varias compras viejas, alcanza con cargar una por activo con tu **precio promedio** y la cantidad total (si querés el historial completo, cargalas todas: el resultado del año y la TIR salen más exactos).
+- **FCI, plazos fijos y efectivo**: no tienen precio automático. Cargá la cuota parte o el valor desde «Más» → «Cargar precio» (te recuerda si pasa un mes).
+- **El plan**: en «Más» → «Editar datos y plan» escribí **por qué lo tenés**, el **precio objetivo** y el **precio de revisión**, y una fecha para revisarlo. Te avisa cuando llega.
+- **Aportes periódicos**: si comprás todos los meses (por ejemplo, US$ 100 de BTC), programalo en «Más» → «Programar aporte periódico». Ese día te llega un aviso que abre la compra con la cantidad calculada.
+- **Objetivo de reparto**: en Cartera → «Fijar objetivo» poné qué porcentaje querés de cada tipo (por ejemplo, 50 % CEDEAR, 30 % cripto, 20 % bonos) y mirá «Para volver al plan».
+- **Lista de seguimiento**: «Seguir» en lo que te interesa sin tenerlo, con «Comprar si baja a».
+- **Informe anual**: en marzo–abril abrí Inversiones → Informe anual y pasale los números a tu contador (más el CSV de operaciones).
+- Ojo: los precios del mercado argentino y de EE. UU. vienen de **data912**, un servicio gratuito y no oficial, con demora. Si algún día dejan de actualizarse, queda el último precio y podés cargarlo a mano; avisame y lo cambio por otra fuente.
+
 ### Para probar (undécima vuelta: documentos, clientes y firma)
 - **Subí tus PDF al Cerebro** (Cerebro → Documentos → «Subir documentos»): contratos, presupuestos de proveedores, apuntes, manuales de clientes. Elegí el cliente y el proyecto si corresponde. Abrí uno y mirá el resumen y los **datos detectados**; tocá «Agendar» en una fecha. Después probá **Cerebro → Preguntar** con algo que esté dentro del PDF («¿cuánto sale el hosting de…?»).
 - Si un PDF dice «no se pudo leer el texto», es un escaneo (foto): queda guardado igual. Contame si tenés muchos así (ver pregunta sobre OCR).

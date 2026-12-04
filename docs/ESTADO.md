@@ -1,6 +1,6 @@
 # Estado de AGENCYOS
 
-**Actualizado:** 21/11/2026 · versión propuesta **v1.0.0-rc.1** · rama `claude/peaceful-faraday-j13pjv`
+**Actualizado:** 04/12/2026 · versión propuesta **v1.0.0-rc.1** · rama `claude/peaceful-faraday-j13pjv`
 
 Leyenda: ✅ funcionando y probado · 🟡 parcial · ⏳ falta una credencial o compra externa · ⬜ no hecho (fase posterior)
 
@@ -128,10 +128,25 @@ Leyenda: ✅ funcionando y probado · 🟡 parcial · ⏳ falta una credencial o
 - ✅ **Formularios que no pierden lo escrito**: si al guardar hay un error, los campos quedan como estaban (antes se vaciaban algunos selectores).
 - ✅ Corrección: lectura de PDF en el servidor de producción (pdf.js con su worker precargado).
 
+### Duodécima vuelta · inversiones personales (04/12/2026)
+Tu pedido: manejar criptos, ETFs, acciones y todo lo invertido — ver el plan de cada uno, cómo van y llevar un registro. **Nunca compra ni vende nada**: es tu registro, con precios públicos y gratis. Está en el menú, grupo **Personal → Inversiones** (`/inversiones`, atajo `G` `W`) y **solo lo ve el dueño** (ni administradores, ni colaboradores, ni clientes, ni tokens MCP sin el alcance `read:investments`).
+- ✅ **Activos de 10 tipos**: cripto, CEDEAR, acción argentina, acción del exterior, ETF, bono/ON (precio cada 100 nominales), FCI, plazo fijo/caución, dólares/efectivo y otro; en pesos o en dólares, con broker, exchange o billetera.
+- ✅ **Registro de operaciones**: compra, venta, dividendo, renta/interés, comisión, recompensa (staking, airdrop) y split, con fecha, comisión y nota; vista previa al cargar («Pagás US$ 30.010 por 0,5 BTC · Después vas a tener 0,8»), no deja vender más de lo que tenés, editar y borrar con «Deshacer». Filtros por año y activo y **descarga CSV**.
+- ✅ **Cómo van**: cantidad, **costo promedio ponderado**, valor, resultado sin vender (y en %), resultado de ventas, dividendos y rentas, comisiones, **resultado total** y **rendimiento anual equivalente (TIR)** por activo; en la cartera, **totales en dólares** (los activos en pesos se pasan con el **dólar MEP**, y si falta, blue u oficial) con su equivalente en pesos, variación del día y lo ganado en el año.
+- ✅ **Precios automáticos gratis**: cripto de **CoinGecko**; CEDEARs, acciones, bonos, ONs y letras argentinas, y acciones y ADRs de EE. UU. de **data912** (servicio público sin garantía, con demora). Se actualizan solos cada 30 minutos (worker) o con «Actualizar precios»; si una fuente no responde queda el último precio. FCI, plazos fijos y otros: precio a mano (te avisa si pasa un mes sin actualizar). Cada precio queda en el historial del día.
+- ✅ **El plan de cada uno**: estrategia (largo plazo, aportes periódicos, renta, trading, reserva), **por qué lo tenés** (tesis), **precio objetivo**, **precio de revisión**, **fecha para revisar el plan** y **peso objetivo**. Avisos (campana, push o email según tus preferencias) cuando llega al objetivo, baja al precio de revisión, hay un movimiento fuerte en el día (10 % cripto, 7 % el resto) o toca revisar.
+- ✅ **Lista de seguimiento**: activos que te interesan sin tenerlos, con «comprar si baja a» y aviso al llegar.
+- ✅ **Aportes periódicos (DCA)**: monto y frecuencia (semanal, cada 2 semanas o mensual); ese día te llega un aviso que abre la compra con **la cantidad sugerida** para el monto al precio que escribas.
+- ✅ **Reparto de la cartera**: por tipo de activo contra tu **objetivo** (%), con **cuánto sumar o reducir** de cada uno para volver al plan (solo cuentas: decidís vos), y por broker.
+- ✅ **Ficha del activo**: gráfico del precio (hasta 400 días) con líneas de tu promedio, objetivo y revisión; plan, aporte, operaciones y resultados por año.
+- ✅ **Informe anual para el contador** (Ganancias y Bienes Personales): por activo, resultado de ventas, dividendos y rentas del año, cantidad, precio y valor al 31/12, totales por moneda, dólar oficial comprador al cierre y aviso de activos sin precio al 31/12. De enero a mayo abre en el año anterior. Aclara que no es asesoramiento impositivo.
+- ✅ Papelera con «Deshacer» para activos y operaciones; actividad y auditoría; migración 0023 (solo agrega tablas).
+
 ### Infraestructura (lista, falta el VPS)
 - ✅ Docker Compose (producción + staging), Caddy con HTTPS automático, imágenes web/worker sin root, CI (lint, typecheck, tests, e2e, gitleaks, auditoría de dependencias), deploy a staging por push y a producción por tag con aprobación, rollback, backups cifrados con rclone + prueba de restauración, hardening del VPS, runbooks. Probado localmente con Docker; ⏳ falta ejecutarlo en el VPS real.
 
-### Calidad (última corrida: 26/11/2026)
+### Calidad (última corrida: 04/12/2026)
+- **Duodécima vuelta (04/12/2026, inversiones):** Vitest 547 tests en verde (80 archivos; nuevos: cálculo de posiciones, costo promedio, TIR, rebalanceo y lectura de números en formato argentino; cartera con precios simulados, alertas y aportes, aislamiento y permiso solo del dueño; MCP `ver_inversiones` solo con `read:investments`). E2E: flujo completo de Inversiones (`31-inversiones`) 6/6 y rendimiento + accesibilidad de todas las rutas (con las 3 nuevas) 10/10 en mobile-390 y desktop-1440, oscuro y claro; capturas revisadas. Las pruebas nunca salen a internet por precios (`INVEST_PRICES_DISABLED=1`). Lint y typecheck en verde.
 - **Unit + integración (Vitest):** 492 tests en verde (69 archivos): servicios de todos los módulos, aislamiento multi-inquilino, permisos por rol (dueño, colaborador, cliente) y por alcance MCP, worker, seguridad, y lo nuevo (capacidad, presupuesto vs. real, NPS, dispositivos nuevos, ajuste de abonos, filtro por etiqueta, automatización de presupuestos, `ver_capacidad`).
 - **E2E (Playwright, build de producción):** 156 pruebas (23 archivos de flujos) en mobile-390 y desktop-1440, oscuro y claro, con axe (sin violaciones moderadas o más) y control de scroll horizontal. Última corrida completa: 152 en verde y 2 fallas del flujo de sitios por interactuar antes de que cargara la pestaña (test corregido y verificado en la corrida focalizada). JS inicial de todas las rutas < 170 KB.
 - **Lint (Biome) y typecheck:** en verde en los 7 paquetes.

@@ -28,6 +28,7 @@ export default async function InversionesPage() {
   const txAssets = [...p.holdings, ...p.closed].map(txAssetOf);
   const hasAutoSource = [...p.holdings, ...p.watch].some((v) => v.priceSource !== "manual");
   const ars = (n: number) => (p.fx ? money(n * p.fx.rate, "ARS") : null);
+  const hasDay = p.holdings.some((v) => v.dayChange !== null);
   const yearGain = p.totals.realizedYearUsd + p.totals.incomeYearUsd;
 
   const actions = (
@@ -87,8 +88,8 @@ export default async function InversionesPage() {
           <span className={tone(p.totals.unrealizedUsd)}>{signedUsd(p.totals.unrealizedUsd)}</span>{" "}
           <span className={`text-[14px] ${tone(p.totals.unrealizedUsd)}`}>{formatPct(p.totals.unrealizedPct, { sign: true })}</span>
         </Stat>
-        <Stat title="Hoy" hint="Variación de las últimas 24 h">
-          <span className={tone(p.totals.dayChangeUsd)}>{signedUsd(p.totals.dayChangeUsd)}</span>
+        <Stat title="Hoy" hint={hasDay ? "Variación de las últimas 24 h" : "Con precios automáticos se ve la variación del día"}>
+          <span className={tone(hasDay ? p.totals.dayChangeUsd : null)}>{hasDay ? signedUsd(p.totals.dayChangeUsd) : "—"}</span>
         </Stat>
         <Stat title={`Ganado en ${p.today.slice(0, 4)}`} hint={`Ventas ${signedUsd(p.totals.realizedYearUsd)} · rentas ${usd(p.totals.incomeYearUsd)}`}>
           <span className={tone(yearGain)}>{signedUsd(yearGain)}</span>
@@ -266,7 +267,7 @@ export default async function InversionesPage() {
                         <KindChip kind={v.kind} />
                       </span>
                       <span className="text-right tabular-nums">
-                        <span>{formatPrice(v.lastPrice, v.currency)}</span>{" "}
+                        <span>{v.lastPrice ? formatPrice(v.lastPrice, v.currency) : <span className="text-text-muted">Sin precio</span>}</span>{" "}
                         {v.buyBelow ? (
                           <span className="block text-[12px] text-text-muted">
                             Comprar a {formatPrice(v.buyBelow, v.currency)}
