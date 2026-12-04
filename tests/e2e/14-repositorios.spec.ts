@@ -52,7 +52,13 @@ test("repositorios: sincronizar → estándar → plan → aprobar → ejecució
 
   // 2. Hoy: el repo con secretos aparece como crítico en "Ponerse al día"
   await page.goto("/hoy");
-  await expect(page.getByText("edu-ungs-sistemas: gitleaks encontró secretos")).toBeVisible();
+  // Con datos de otras pruebas la lista se recorta (3 en el celular): «Ver N más» la despliega.
+  const leak = page.getByText("edu-ungs-sistemas: gitleaks encontró secretos");
+  await expect(async () => {
+    const more = page.getByRole("button", { name: /^Ver \d+ más$/ }).first();
+    if (!(await leak.isVisible()) && (await more.count())) await more.click({ timeout: 2000 });
+    await expect(leak).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 15_000 });
 
   // 3. Estándar del repositorio fuera de convención
   await page.goto("/repositorios");
