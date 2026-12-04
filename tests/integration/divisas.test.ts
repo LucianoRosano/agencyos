@@ -167,7 +167,8 @@ describe("Divisas", () => {
     await expect(createFxAlert(ws, { source: "blue", kind: "above", threshold: "" })).rejects.toMatchObject({ name: "ZodError" });
     await expect(createFxAlert(ws, { source: "oficial", kind: "gap", threshold: "10" })).rejects.toMatchObject({ name: "ZodError" });
     await expect(createFxAlert(ws, { source: "blue", kind: "move", threshold: "150" })).rejects.toMatchObject({ name: "ZodError" });
-    const above = await createFxAlert(ws, { source: "blue", kind: "above", threshold: "1600", note: "Para el alquiler" });
+    const above = await createFxAlert(ws, { source: "blue", kind: "above", threshold: "1.600", note: "Para el alquiler" });
+    expect(Number(above.threshold)).toBe(1600); // formato argentino: «1.600» son mil seiscientos
     const below = await createFxAlert(ws, { source: "bolsa", kind: "below", threshold: "1000" });
     const gap = await createFxAlert(ws, { source: "bolsa", kind: "gap", threshold: "2" });
     expect((await listFxAlerts(ws)).length).toBe(3);

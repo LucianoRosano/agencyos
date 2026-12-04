@@ -45,18 +45,21 @@ export const zUrl = z.preprocess((v) => {
  * Monto decimal ≥ 0 como string normalizado ("1234.50"). Acepta coma decimal y punto de miles es-AR:
  * «1.234,56», «45.000», «1.250.000», «$ 12.500», «1234.5».
  */
+/** Número escrito en formato argentino → string normalizado: «1.700» → "1700", «1.250,5» → "1250.5", «1234.5» → "1234.5". */
+export function normalizeArNumber(v: unknown): unknown {
+  if (typeof v !== "string") return v;
+  const s = v
+    .trim()
+    .replace(/^\$\s*/, "")
+    .replace(/\s|%/g, "");
+  if (s.includes(",")) return s.replace(/\./g, "").replace(",", ".");
+  // Sin coma: «45.000» o «1.250.000» son miles (formato argentino); «1234.5» es decimal.
+  if (/^\d{1,3}(\.\d{3})+$/.test(s)) return s.replace(/\./g, "");
+  return s;
+}
+
 export const zMoney = z.preprocess(
-  (v) => {
-    if (typeof v !== "string") return v;
-    const s = v
-      .trim()
-      .replace(/^\$\s*/, "")
-      .replace(/\s/g, "");
-    if (s.includes(",")) return s.replace(/\./g, "").replace(",", ".");
-    // Sin coma: «45.000» o «1.250.000» son miles (formato argentino); «1234.5» es decimal.
-    if (/^\d{1,3}(\.\d{3})+$/.test(s)) return s.replace(/\./g, "");
-    return s;
-  },
+  normalizeArNumber,
   z
     .union([z.string(), z.number()])
     .transform((v) => String(v))

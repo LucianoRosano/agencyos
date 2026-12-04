@@ -1,4 +1,4 @@
-import { assertCan, type Ctx, todayAR, validation } from "@agencyos/core";
+import { assertCan, type Ctx, normalizeArNumber, todayAR, validation } from "@agencyos/core";
 import { recordEvent } from "@agencyos/core/events";
 import { getDb, schema } from "@agencyos/db";
 import { desc, sql } from "drizzle-orm";
@@ -105,7 +105,10 @@ export const fxAlertInput = z
   .object({
     source: z.enum(ALERT_SOURCES, { message: "Elegí qué cotización mirar" }),
     kind: z.enum(["above", "below", "move", "gap"], { message: "Elegí cuándo avisarte" }),
-    threshold: z.coerce.number({ message: "Poné un número" }).positive("Tiene que ser mayor que cero").max(100_000_000, "Es demasiado grande"),
+    threshold: z.preprocess(
+      normalizeArNumber,
+      z.coerce.number({ message: "Poné un número" }).positive("Tiene que ser mayor que cero").max(100_000_000, "Es demasiado grande"),
+    ),
     note: z
       .string()
       .trim()

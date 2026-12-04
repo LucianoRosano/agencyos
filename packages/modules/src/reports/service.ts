@@ -1285,7 +1285,7 @@ async function divisas(ctx: Ctx): Promise<Built> {
       {
         title: "Qué conviene hoy",
         blocks: [
-          { type: "list", items: o.advice.map((a) => ({ title: a.title, body: a.points.map((x) => `• ${x}`).join("\n") })) },
+          { type: "list", items: o.advice.map((a) => ({ title: a.title, body: a.points.map((x) => `- ${x}`).join("\n") })) },
           ...(buy.channels.length
             ? [
                 {
