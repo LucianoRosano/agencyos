@@ -51,6 +51,29 @@ export default async function FinanzasPage({ searchParams }: { searchParams: Pro
   const suffix = tag ? ` · #${tag.name}` : "";
   const empty = !o.accounts.length && !o.upcoming.length && !o.receivable.length && !o.payable.length && !o.chart.length && !o.monthlyCost.count;
   const L_ = (path: string, extra: Record<string, string | undefined> = {}) => `${path}${qs(f.ledgerId, extra)}`;
+  const upcomingItem = (u: (typeof o.upcoming)[number]) => {
+    const d = diffDays(u.date, o.today);
+    return (
+      <li key={u.key}>
+        <Link href={u.href} className="-mx-2 flex min-h-12 items-center gap-3 rounded-md px-2 py-2 hover:bg-surface-2">
+          <span
+            className={cn(
+              "w-12 shrink-0 font-mono text-[11px] uppercase leading-tight",
+              u.overdue ? "text-danger" : d === 0 ? "text-warning" : "text-text-muted",
+            )}
+          >
+            {u.overdue ? "vencido" : d === 0 ? "hoy" : `${dowShort(u.date)} ${Number(u.date.slice(8, 10))}`}
+          </span>
+          <span aria-hidden className="h-8 w-0.5 shrink-0 rounded-full" style={{ background: KIND_COLOR[u.kind] }} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[14px] text-text">{u.title}</span>
+            <span className="block text-[12px] text-text-faint">{KIND_LABEL[u.kind]}</span>
+          </span>
+          <span className="font-mono text-[13px] tabular-nums text-text-muted">{formatMoney(u.amount, u.currency)}</span>
+        </Link>
+      </li>
+    );
+  };
   return (
     <div className="mx-auto max-w-6xl">
       <FinanceHeader active="resumen" title="Resumen" ledgers={f.ledgers} ledgerId={f.ledgerId} />
@@ -178,31 +201,17 @@ export default async function FinanzasPage({ searchParams }: { searchParams: Pro
               action={o.upcoming.length ? <span className="font-mono text-[12px] text-text-faint">{o.upcoming.length}</span> : undefined}
             >
               {o.upcoming.length ? (
-                <ul className="flex flex-col">
-                  {o.upcoming.slice(0, 10).map((u) => {
-                    const d = diffDays(u.date, o.today);
-                    return (
-                      <li key={u.key}>
-                        <Link href={u.href} className="-mx-2 flex min-h-12 items-center gap-3 rounded-md px-2 py-2 hover:bg-surface-2">
-                          <span
-                            className={cn(
-                              "w-12 shrink-0 font-mono text-[11px] uppercase leading-tight",
-                              u.overdue ? "text-danger" : d === 0 ? "text-warning" : "text-text-muted",
-                            )}
-                          >
-                            {u.overdue ? "vencido" : d === 0 ? "hoy" : `${dowShort(u.date)} ${Number(u.date.slice(8, 10))}`}
-                          </span>
-                          <span aria-hidden className="h-8 w-0.5 shrink-0 rounded-full" style={{ background: KIND_COLOR[u.kind] }} />
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[14px] text-text">{u.title}</span>
-                            <span className="block text-[12px] text-text-faint">{KIND_LABEL[u.kind]}</span>
-                          </span>
-                          <span className="font-mono text-[13px] tabular-nums text-text-muted">{formatMoney(u.amount, u.currency)}</span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <>
+                  <ul className="flex flex-col">{o.upcoming.slice(0, 10).map(upcomingItem)}</ul>
+                  {o.upcoming.length > 10 ? (
+                    <details className="group">
+                      <summary className="-mx-2 flex min-h-11 cursor-pointer list-none items-center rounded-md px-2 text-[13px] text-accent-text hover:bg-surface-2 group-open:hidden">
+                        Ver {o.upcoming.length - 10} más
+                      </summary>
+                      <ul className="flex flex-col">{o.upcoming.slice(10).map(upcomingItem)}</ul>
+                    </details>
+                  ) : null}
+                </>
               ) : (
                 <EmptyState compact icon={<CalendarClock />} title="Nada vence en los próximos 30 días" />
               )}

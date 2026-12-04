@@ -70,7 +70,11 @@ test("finanzas: suscripción que vence en 3 días → Hoy → «Registrar pago»
     }).toPass({ timeout: 15_000 });
   }
   await page.goto("/finanzas");
-  await expect(page.getByText(`Renovar ${vendor}`)).toBeVisible();
+  // Con datos de otras pruebas «Próximos 30 días» muestra 10 y el resto en «Ver N más».
+  const upcoming = page.getByText(`Renovar ${vendor}`);
+  const moreUpcoming = page.locator("summary", { hasText: /^Ver \d+ más$/ });
+  if (!(await upcoming.isVisible()) && (await moreUpcoming.count())) await moreUpcoming.click();
+  await expect(upcoming).toBeVisible();
   await expectNoHorizontalScroll(page);
   await shot(page, "finanzas-resumen", tag);
 
