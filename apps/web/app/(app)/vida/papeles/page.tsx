@@ -2,8 +2,8 @@ import { diffDays, formatDate, L, label, todayAR } from "@agencyos/core";
 import { listPapers } from "@agencyos/modules/life/queries";
 import { Badge, BlockCard, Card, EmptyState } from "@agencyos/ui";
 import { CircleCheck, FileClock, Plus } from "lucide-react";
-import { PaperActions } from "@/components/life/life-actions";
-import { PaperSheet, RenewPaperSheet } from "@/components/life/life-forms";
+import { PaperActions } from "@/components/life/paper-actions";
+import { PaperSheet, RenewPaperSheet } from "@/components/life/paper-form";
 import { PAPER_PRESETS } from "@/components/life/presets";
 import { inDaysText, LifeHeader, lifeCtx } from "@/components/life/server";
 

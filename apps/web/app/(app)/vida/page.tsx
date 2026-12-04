@@ -1,13 +1,17 @@
 import { can, diffDays, formatDate, HABIT_MOMENTS, LP, label, monthName, wheelSummary } from "@agencyos/core";
 import { budgetMonth, lifeOverview } from "@agencyos/modules/life/queries";
 import { Badge, BlockCard, Button, Card, EmptyState, Progress } from "@agencyos/ui";
-import { Cake, CircleGauge, FileClock, HeartPulse, PhoneCall, PiggyBank, Repeat, Target } from "lucide-react";
+import { Cake, CircleGauge, FileClock, HeartPulse, PhoneCall, PiggyBank, Printer, Repeat, Target } from "lucide-react";
 import Link from "next/link";
+import { GoalSheet } from "@/components/life/goal-form";
+import { HabitIdeas } from "@/components/life/habit-actions";
+import { HabitSheet } from "@/components/life/habit-form";
 import { HabitRow } from "@/components/life/habit-row";
-import { HabitIdeas } from "@/components/life/life-actions";
-import { GoalSheet, HabitSheet, PaperSheet, PersonSheet, WheelSheet } from "@/components/life/life-forms";
+import { PaperSheet } from "@/components/life/paper-form";
+import { PersonSheet } from "@/components/life/person-form";
 import { inDaysText, LifeHeader, lifeCtx } from "@/components/life/server";
 import { Wheel } from "@/components/life/wheel";
+import { WheelSheet } from "@/components/life/wheel-form";
 
 export const metadata = { title: "Vida" };
 
@@ -64,6 +68,14 @@ export default async function VidaPage() {
           o.dueToday.length
             ? `Hoy: ${o.doneToday} de ${o.dueToday.length} hábitos hechos${o.birthdaysSoon.some((p) => p.birthday?.inDays === 0) ? " · hoy hay un cumpleaños 🎂" : ""}.`
             : "Tu lado personal. Solo lo ves vos."
+        }
+        actions={
+          <Button asChild variant="secondary" size="sm">
+            <a href="/informes/vida/pdf">
+              <Printer className="size-4" aria-hidden />
+              Informe del mes (PDF)
+            </a>
+          </Button>
         }
       />
 

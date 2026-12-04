@@ -5,9 +5,9 @@ import { CalendarCheck, Flame, History, Target } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Stat } from "@/components/invest/server";
+import { HabitMenu } from "@/components/life/habit-actions";
 import { HabitCheck, HabitCounter } from "@/components/life/habit-controls";
 import { HabitHeatmap } from "@/components/life/habit-row";
-import { HabitMenu } from "@/components/life/life-actions";
 import { AreaChip, LIFE_ACCENT, lifeCtx } from "@/components/life/server";
 
 export const metadata = { title: "Hábito" };

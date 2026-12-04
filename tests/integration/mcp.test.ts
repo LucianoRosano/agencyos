@@ -199,4 +199,37 @@ describe("servidor MCP · fechas escritas y abonos", () => {
       delete process.env.INVEST_PRICES_DISABLED;
     }
   });
+
+  it("vida: ver con read:life y marcar hábitos con write:life (no entra en read:all)", async () => {
+    const owner = await makeWorkspace();
+    const { createHabit, createPerson } = await import("@agencyos/modules/life/service");
+    const { addDays, todayAR } = await import("@agencyos/core");
+    const today = todayAR();
+    const read = await createHabit(owner, { name: "Leer", area: "learning" });
+    await createHabit(owner, { name: "Tomar agua", area: "health", kind: "count", target: "8", unit: "vasos" });
+    const [, m, d] = addDays(today, 2).split("-");
+    await createPerson(owner, { name: "Mamá", relation: "family", birthday: `${d}/${m}` });
+
+    const { token: plain } = await createMcpToken(owner, { name: "Sin vida", scopes: ["read:all", "write:tasks"] });
+    expect((await (await connect(plain)).client.callTool({ name: "ver_vida", arguments: {} })).isError).toBe(true);
+
+    const { token: ro } = await createMcpToken(owner, { name: "Solo ver", scopes: ["read:life"] });
+    const out = JSON.parse(textOf(await (await connect(ro)).client.callTool({ name: "ver_vida", arguments: {} })));
+    expect(out.hechos).toBe("0 de 2");
+    expect(out.cumpleanos).toEqual([expect.objectContaining({ nombre: "Mamá", en_dias: 2 })]);
+    expect((await (await connect(ro)).client.callTool({ name: "registrar_habito", arguments: { habito: "leer" } })).isError).toBe(true);
+
+    const { token: rw } = await createMcpToken(owner, { name: "Ver y marcar", scopes: ["read:life", "write:life"] });
+    const { client } = await connect(rw);
+    const done = JSON.parse(textOf(await client.callTool({ name: "registrar_habito", arguments: { habito: "leer" } })));
+    expect(done).toMatchObject({ habito: "Leer", dia: today, estado: "Hecho", racha: "1 día", enlace: `/vida/habitos/${read.id}` });
+    // Otra vez: no lo desmarca
+    const again = JSON.parse(textOf(await client.callTool({ name: "registrar_habito", arguments: { habito: read.id } })));
+    expect(again.estado).toBe("Ya estaba marcado como hecho");
+    await client.callTool({ name: "registrar_habito", arguments: { habito: "agua", cantidad: 6 } });
+    const after = JSON.parse(textOf(await client.callTool({ name: "ver_vida", arguments: {} })));
+    expect(after.hechos).toBe("1 de 2");
+    expect(after.habitos_de_hoy.find((h: { nombre: string }) => h.nombre === "Tomar agua").cantidad).toEqual({ hoy: 6, meta: 8, unidad: "vasos" });
+    expect((await client.callTool({ name: "registrar_habito", arguments: { habito: "nadar" } })).isError).toBe(true);
+  });
 });

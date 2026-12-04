@@ -21,6 +21,7 @@ export type ReportKey =
   | "facultad"
   | "repositorios"
   | "inversiones"
+  | "vida"
   | "conviene";
 
 export type ReportDef = {
@@ -138,6 +139,14 @@ export const REPORTS: ReportDef[] = [
     group: "Personal",
     period: "range",
     allowed: (c) => full(c) && can(c, "read", "note"),
+  },
+  {
+    key: "vida",
+    title: "Mi vida (este mes)",
+    description: "Hábitos con racha y cumplimiento, metas, rueda de la vida, cumpleaños, papeles por vencer y presupuesto, con espacio para tu revisión.",
+    group: "Personal",
+    period: "none",
+    allowed: (c) => can(c, "read", "life"),
   },
   {
     key: "facultad",

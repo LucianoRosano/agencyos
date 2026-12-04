@@ -4,8 +4,8 @@ import { listGoals } from "@agencyos/modules/life/queries";
 import { Badge, BlockCard, Card, EmptyState, Progress, Sparkline } from "@agencyos/ui";
 import { CircleCheck, Flag, Target } from "lucide-react";
 import Link from "next/link";
-import { GoalMenu, GoalStep } from "@/components/life/life-actions";
-import { GoalProgressForm, GoalSheet } from "@/components/life/life-forms";
+import { GoalMenu, GoalStep } from "@/components/life/goal-actions";
+import { GoalProgressForm, GoalSheet } from "@/components/life/goal-form";
 import { AreaChip, LifeHeader, lifeCtx } from "@/components/life/server";
 
 export const metadata = { title: "Metas" };

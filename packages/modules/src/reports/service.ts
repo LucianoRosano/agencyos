@@ -7,6 +7,8 @@ import {
   addMoney,
   type Ctx,
   type Currency,
+  can,
+  diffDays,
   dowName,
   endOfMonth,
   forbidden,
@@ -15,6 +17,7 @@ import {
   formatPct,
   formatQty,
   L,
+  LIFE_AREAS,
   LP,
   label,
   monthName,
@@ -23,6 +26,7 @@ import {
   type ReportDoc,
   type ReportSection,
   todayAR,
+  wheelSummary,
 } from "@agencyos/core";
 import { schema } from "@agencyos/db";
 import { and, asc, eq, gte, inArray, isNull, lte, ne, sql } from "drizzle-orm";
@@ -30,6 +34,7 @@ import { getMonthGoals } from "../business/goals";
 import { getCalendarItems } from "../calendar/queries";
 import { evalLearning, listEvals } from "../decide/service";
 import { getPortfolio, getYearReport } from "../invest/queries";
+import { budgetMonth, lifeOverview } from "../life/queries";
 import { isRepoScope, SCOPE_LABEL } from "../repos/standard";
 import { getDb, scoped } from "../shared/db";
 import { reportBrand } from "../shared/report";
@@ -445,6 +450,152 @@ async function inversiones(ctx: Ctx): Promise<Built> {
         : []),
     ],
     closing: "Valores con el último precio cargado o automático; los activos en pesos se pasan a dólares con el MEP del día. No es asesoramiento financiero.",
+  };
+}
+
+// --- Vida ---
+
+async function vida(ctx: Ctx): Promise<Built> {
+  const today = todayAR();
+  const [o, b] = await Promise.all([lifeOverview(ctx, today), can(ctx, "read", "finance") ? budgetMonth(ctx, today) : Promise.resolve(null)]);
+  const mes = `${cap(monthName(Number(today.slice(5, 7))))} ${today.slice(0, 4)}`;
+  const active = o.habits.filter((h) => !h.paused);
+  const rates = active.map((h) => h.stats.rate30).filter((r): r is number => r !== null);
+  const avgRate = rates.length ? rates.reduce((s, r) => s + r, 0) / rates.length : null;
+  const late = o.activeGoals.filter((g) => g.progress.onTrack === false).length;
+  const wheel = o.thisMonthCheck ? wheelSummary(o.thisMonthCheck.scores) : null;
+  const pct = (n: number | null) => (n === null ? "—" : `${Math.round(n * 100)} %`);
+  const streak = (n: number, unit: string) => `${n} ${n === 1 ? unit.replace(/s$/, "") : unit}`;
+  return {
+    title: "Mi vida",
+    eyebrow: "Informe personal",
+    subtitle: `${mes} · al ${formatDate(today)}`,
+    facts: [
+      { k: "Hábitos de hoy", v: o.dueToday.length ? `${o.doneToday} de ${o.dueToday.length}` : "—", hl: true },
+      { k: "Cumplimiento (30 días)", v: pct(avgRate) },
+      { k: "Metas en curso", v: o.activeGoals.length ? `${o.activeGoals.length}${late ? ` (${late} atrasada${late === 1 ? "" : "s"})` : ""}` : "—" },
+      { k: "Rueda del mes", v: wheel?.avg !== null && wheel ? `${wheel.avg.toFixed(1)} / 10` : "Sin puntuar" },
+    ],
+    sections: [
+      {
+        title: "Hábitos",
+        blocks: [
+          {
+            type: "table",
+            columns: [
+              { label: "Hábito" },
+              { label: "Cada cuánto" },
+              { label: "Racha", align: "r" },
+              { label: "Mejor", align: "r" },
+              { label: "30 días", align: "r" },
+            ],
+            rows: o.habits.map((h) => [
+              `${h.name}${h.paused ? " (en pausa)" : ""}`,
+              h.scheduleText,
+              streak(h.stats.streak, h.stats.unit),
+              streak(h.stats.best, h.stats.unit),
+              pct(h.stats.rate30),
+            ]),
+            empty: "Todavía no cargaste hábitos.",
+          },
+        ],
+      },
+      {
+        title: "Metas",
+        blocks: [
+          {
+            type: "table",
+            columns: [{ label: "Meta" }, { label: "Área" }, { label: "Avance" }, { label: "Fecha", width: "70px" }, { label: "Estado" }],
+            rows: o.goals.map((g) => [
+              g.title,
+              label(LP.lifeArea, g.area),
+              `${g.progress.text}${g.progress.pct === null ? "" : ` · ${pct(g.progress.pct)}`}`,
+              g.dueDate ? formatDate(g.dueDate) : "—",
+              g.status === "active" ? (g.progress.onTrack === false ? "Atrasada" : g.progress.onTrack ? "Al día" : "En curso") : label(LP.goalStatus, g.status),
+            ]),
+            empty: "Sin metas cargadas.",
+          },
+        ],
+      },
+      {
+        title: `Rueda de la vida · ${mes}`,
+        blocks: o.thisMonthCheck
+          ? [
+              {
+                type: "bars",
+                max: 10,
+                rows: LIFE_AREAS.map((a) => {
+                  const v = o.thisMonthCheck?.scores[a] ?? 0;
+                  return { label: LP.lifeArea[a], value: v, display: `${v} / 10` };
+                }),
+              },
+              ...(wheel?.lowest.length && wheel.lowest.length < LIFE_AREAS.length
+                ? [{ type: "note", text: `Lo más flojo este mes: ${wheel.lowest.map((a) => label(LP.lifeArea, a)).join(", ")}.` } as ReportBlock]
+                : []),
+              ...(o.thisMonthCheck.note ? [{ type: "text", md: `«${o.thisMonthCheck.note}»` } as ReportBlock] : []),
+            ]
+          : [{ type: "note", text: "Este mes todavía no puntuaste la rueda (Vida → Resumen)." }],
+      },
+      {
+        title: "Tu gente",
+        blocks: [
+          {
+            type: "list",
+            items: o.birthdaysSoon.map((p) => ({
+              title: `${p.name}${p.birthday?.turning ? ` · cumple ${p.birthday.turning}` : ""}`,
+              meta: p.birthday ? (p.birthday.inDays === 0 ? "Hoy" : `${formatDate(p.birthday.date)} (en ${p.birthday.inDays} días)`) : undefined,
+              body: p.giftIdeas ? `Ideas de regalo: ${p.giftIdeas}` : undefined,
+            })),
+            empty: "Nadie cumple en los próximos 30 días.",
+          },
+          ...(o.contactsDue.length ? [{ type: "note", text: `Para llamar: ${o.contactsDue.map((p) => p.name).join(", ")}.` } as ReportBlock] : []),
+        ],
+      },
+      {
+        title: "Papeles por vencer (60 días)",
+        blocks: [
+          {
+            type: "table",
+            columns: [{ label: "Qué" }, { label: "Tipo" }, { label: "Vence", width: "70px" }, { label: "Falta", align: "r" }],
+            rows: o.papersSoon.map((r) => {
+              const n = diffDays(r.dueDate, today);
+              return [r.title, label(L.reminderKind, r.kind), formatDate(r.dueDate), n < 0 ? `Vencido hace ${-n} días` : n === 0 ? "Hoy" : `${n} días`];
+            }),
+            empty: "Nada vence en los próximos 60 días.",
+          },
+        ],
+      },
+      ...(b?.rows.length
+        ? [
+            {
+              title: `Presupuesto · ${mes}`,
+              blocks: [
+                {
+                  type: "table",
+                  columns: [
+                    { label: "Categoría" },
+                    { label: "Gastado", align: "r" },
+                    { label: "Tope", align: "r" },
+                    { label: "Uso", align: "r" },
+                    { label: "Cómo va" },
+                  ],
+                  rows: b.rows.map((r) => [r.category, money(r.spent, r.currency), money(r.amount, r.currency), pct(r.status.pct), r.status.text]),
+                } as ReportBlock,
+              ],
+            },
+          ]
+        : []),
+      {
+        title: "Tu revisión del mes",
+        pageBreak: false,
+        blocks: [
+          { type: "lines", label: "Qué salió bien", count: 3 },
+          { type: "lines", label: "Qué quiero cambiar el mes que viene", count: 3 },
+          { type: "lines", label: "Un hábito o una meta chica para el área más floja", count: 2 },
+        ],
+      },
+    ],
+    closing: "Informe personal: solo lo ve el dueño del espacio.",
   };
 }
 
@@ -1034,6 +1185,7 @@ const BUILDERS: Record<ReportKey, (ctx: Ctx, p: Period) => Promise<Built>> = {
   compras,
   presupuestos,
   inversiones: (ctx) => inversiones(ctx),
+  vida: (ctx) => vida(ctx),
   clientes: (ctx) => clientes(ctx),
   proyectos,
   tareas,

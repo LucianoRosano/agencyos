@@ -6,6 +6,7 @@ import { refreshFxRates } from "@agencyos/modules/fx/service";
 import { investDaily } from "@agencyos/modules/invest/alerts";
 import { refreshInvestPrices } from "@agencyos/modules/invest/prices";
 import { cleanupOrphanFiles } from "@agencyos/modules/library/jobs";
+import { lifeEvening, lifeMorning } from "@agencyos/modules/life/jobs";
 import { purgeUptimeChecks, runDailyMonitoring, runUptimeChecks } from "@agencyos/modules/monitoring/jobs";
 import { awarenessDaily } from "@agencyos/modules/notifications/awareness";
 import { digests, reminderAlerts, taskTimeReminders } from "@agencyos/modules/notifications/jobs";
@@ -48,6 +49,9 @@ export const JOBS: Job[] = [
   { name: "invest-prices", cron: "7,37 * * * *", run: () => refreshInvestPrices(), quiet: true },
   // Aportes periódicos que tocan hoy y fechas de revisión de cada plan (9:10).
   { name: "invest-daily", cron: "10 9 * * *", run: () => investDaily() },
+  // Vida: cumpleaños, a quién llamar (lunes), metas para revisar y presupuesto (9:15); hábitos que faltan (20:30).
+  { name: "life-morning", cron: "15 9 * * *", run: () => lifeMorning() },
+  { name: "life-evening", cron: "30 20 * * *", run: () => lifeEvening() },
   // ¿Conviene?: el día marcado para revisar cómo salió cada decisión (9:20).
   { name: "awareness-daily", cron: "40 8 * * *", run: () => awarenessDaily() },
   { name: "decisions-daily", cron: "20 9 * * *", run: () => decisionsDaily() },

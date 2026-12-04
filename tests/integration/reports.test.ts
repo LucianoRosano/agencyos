@@ -52,6 +52,25 @@ describe("Informes para imprimir", () => {
     const agenda = await buildReport(ws, "agenda", resolveWeek(today));
     expect(agenda.sections).toHaveLength(7);
     expect(JSON.stringify(agenda.sections)).toContain("Parcial 1");
+    const { createHabit, logHabit, saveLifeCheck } = await import("@agencyos/modules/life/service");
+    const habit = await createHabit(ws, { name: "Caminar", area: "health" });
+    await logHabit(ws, habit.id, {});
+    await saveLifeCheck(ws, {
+      month: today.slice(0, 7),
+      health: "8",
+      mind: "6",
+      money: "5",
+      work: "7",
+      relationships: "8",
+      learning: "4",
+      home: "6",
+      fun: "7",
+    });
+    const vida = await buildReport(ws, "vida", period);
+    expect(vida.facts?.[0]).toMatchObject({ k: "Hábitos de hoy", v: "1 de 1" });
+    expect(JSON.stringify(vida.sections)).toContain("Caminar");
+    expect(JSON.stringify(vida.sections)).toContain("Lo más flojo este mes: Aprender.");
+    expect(renderReportHtml(vida)).toContain("Tu revisión del mes");
     const proyectos = await buildReport(ws, "proyectos", period);
     expect(JSON.stringify(proyectos.sections)).toContain("(atrasado)");
   });
@@ -62,6 +81,7 @@ describe("Informes para imprimir", () => {
     const p = resolvePeriod({});
     await expect(buildReport({ ...ws, role: "member" }, "ventas", p)).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(buildReport({ ...ws, role: "admin" }, "inversiones", p)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(buildReport({ ...ws, role: "admin" }, "vida", p)).rejects.toMatchObject({ code: "FORBIDDEN" });
     expect((await buildReport({ ...ws, role: "admin" }, "ventas", p)).title).toBe("Ventas y cobros");
     await expect(buildReport(ws, "no-existe", p)).rejects.toMatchObject({ code: "NOT_FOUND" });
 

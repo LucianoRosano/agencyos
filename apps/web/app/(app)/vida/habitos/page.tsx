@@ -2,9 +2,9 @@ import { HABIT_MOMENTS, LP } from "@agencyos/core";
 import { listGoals, listHabits } from "@agencyos/modules/life/queries";
 import { BlockCard, Card, EmptyState } from "@agencyos/ui";
 import { Moon, Pause, Repeat, Sun, Sunrise, Sunset } from "lucide-react";
+import { HabitIdeas } from "@/components/life/habit-actions";
+import { HabitSheet } from "@/components/life/habit-form";
 import { HabitRow } from "@/components/life/habit-row";
-import { HabitIdeas } from "@/components/life/life-actions";
-import { HabitSheet } from "@/components/life/life-forms";
 import { LifeHeader, lifeCtx } from "@/components/life/server";
 
 export const metadata = { title: "Hábitos" };

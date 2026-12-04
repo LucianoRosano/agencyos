@@ -3,8 +3,8 @@ import { budgetMonth, expenseCategories } from "@agencyos/modules/life/queries";
 import { Badge, BlockCard, Button, Card, EmptyState, Progress } from "@agencyos/ui";
 import { PiggyBank, Plus, Wallet } from "lucide-react";
 import Link from "next/link";
-import { BudgetDelete } from "@/components/life/life-actions";
-import { BudgetSheet } from "@/components/life/life-forms";
+import { BudgetDelete } from "@/components/life/budget-actions";
+import { BudgetSheet } from "@/components/life/budget-form";
 import { LifeHeader, lifeCtx } from "@/components/life/server";
 
 export const metadata = { title: "Presupuesto" };

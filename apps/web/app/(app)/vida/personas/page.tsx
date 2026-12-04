@@ -2,8 +2,8 @@ import { formatDate, LP, label, todayAR } from "@agencyos/core";
 import { listPeople, type PersonView } from "@agencyos/modules/life/queries";
 import { Badge, BlockCard, Card, EmptyState } from "@agencyos/ui";
 import { Cake, Gift, PhoneCall, Users } from "lucide-react";
-import { PersonActions } from "@/components/life/life-actions";
-import { PersonSheet } from "@/components/life/life-forms";
+import { PersonActions } from "@/components/life/person-actions";
+import { PersonSheet } from "@/components/life/person-form";
 import { LifeHeader, lifeCtx } from "@/components/life/server";
 
 export const metadata = { title: "Personas" };

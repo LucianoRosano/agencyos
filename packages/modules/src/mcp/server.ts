@@ -40,6 +40,8 @@ import {
 import { capture } from "../inbox/service";
 import { getPortfolio } from "../invest/queries";
 import { STUDYABLE_KINDS, studyAsset } from "../invest/study";
+import { lifeOverview } from "../life/queries";
+import { logHabit } from "../life/service";
 import { getProject, listProjects } from "../projects/queries";
 import { addDecision } from "../projects/service";
 import { getRepo, listRepos } from "../repos/queries";
@@ -53,6 +55,7 @@ import { createTask, setTaskStatus, updateTask } from "../tasks/service";
 import { getToday, moneySummary } from "../today/queries";
 import { moveToTrash } from "../trash/service";
 
+const streakText = (n: number, unit: string) => `${n} ${n === 1 ? unit.replace(/s$/, "") : unit}`;
 type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
 const text = (data: unknown): ToolResult => ({ content: [{ type: "text", text: typeof data === "string" ? data : JSON.stringify(data, null, 2) }] });
 
@@ -322,6 +325,84 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
         datos_faltantes: v.missing,
         enlace: v.asset.id ? `/inversiones/estudiar?activo=${v.asset.id}` : `/inversiones/estudiar?tipo=${v.asset.kind}&simbolo=${v.asset.symbol}`,
         aviso: "Explicación con datos públicos; no es una recomendación de inversión.",
+      };
+    }),
+  );
+
+  server.registerTool(
+    "ver_vida",
+    {
+      title: "Ver la vida personal (hábitos, metas, gente, papeles)",
+      description:
+        "Lo personal del dueño: hábitos de hoy (hechos o no, con racha), metas en curso con su avance, cumpleaños de los próximos 30 días, a quién hace mucho que no llama, papeles por vencer (DNI, VTV, seguros) y la rueda de la vida del mes. Solo lectura y solo con el alcance read:life.",
+      inputSchema: {},
+    },
+    wrap("ver_vida", async () => {
+      const o = await lifeOverview(ctx);
+      const pct = (n: number | null) => (n === null ? null : Math.round(n * 100));
+      return {
+        hoy: o.today,
+        habitos_de_hoy: o.dueToday.map((h) => ({
+          id: h.id,
+          nombre: h.name,
+          momento: label(LP.habitMoment, h.moment),
+          hecho: h.stats.doneToday,
+          cantidad: h.kind === "count" ? { hoy: h.stats.todayValue, meta: Number(h.target ?? 1), unidad: h.unit } : undefined,
+          racha: streakText(h.stats.streak, h.stats.unit),
+          cumplimiento_30_dias_pct: pct(h.stats.rate30),
+        })),
+        hechos: `${o.doneToday} de ${o.dueToday.length}`,
+        metas: o.activeGoals.map((g) => ({
+          titulo: g.title,
+          area: label(LP.lifeArea, g.area),
+          avance: g.progress.text,
+          avance_pct: pct(g.progress.pct),
+          al_dia: g.progress.onTrack,
+          fecha: g.dueDate,
+        })),
+        cumpleanos: o.birthdaysSoon.map((p) => ({ nombre: p.name, dia: p.birthday?.date, en_dias: p.birthday?.inDays, cumple: p.birthday?.turning ?? null })),
+        llamar: o.contactsDue.map((p) => ({ nombre: p.name, ultima_vez: p.lastContactOn })),
+        papeles_por_vencer: o.papersSoon.map((r) => ({ que: r.title, tipo: label(L.reminderKind, r.kind), vence: r.dueDate })),
+        rueda_del_mes: o.thisMonthCheck ? Object.fromEntries(Object.entries(o.thisMonthCheck.scores).map(([k, v]) => [label(LP.lifeArea, k), v])) : null,
+        enlace: "/vida",
+      };
+    }),
+  );
+
+  server.registerTool(
+    "registrar_habito",
+    {
+      title: "Marcar un hábito como hecho",
+      description:
+        "Marca un hábito del dueño como hecho (hoy o un día de los últimos 7). `habito`: id o nombre (o parte). Para hábitos de cantidad, `cantidad` es el total del día (p. ej. 6 vasos). Si ya estaba hecho, no lo desmarca. Requiere el alcance write:life.",
+      inputSchema: {
+        habito: z.string().min(1).max(80),
+        dia: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .optional(),
+        cantidad: z.number().positive().max(100000).optional(),
+      },
+    },
+    wrap("registrar_habito", async (a: { habito: string; dia?: string; cantidad?: number }) => {
+      assertCan(ctx, "update", "life");
+      const o = await lifeOverview(ctx);
+      const q = a.habito.trim().toLowerCase();
+      const h =
+        o.habits.find((x) => x.id === a.habito) ?? o.habits.find((x) => x.name.toLowerCase() === q) ?? o.habits.find((x) => x.name.toLowerCase().includes(q));
+      if (!h) throw notFound("El hábito");
+      const day = a.dia ?? o.today;
+      const done = h.stats.heat.find((c) => c.day === day)?.done ?? false;
+      if (a.cantidad === undefined && done) return { habito: h.name, dia: day, estado: "Ya estaba marcado como hecho" };
+      const value = a.cantidad ?? (h.kind === "count" ? Number(h.target ?? 1) : 1);
+      await logHabit(ctx, h.id, { day, value: String(value) });
+      const after = (await lifeOverview(ctx)).habits.find((x) => x.id === h.id);
+      return {
+        habito: h.name,
+        dia: day,
+        estado: "Hecho",
+        racha: after ? streakText(after.stats.streak, after.stats.unit) : null,
+        enlace: `/vida/habitos/${h.id}`,
       };
     }),
   );

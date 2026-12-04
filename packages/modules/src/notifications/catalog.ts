@@ -11,6 +11,7 @@ export type NotifyGroup =
   | "Clientes"
   | "Sitios"
   | "Inversiones"
+  | "Vida"
   | "Facultad"
   | "Repositorios"
   | "Agente y Claude"
@@ -55,6 +56,11 @@ export const NOTIFY_EVENTS: { type: string; label: string; group: NotifyGroup; p
   { type: "inversion.movimiento", label: "Movimiento fuerte del día (cripto ±10 %, resto ±7 %)", group: "Inversiones", priority: "low" },
   { type: "inversion.aporte", label: "Toca un aporte periódico", group: "Inversiones", priority: "normal" },
   { type: "inversion.revision_plan", label: "Fecha de revisión de un plan", group: "Inversiones", priority: "normal" },
+  { type: "vida.cumpleanos", label: "Cumpleaños de tu gente (el día antes y el día)", group: "Vida", priority: "normal" },
+  { type: "vida.contacto", label: "A quién llamar esta semana (los lunes)", group: "Vida", priority: "low" },
+  { type: "vida.habitos_pendientes", label: "Hábitos de hoy que faltan marcar (20:30)", group: "Vida", priority: "normal" },
+  { type: "vida.meta_revisar", label: "Fecha de revisión de una meta", group: "Vida", priority: "normal" },
+  { type: "vida.presupuesto", label: "Un gasto llegó al 80 % del tope o se pasó", group: "Vida", priority: "normal" },
   { type: "meta.cumplida", label: "Cumpliste una meta del mes", group: "Negocio", priority: "normal" },
   { type: "meta.atrasada", label: "Metas del mes atrasadas (los lunes)", group: "Negocio", priority: "normal" },
   { type: "evaluacion.revisar", label: "¿Cómo salió una decisión? (el día que marcaste para revisarla)", group: "Negocio", priority: "normal" },

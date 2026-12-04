@@ -1,5 +1,7 @@
-import { addDays, todayAR } from "@agencyos/core";
+import { addDays, dayOfWeek, todayAR } from "@agencyos/core";
+import { getDb, schema } from "@agencyos/db";
 import { createAccount, createCategory, createTransaction } from "@agencyos/modules/finance/service";
+import { lifeEvening, lifeMorning } from "@agencyos/modules/life/jobs";
 import { budgetMonth, getHabit, lifeOverview, listGoals, listHabits, listPapers, listPeople, todayLife } from "@agencyos/modules/life/queries";
 import {
   createGoal,
@@ -17,6 +19,7 @@ import {
 import { getToday } from "@agencyos/modules/today/queries";
 import { createReminder } from "@agencyos/modules/today/service";
 import { moveToTrash } from "@agencyos/modules/trash/service";
+import { and, eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { makeWorkspace } from "./helpers";
 
@@ -160,5 +163,62 @@ describe("Vida", () => {
       await expect(lifeOverview({ ...ws, role })).rejects.toMatchObject({ code: "FORBIDDEN" });
       await expect(createHabit({ ...ws, role }, { name: "X" })).rejects.toMatchObject({ code: "FORBIDDEN" });
     }
+  });
+
+  it("avisos: cumpleaños, a quién llamar (lunes), meta para revisar, presupuesto 80 % y 100 % y hábitos que faltan, sin duplicar", async () => {
+    const ws = await makeWorkspace();
+    const of = (type: string) =>
+      getDb()
+        .select()
+        .from(schema.notification)
+        .where(and(eq(schema.notification.workspaceId, ws.workspaceId), eq(schema.notification.type, type)));
+    const [, m, d] = addDays(today, 1).split("-");
+    await createPerson(ws, { name: "Sofi", birthday: `${d}/${m}/1990`, contactEveryDays: "7", giftIdeas: "Un libro" });
+    await createGoal(ws, { title: "Correr 10 km", area: "health", targetValue: "10", unit: "km", reviewOn: today });
+    const ledger = ws.ledgers[0]?.id as string;
+    const acc = await createAccount(ws, { name: "Billetera", ledgerId: ledger, currency: "ARS" });
+    const food = await createCategory(ws, { name: "Comida", kind: "expense" });
+    await createTransaction(ws, { kind: "expense", date: today, amount: "85.000", accountId: acc.id, categoryId: food.id });
+    await setBudget(ws, { categoryId: food.id, amount: "100.000" });
+    const h = await createHabit(ws, { name: "Leer", area: "learning" });
+
+    await lifeMorning(today);
+    const bday = await of("vida.cumpleanos");
+    expect(bday).toHaveLength(1);
+    expect(bday[0]?.title).toMatch(/^Mañana cumple Sofi \(\d+ años\)/);
+    expect(bday[0]?.url).toBe("/vida/personas");
+    expect(await of("vida.meta_revisar")).toHaveLength(1);
+    const budget = await of("vida.presupuesto");
+    expect(budget).toHaveLength(1);
+    expect(budget[0]?.title).toBe("Comida: ya usaste el 85 % del mes");
+    // Mismo día otra vez: no duplica; al pasarse del tope, avisa de nuevo (una vez)
+    await lifeMorning(today);
+    expect(await of("vida.presupuesto")).toHaveLength(1);
+    await createTransaction(ws, { kind: "expense", date: today, amount: "20.000", accountId: acc.id, categoryId: food.id });
+    await lifeMorning(today);
+    await lifeMorning(today);
+    const over = await of("vida.presupuesto");
+    expect(over).toHaveLength(2);
+    expect(over.map((n) => n.title)).toContain("Te pasaste en Comida: $ 105.000 de $ 100.000");
+
+    // A quién llamar: solo los lunes
+    let monday = today;
+    while (dayOfWeek(monday) !== 1) monday = addDays(monday, 1);
+    await lifeMorning(monday);
+    expect((await of("vida.contacto"))[0]?.title).toBe("Hace rato que no hablás con Sofi");
+
+    // A la noche: el hábito que falta; si ya lo hiciste, no avisa
+    await lifeEvening(today);
+    expect((await of("vida.habitos_pendientes"))[0]?.title).toBe("Te falta: Leer");
+    const ws2 = await makeWorkspace();
+    const h2 = await createHabit(ws2, { name: "Meditar", area: "mind" });
+    await logHabit(ws2, h2.id, {});
+    await lifeEvening(today);
+    const quiet = await getDb()
+      .select()
+      .from(schema.notification)
+      .where(and(eq(schema.notification.workspaceId, ws2.workspaceId), eq(schema.notification.type, "vida.habitos_pendientes")));
+    expect(quiet).toHaveLength(0);
+    expect(h.id).toBeTruthy();
   });
 });

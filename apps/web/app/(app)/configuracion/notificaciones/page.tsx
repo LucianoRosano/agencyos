@@ -42,7 +42,12 @@ export default async function NotificationSettingsPage() {
           Qué te avisa y por dónde
         </SectionLabel>
         <PreferencesTable
-          events={NOTIFY_EVENTS.map((e) => ({ type: e.type, label: e.label, group: e.group, low: e.priority === "low" }))}
+          events={NOTIFY_EVENTS.filter((e) => ctx.role === "owner" || (e.group !== "Vida" && e.group !== "Inversiones")).map((e) => ({
+            type: e.type,
+            label: e.label,
+            group: e.group,
+            low: e.priority === "low",
+          }))}
           prefs={map}
           emailEnabled={Boolean(process.env.BREVO_API_KEY)}
         />
