@@ -162,6 +162,13 @@
       "when": 1796349855618,
       "tag": "0022_firma_presupuesto",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796351164840,
+      "tag": "0023_inversiones",
+      "breakpoints": true
     }
   ]
 }

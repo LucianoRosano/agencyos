@@ -1,4 +1,4 @@
-import { assertCan, type Ctx, notFound, validation, zRequired } from "@agencyos/core";
+import { assertCan, type Ctx, can, notFound, validation, zRequired } from "@agencyos/core";
 import { recordEvent } from "@agencyos/core/events";
 import { getDb, schema } from "@agencyos/db";
 import { and, asc, desc, eq, inArray, isNull, or } from "drizzle-orm";
@@ -14,8 +14,12 @@ export const TAG_COLORS = ["#857B70", "#A9471F", "#7A4E7E", "#4F7A52", "#B7791F"
 // biome-ignore lint/suspicious/noExplicitAny: tabla genérica del registro de entidades
 type AnyTable = PgTable & Record<string, any>;
 
+/** Inversiones: personales del dueño; nadie más las enlaza, comenta ni ve su nombre en «Conectado con». */
+const isPrivateType = (type: string) => type.startsWith("invest_");
+
 async function assertEntity(ctx: Ctx, type: string, id: string) {
   if (!isEntityType(type)) throw validation("Tipo inválido");
+  if (isPrivateType(type)) assertCan(ctx, "read", "investment");
   const t = ENTITIES[type].table as unknown as AnyTable;
   const [row] = await getDb()
     .select({ id: t.id })
@@ -153,7 +157,8 @@ export type Connection = { linkId: string | null; type: string; id: string; titl
 async function titles(ctx: Ctx, refs: { type: string; id: string }[]) {
   const out = new Map<string, string>();
   const byType = new Map<string, string[]>();
-  for (const r of refs) if (isEntityType(r.type)) byType.set(r.type, [...(byType.get(r.type) ?? []), r.id]);
+  for (const r of refs)
+    if (isEntityType(r.type) && (!isPrivateType(r.type) || can(ctx, "read", "investment"))) byType.set(r.type, [...(byType.get(r.type) ?? []), r.id]);
   for (const [type, ids] of byType) {
     const def = ENTITIES[type as EntityType];
     const t = def.table as unknown as AnyTable;

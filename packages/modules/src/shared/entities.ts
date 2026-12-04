@@ -48,6 +48,8 @@ export const ENTITIES = {
   time_entry: { table: schema.timeEntry, title: "note", href: (_id: string) => `/proyectos` },
   note_template: { table: schema.noteTemplate, title: "name", href: (_id: string) => `/notas` },
   quick_reply: { table: schema.quickReply, title: "title", href: (_id: string) => `/crm/respuestas` },
+  invest_asset: { table: schema.investAsset, title: "symbol", href: (id: string) => `/inversiones/activos/${id}` },
+  invest_tx: { table: schema.investTx, title: "note", href: (_id: string) => `/inversiones/operaciones` },
 } as const;
 
 export type EntityType = keyof typeof ENTITIES;

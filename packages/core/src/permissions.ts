@@ -30,7 +30,9 @@ export type Resource =
   /** Cargar la tarifa al registrar horas. */
   | "time_rate"
   /** Sistema operativo de desarrollo: skills y objetivos del agente (dueño y admin; el agente por MCP con «work:goals»). */
-  | "agent";
+  | "agent"
+  /** Inversiones personales (cripto, acciones, ETFs, bonos…): solo el dueño. */
+  | "investment";
 export type Action = "read" | "create" | "update" | "delete" | "manage";
 
 /** Mapa de alcances MCP → permisos (docs/14 §3). */
@@ -67,6 +69,8 @@ const SCOPE_GRANTS: Record<string, [Resource, Action[]][]> = {
   "write:comments": [["comment", ["create"]]],
   /** Ejecutar objetivos: leer, proponer el plan, avanzar pasos y terminar (aprobar y revisar es siempre humano). */
   "work:goals": [["agent", ["read", "update"]]],
+  /** Ver la cartera de inversiones (fuera de «read:all»: es información personal). */
+  "read:investments": [["investment", ["read"]]],
 };
 
 /**
@@ -119,7 +123,8 @@ export function can(ctx: Ctx, action: Action, resource: Resource): boolean {
     case "owner":
       return true;
     case "admin":
-      return !(resource === "workspace" && action === "delete");
+      // Las inversiones son personales del dueño: un administrador de la agencia no las ve.
+      return !(resource === "workspace" && action === "delete") && resource !== "investment";
     case "member":
       // Colaborador (docs/08 §2, M15): solo sus proyectos asignados y lo que cuelga de ellos.
       // El alcance por proyecto lo aplican projectScope/assertProjectAccess (modules/shared/db).

@@ -2,6 +2,8 @@ import { processAgentRuns } from "@agencyos/modules/ai/jobs";
 import { automationsTick } from "@agencyos/modules/automations/jobs";
 import { indexPending } from "@agencyos/modules/brain/knowledge";
 import { refreshFxRates } from "@agencyos/modules/fx/service";
+import { investDaily } from "@agencyos/modules/invest/alerts";
+import { refreshInvestPrices } from "@agencyos/modules/invest/prices";
 import { cleanupOrphanFiles } from "@agencyos/modules/library/jobs";
 import { purgeUptimeChecks, runDailyMonitoring, runUptimeChecks } from "@agencyos/modules/monitoring/jobs";
 import { digests, reminderAlerts, taskTimeReminders } from "@agencyos/modules/notifications/jobs";
@@ -40,6 +42,10 @@ export const JOBS: Job[] = [
   { name: "retainers-issue", cron: "5 6 * * *", run: () => issueDueRetainers() },
   // Cotización del dólar (DolarAPI, pública y gratis): durante el horario del mercado y una vez a la noche.
   { name: "fx-rates", cron: "20 10,13,16,19,23 * * *", run: () => refreshFxRates() },
+  // Inversiones: precios automáticos (CoinGecko y data912, gratis) cada 30 minutos; alertas al guardar cada precio.
+  { name: "invest-prices", cron: "7,37 * * * *", run: () => refreshInvestPrices(), quiet: true },
+  // Aportes periódicos que tocan hoy y fechas de revisión de cada plan (9:10).
+  { name: "invest-daily", cron: "10 9 * * *", run: () => investDaily() },
   { name: "library-orphans", cron: "45 4 * * *", run: () => cleanupOrphanFiles() },
   { name: "monitoring-uptime", cron: "*/5 * * * *", run: () => runUptimeChecks(), quiet: true },
   { name: "monitoring-daily", cron: "15 6 * * *", run: () => runDailyMonitoring() },
