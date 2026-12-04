@@ -1,6 +1,6 @@
 # Pendientes de Luciano
 
-**Actualizado:** 21/11/2026. Dos listas: lo que tenés que hacer vos (cuentas, compras, datos) y lo que falta del programa para una próxima pasada.
+**Actualizado:** 04/12/2026. Dos listas: lo que tenés que hacer vos (cuentas, compras, datos) y lo que falta del programa para una próxima pasada.
 
 ## A. Lo que tenés que hacer vos
 
@@ -27,6 +27,14 @@
 - **Portal de clientes**: con Brevo configurado, las invitaciones se mandan solas y los clientes pueden entrar con "Recibir enlace por email". Sin Brevo, copiá el enlace de invitación (Configuración → Usuarios) y mandalo por WhatsApp. Para compartir archivos con un cliente, en la ficha del archivo activá "Compartir con el cliente" (el archivo tiene que estar vinculado al cliente o a un proyecto suyo).
 - **Passkeys**: después del primer ingreso, agregá la huella o Face ID de tu celular y de tu PC en Configuración → Seguridad.
 - **Instalá AGENCYOS en el celular** (Chrome → "Agregar a pantalla principal"): así aparece en el menú **Compartir** de cualquier app (WhatsApp, Chrome, Instagram) y lo que compartís cae en la Bandeja. El ícono muestra cuántas notificaciones tenés sin leer.
+
+### Para probar (undécima vuelta: documentos, clientes y firma)
+- **Subí tus PDF al Cerebro** (Cerebro → Documentos → «Subir documentos»): contratos, presupuestos de proveedores, apuntes, manuales de clientes. Elegí el cliente y el proyecto si corresponde. Abrí uno y mirá el resumen y los **datos detectados**; tocá «Agendar» en una fecha. Después probá **Cerebro → Preguntar** con algo que esté dentro del PDF («¿cuánto sale el hosting de…?»).
+- Si un PDF dice «no se pudo leer el texto», es un escaneo (foto): queda guardado igual. Contame si tenés muchos así (ver pregunta sobre OCR).
+- **Salud de clientes** (CRM → Clientes → filtro «Necesitan atención»): entrá a la ficha de uno en Atención o En riesgo y mirá los motivos. Si los umbrales no te cierran (por ejemplo, cuántos días sin hablar es «mucho»), decime los números.
+- **Respuestas rápidas** (CRM → Respuestas): revisá las seis de base, cambiales el tono a tu manera y agregá las que más mandás. Después, en la ficha de un cliente, tocá «Respuesta rápida» → «Recordatorio de pago» y abrilo en WhatsApp.
+- **Metas del mes** (Negocio, con el rango «Mes» → «Definir metas»): cargá cuánto querés cobrar en pesos y en dólares, cuántos clientes nuevos y cuántos proyectos entregados. En Hoy vas a ver el avance; Negocio te dice si vas atrasado y cuánto te falta por día hábil.
+- **Firma del presupuesto**: generá el enlace público de un presupuesto de prueba, abrilo en el celular y aceptalo **firmando con el dedo**. Descargá el «PDF aceptado» y mirá la constancia al pie; en la ficha interna aparece «Aceptación del cliente». Probá también «Prefiero firmar escribiendo mi nombre».
 
 ### Para probar (décima vuelta: avisos)
 - **Activá las notificaciones en el celular y en la PC** (Configuración → Notificaciones → «Activar en este dispositivo»). Probá el botón «Más tarde» de un aviso sin abrir la app.
@@ -105,6 +113,19 @@ Todo lo de las fases F1–F6 está construido y probado, más una tercera vuelta
 9. **Ajuste automático por IPC** (INDEC) cada N meses en los abonos que elijas, con aviso al cliente un mes antes (hoy el ajuste es manual y masivo).
 10. ✅ *Hecho (octava vuelta):* recordatorios fiscales (monotributo, recategorización y certificado de ARCA) como vencimientos periódicos.
 11. **Búsqueda semántica** en notas y clientes («¿qué le prometí a la librería sobre envíos?») con embeddings en PostgreSQL (pgvector). Necesita API key o un modelo local.
+
+### Ideas investigadas para la próxima vuelta (diciembre 2026, ordenadas por valor)
+Revisé qué ofrecen las herramientas de agencias más usadas (Teamwork, Productive, Moxo, Bonsai, HoneyBook, Dubsado, Copilot, Markup.io) y lo que exige hoy Argentina. Lo que AGENCYOS todavía no tiene y más te serviría:
+1. **Cobrar con Mercado Pago** (lo más pedido): link de pago en cada cobro y en el presupuesto aceptado, y **débito automático de abonos** con las suscripciones de Mercado Pago (`preapproval`): el cliente adhiere su tarjeta una vez y cada mes el webhook marca el cobro como pagado. Necesita tu cuenta y credenciales de producción. Fuente: mercadopago.com.ar/developers (Suscripciones).
+2. **Factura C electrónica desde un cobro** (WSAA + WSFE de ARCA, con CAE y QR). Tu certificado vence el 27/10/2028. Ojo: ARCA viene ampliando las exigencias de facturación para monotributistas en 2026–2027; confirmá con tu contador qué resolución te aplica antes de hacerlo. Fuente: afip.gob.ar/ws (Factura electrónica).
+3. **Pedidos de cambio en el portal** («change requests»): el cliente pide algo fuera del alcance, vos lo cotizás en 1 clic y al aceptarlo se suma al proyecto y a los cobros. Evita el «ya que estás…» gratis. Es una de las funciones más valoradas de los portales de agencias.
+4. **Aprobación de diseños con marcas sobre la imagen** (tipo Markup.io): el cliente hace clic sobre la captura o el PDF y deja el comentario ahí; vos los resolvés como lista. Ya existe la base (rondas de revisión y capturas).
+5. **Contrato de servicios con firma**, igual que el presupuesto: plantilla con variables, firma dibujada y constancia con huella (reutiliza lo de esta vuelta).
+6. **Pronóstico de cobros de los próximos 90 días** con lo que ya hay (abonos, cobros pendientes, presupuestos enviados × probabilidad) y aviso si un mes viene flojo.
+7. **Recordatorios de cobro escalonados** (3 días antes, el día, 7 días después) con la respuesta rápida ya armada, y salud del cliente que baja si no paga.
+8. **OCR para PDF escaneados** (Tesseract, gratis, en el servidor): que también se lean las fotos de documentos.
+9. **Encuesta de satisfacción a mitad de proyecto** (no solo al final) y testimonio pedido automáticamente a los clientes con 9–10.
+10. **Tablero de rentabilidad por tipo de servicio** (web, tienda, SEO, mantenimiento): horas reales vs. precio, para saber qué conviene vender más.
 
 ### Próximos pasos propuestos para lo nuevo (no hechos)
 - **Comercios** (ya hechos: ticket térmico, cierre de caja, importar productos, aumento de precios y fiado): cobro con **Mercado Pago** (link o QR en el punto de venta), **factura electrónica de ARCA** desde la venta, **tienda online** del comercio con su catálogo y stock, **proveedores y órdenes de compra**, **precios por lista** (mayorista/minorista), **variantes** (talle, color), **dominio propio por comercio** y **planes/abonos del SaaS** facturados desde tus Abonos. La venta sin conexión en el comercio también se puede sumar con el mismo mecanismo de la cola.

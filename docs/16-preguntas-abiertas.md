@@ -35,3 +35,15 @@ Claude Code debe presentarle a Luciano **solo las preguntas de la fase que va a 
 ## Recordatorios con fecha (se cargan como vencimientos en la F1)
 - Exportar los diseños de LibreríaOS desde Claude Design **antes del 14/12/2026**.
 - Certificado de producción de ARCA (Librería Uno): **27/10/2028**.
+
+## Preguntas y dudas abiertas (undécima vuelta, 04/12/2026)
+Nada de esto bloquea el uso: todo funciona con el valor por defecto indicado. Respondé cuando puedas (alcanza con un mensaje con los números).
+
+1. **Firma de presupuestos: ¿alcanza la firma electrónica?** Lo que hace AGENCYOS es **firma electrónica** (Ley 25.506, art. 5): es válida, pero si el cliente la desconoce, te toca probarla a vos. Por eso se guarda la firma, IP, navegador, fecha y la huella SHA-256 del contenido. La **firma digital** (art. 2, con certificado de un certificador licenciado) da presunción de autoría, pero el cliente necesitaría su propio certificado: no tiene sentido para presupuestos de una agencia chica. *Por defecto:* firma electrónica. *Duda:* para montos grandes, ¿querés además un **contrato** firmado (ver idea 5 en PENDIENTES)?
+2. **Copia exacta del PDF aceptado.** Hoy el PDF aceptado se vuelve a generar desde los datos guardados y la huella dice si cambió algo. Se puede además **guardar una copia fija del PDF** en la Biblioteca al momento de aceptar (ocupa ~100 KB por presupuesto) y, más adelante, un **sello de tiempo** de un tercero (RFC 3161). *Por defecto:* sin copia fija. ¿Lo sumo?
+3. **Feriados 2027 en adelante.** Las metas usan los feriados nacionales calculados por ley para cualquier año, con las reglas de traslado (2026 verificado contra el calendario oficial). Si el Gobierno mueve uno por decreto, se agrega en una línea. Los **días no laborables con fines turísticos** («puentes») de 2027 los fija el Gobierno cada año y todavía pueden cambiar. *Por defecto:* se cuentan como hábiles. ¿Querés tratarlos como no hábiles (vos no trabajás esos días)?
+4. **¿Qué es un «cliente nuevo»** para la meta? *Por defecto:* un cliente dado de alta como activo en el mes, o un prospecto que pasó a activo (a mano o al ganar una oportunidad). ¿Te sirve así o preferís contar solo presupuestos aceptados?
+5. **Metas en dólares.** Hoy cobros en ARS y en USD son metas separadas. ¿Preferís **una sola meta en pesos** sumando los dólares a la cotización del día (oficial, MEP o blue)?
+6. **Umbrales de la salud de clientes.** *Por defecto:* Sana ≥ 75, Atención 50–74, En riesgo < 50; resta puntos sin conversación en 30 días (más a los 60), por cobros vencidos, encuesta baja, proyectos bloqueados o frenados, entregas con cambios, sitio caído y vencimientos de dominio/certificado. ¿Algún número no refleja cómo trabajás (por ejemplo, clientes de mantenimiento con los que hablás cada 3 meses)?
+7. **PDF escaneados (OCR).** ¿Tenés muchos documentos escaneados o fotos? Si sí, se puede sumar OCR gratuito (Tesseract) en el servidor; suma ~100 MB a la imagen y tarda unos segundos por página.
+8. **Respuestas rápidas:** ¿las seis de base suenan como vos? Si me pasás 3 o 4 mensajes reales que mandás seguido (sin datos de clientes), los dejo cargados con tu tono.
