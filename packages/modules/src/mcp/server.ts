@@ -25,6 +25,7 @@ import {
   updateStep,
 } from "../devos/service";
 import { capture } from "../inbox/service";
+import { getPortfolio } from "../invest/queries";
 import { getProject, listProjects } from "../projects/queries";
 import { addDecision } from "../projects/service";
 import { getRepo, listRepos } from "../repos/queries";
@@ -197,6 +198,46 @@ export function buildMcpServer(ctx: Ctx) {
           estado: label(L.goalStatus, i.status),
           falta: i.missingText,
         })),
+      };
+    }),
+  );
+
+  server.registerTool(
+    "ver_inversiones",
+    {
+      title: "Ver inversiones personales",
+      description:
+        "Cartera personal de inversiones del dueño (cripto, CEDEARs, acciones, ETFs, bonos, FCI): valor total en USD, resultado, posiciones con su plan (objetivo, precio de revisión) y lo que pide atención. Solo lectura y solo con el alcance read:investments. No compra ni vende nada ni da recomendaciones.",
+      inputSchema: {},
+    },
+    wrap("ver_inversiones", async () => {
+      const p = await getPortfolio(ctx);
+      const r2 = (n: number | null) => (n === null ? null : Math.round(n * 100) / 100);
+      return {
+        dolar: p.fx ? { tipo: p.fx.label, cotizacion: p.fx.rate } : null,
+        valor_usd: r2(p.totals.valueUsd),
+        invertido_usd: r2(p.totals.costUsd),
+        resultado_sin_vender_usd: r2(p.totals.unrealizedUsd),
+        resultado_sin_vender_pct: r2(p.totals.unrealizedPct),
+        variacion_hoy_usd: r2(p.totals.dayChangeUsd),
+        posiciones: p.holdings.map((v) => ({
+          simbolo: v.symbol,
+          tipo: label(L.investKind, v.kind),
+          moneda: v.currency,
+          cantidad: v.position.quantity,
+          precio: v.lastPrice,
+          costo_promedio: v.position.avgCost,
+          valor: v.position.marketValue,
+          resultado: v.position.unrealized,
+          peso_pct: r2(v.weight),
+          estrategia: v.strategy ? label(L.investStrategy, v.strategy) : null,
+          objetivo: v.targetPrice,
+          revisar_si_baja_a: v.stopPrice,
+          enlace: `/inversiones/activos/${v.id}`,
+        })),
+        reparto: p.allocation.map((a) => ({ tipo: label(L.investKind, a.key), pct: r2(a.pct), objetivo_pct: a.target })),
+        para_revisar: p.alerts.map((a) => `${a.symbol}: ${a.text}`),
+        seguimiento: p.watch.map((v) => ({ simbolo: v.symbol, precio: v.lastPrice, comprar_si_baja_a: v.buyBelow })),
       };
     }),
   );

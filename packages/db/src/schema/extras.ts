@@ -85,7 +85,10 @@ export const monthGoal = pgTable(
   (t) => [
     uniqueIndex("month_goal_ws_month").on(t.workspaceId, t.month),
     check("month_goal_month", sql`${t.month} ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'`),
-    check("month_goal_values", sql`coalesce(${t.cashArs}, 0) >= 0 and coalesce(${t.cashUsd}, 0) >= 0 and coalesce(${t.newClients}, 0) >= 0 and coalesce(${t.deliveredProjects}, 0) >= 0`),
+    check(
+      "month_goal_values",
+      sql`coalesce(${t.cashArs}, 0) >= 0 and coalesce(${t.cashUsd}, 0) >= 0 and coalesce(${t.newClients}, 0) >= 0 and coalesce(${t.deliveredProjects}, 0) >= 0`,
+    ),
   ],
 );
 

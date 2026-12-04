@@ -29,7 +29,16 @@ describe("servidor MCP", () => {
 
     const tools = await client.listTools();
     expect(tools.tools.map((t) => t.name)).toEqual(
-      expect.arrayContaining(["ver_hoy", "crear_tarea", "registrar_decision", "proponer_cambio", "leer_documento", "salud_clientes", "redactar_respuesta", "metas_del_mes"]),
+      expect.arrayContaining([
+        "ver_hoy",
+        "crear_tarea",
+        "registrar_decision",
+        "proponer_cambio",
+        "leer_documento",
+        "salud_clientes",
+        "redactar_respuesta",
+        "metas_del_mes",
+      ]),
     );
 
     const hoy = await client.callTool({ name: "ver_hoy", arguments: {} });
@@ -148,5 +157,22 @@ describe("servidor MCP · fechas escritas y abonos", () => {
     expect(draft.texto).toMatch(/^Hola Cliente MCP, ¿cómo va\?/);
     const missing = await client.callTool({ name: "redactar_respuesta", arguments: { cliente_id: c.id, respuesta: "no existe" } });
     expect(missing.isError).toBe(true);
+  });
+
+  it("inversiones: solo con el alcance read:investments (no entra en read:all)", async () => {
+    const owner = await makeWorkspace();
+    const { createAsset, addTx } = await import("@agencyos/modules/invest/service");
+    const a = await createAsset(owner, { kind: "crypto", symbol: "BTC", currency: "USD" });
+    await addTx(owner, { assetId: a.id, kind: "buy", date: "2026-01-10", quantity: "0,5", price: "60000" });
+
+    const { token: plain } = await createMcpToken(owner, { name: "Sin inversiones", scopes: ["read:all"] });
+    const denied = await (await connect(plain)).client.callTool({ name: "ver_inversiones", arguments: {} });
+    expect(denied.isError).toBe(true);
+
+    const { token } = await createMcpToken(owner, { name: "Con inversiones", scopes: ["read:investments"] });
+    const out = JSON.parse(textOf(await (await connect(token)).client.callTool({ name: "ver_inversiones", arguments: {} })));
+    expect(out.posiciones).toHaveLength(1);
+    expect(out.posiciones[0]).toMatchObject({ simbolo: "BTC", tipo: "Cripto", moneda: "USD", enlace: `/inversiones/activos/${a.id}` });
+    expect(Number(out.posiciones[0].cantidad)).toBe(0.5);
   });
 });
