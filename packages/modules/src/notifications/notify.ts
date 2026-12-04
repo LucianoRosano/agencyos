@@ -39,6 +39,15 @@ export async function ownersOf(workspaceId: string, db: Db = getDb()) {
   return rows.map((r) => r.userId);
 }
 
+/** Solo los dueños (lo personal: inversiones, vida, papeles). */
+export async function onlyOwnersOf(workspaceId: string, db: Db = getDb()) {
+  const rows = await db
+    .select({ userId: schema.membership.userId })
+    .from(schema.membership)
+    .where(and(eq(schema.membership.workspaceId, workspaceId), eq(schema.membership.role, "owner"), eq(schema.membership.status, "active")));
+  return rows.map((r) => r.userId);
+}
+
 export const notificationUrl = (n: { url?: string | null; entityType?: string | null; entityId?: string | null; type: string }) =>
   n.url ?? (n.entityType && n.entityId ? entityHref(n.entityType, n.entityId) : n.type.startsWith("security.") ? "/configuracion/seguridad" : "/hoy");
 

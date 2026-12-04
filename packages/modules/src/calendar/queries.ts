@@ -1,4 +1,4 @@
-import { type Ctx, formatMoney, L, label, subMoney, zDate } from "@agencyos/core";
+import { type Ctx, can, formatMoney, L, label, PERSONAL_REMINDER_KINDS, subMoney, zDate } from "@agencyos/core";
 import { schema } from "@agencyos/db";
 import { and, asc, eq, gte, inArray, isNotNull, isNull, lte, notInArray, type SQL } from "drizzle-orm";
 import { assetDueDates, assetKindLabel } from "../assets/queries";
@@ -101,7 +101,14 @@ export async function getCalendarItems(ctx: Ctx, q: CalendarQuery): Promise<Cale
       db
         .select()
         .from(schema.reminder)
-        .where(and(scoped(schema.reminder, ctx), isNull(schema.reminder.doneAt), inRange(schema.reminder.dueDate)))),
+        .where(
+          and(
+            scoped(schema.reminder, ctx),
+            isNull(schema.reminder.doneAt),
+            inRange(schema.reminder.dueDate),
+            can(ctx, "read", "life") ? undefined : notInArray(schema.reminder.kind, [...PERSONAL_REMINDER_KINDS]),
+          ),
+        )),
     skip("crm", () =>
       db
         .select({ o: schema.opportunity, clientName: schema.client.name })

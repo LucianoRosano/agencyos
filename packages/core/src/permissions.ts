@@ -33,6 +33,8 @@ export type Resource =
   | "agent"
   /** Inversiones personales (cripto, acciones, ETFs, bonos…): solo el dueño. */
   | "investment"
+  /** Vida (hábitos, metas, personas, rueda, papeles y presupuesto personal): solo el dueño. */
+  | "life"
   /** «¿Conviene?»: evaluaciones de ventas, compras, cuotas y negocios (dueño y admin). */
   | "evaluation";
 export type Action = "read" | "create" | "update" | "delete" | "manage";
@@ -74,6 +76,10 @@ const SCOPE_GRANTS: Record<string, [Resource, Action[]][]> = {
   "work:goals": [["agent", ["read", "update"]]],
   /** Ver la cartera de inversiones (fuera de «read:all»: es información personal). */
   "read:investments": [["investment", ["read"]]],
+  /** Ver hábitos, metas, cumpleaños y papeles (fuera de «read:all»: es información personal). */
+  "read:life": [["life", ["read"]]],
+  /** Registrar hábitos y avances de metas desde Claude. */
+  "write:life": [["life", ["update"]]],
 };
 
 /**
@@ -126,8 +132,8 @@ export function can(ctx: Ctx, action: Action, resource: Resource): boolean {
     case "owner":
       return true;
     case "admin":
-      // Las inversiones son personales del dueño: un administrador de la agencia no las ve.
-      return !(resource === "workspace" && action === "delete") && resource !== "investment";
+      // Las inversiones y la vida personal son del dueño: un administrador de la agencia no las ve.
+      return !(resource === "workspace" && action === "delete") && resource !== "investment" && resource !== "life";
     case "member":
       // Colaborador (docs/08 §2, M15): solo sus proyectos asignados y lo que cuelga de ellos.
       // El alcance por proyecto lo aplican projectScope/assertProjectAccess (modules/shared/db).

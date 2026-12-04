@@ -1,4 +1,4 @@
-import { addMonths, assertCan, type Ctx, notFound, todayAR, toISODateAR, validation, zDate, zInt, zRequired } from "@agencyos/core";
+import { addMonths, assertCan, type Ctx, notFound, PERSONAL_REMINDER_KINDS, todayAR, toISODateAR, validation, zDate, zInt, zRequired } from "@agencyos/core";
 import { recordEvent } from "@agencyos/core/events";
 import { schema } from "@agencyos/db";
 import { and, asc, eq, isNull } from "drizzle-orm";
@@ -52,7 +52,7 @@ export async function unpickFocus(ctx: Ctx, taskId: string) {
 // --- Recordatorios (renovaciones y vencimientos sueltos) ---
 export const reminderInput = z.object({
   title: zRequired(200, "El título"),
-  kind: z.enum(["domain", "hosting", "subscription", "certificate", "deadline", "other"]).default("other"),
+  kind: z.enum(["domain", "hosting", "subscription", "certificate", "deadline", "other", ...PERSONAL_REMINDER_KINDS]).default("other"),
   dueDate: zDate,
   notifyDaysBefore: zInt(0, 365).default(30),
   notesMd: z.string().max(5000).optional(),

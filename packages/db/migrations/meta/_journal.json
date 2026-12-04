@@ -176,6 +176,13 @@
       "when": 1796360976481,
       "tag": "0024_conviene",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796399459081,
+      "tag": "0025_vida",
+      "breakpoints": true
     }
   ]
 }

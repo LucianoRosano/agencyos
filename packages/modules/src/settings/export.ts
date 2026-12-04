@@ -1,4 +1,4 @@
-import { assertCan, type Ctx } from "@agencyos/core";
+import { assertCan, type Ctx, can } from "@agencyos/core";
 import { audit } from "@agencyos/core/events";
 import { schema } from "@agencyos/db";
 import { eq } from "drizzle-orm";
@@ -48,7 +48,15 @@ const TABLES: Record<string, PgTable & { workspaceId: unknown }> = {
   note_versions: schema.noteVersion,
   courses: schema.course,
   assessments: schema.assessment,
+  habits: schema.habit,
+  habit_logs: schema.habitLog,
+  life_goals: schema.lifeGoal,
+  people: schema.person,
+  life_checks: schema.lifeCheck,
+  budgets: schema.budget,
 };
+
+const PERSONAL_TABLES = new Set(["habits", "habit_logs", "life_goals", "people", "life_checks", "budgets"]);
 
 const safeName = (s: string) =>
   s
@@ -65,6 +73,8 @@ export async function exportWorkspace(ctx: Ctx): Promise<Buffer> {
   const [ws] = await db.select().from(schema.workspace).where(eq(schema.workspace.id, ctx.workspaceId));
   zip.file("workspace.json", JSON.stringify(ws, null, 2));
   for (const [name, table] of Object.entries(TABLES)) {
+    // Lo personal (Vida) solo sale en la exportación del dueño.
+    if (PERSONAL_TABLES.has(name) && !can(ctx, "read", "life")) continue;
     const rows = await db
       .select()
       .from(table)

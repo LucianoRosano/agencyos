@@ -1,9 +1,9 @@
-import { addDays, formatDate, formatMoney, todayAR } from "@agencyos/core";
+import { addDays, formatDate, formatMoney, isPersonalReminder, todayAR } from "@agencyos/core";
 import { getDb, schema } from "@agencyos/db";
 import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { sendEmail } from "../shared/email";
 import { getToday } from "../today/queries";
-import { notify, ownersOf } from "./notify";
+import { notify, onlyOwnersOf, ownersOf } from "./notify";
 import { clockAR, getNotifySettings } from "./settings";
 
 /**
@@ -159,12 +159,16 @@ export async function reminderAlerts(today = todayAR()) {
     const days = Math.round((Date.parse(r.dueDate) - Date.parse(today)) / 86_400_000);
     if (!(days === 0 || days === 1 || days === r.notifyDaysBefore)) continue;
     const when = days === 0 ? "Vence hoy" : days === 1 ? "Vence mañana" : `Vence en ${days} días (${formatDate(r.dueDate)})`;
+    const personal = isPersonalReminder(r.kind);
+    const userIds = personal ? await onlyOwnersOf(r.workspaceId) : undefined;
+    if (userIds && !userIds.length) continue;
     n += await notify({
       workspaceId: r.workspaceId,
+      ...(userIds ? { userIds } : {}),
       type: "recordatorio.vence",
       title: `${when}: ${r.title}`,
       body: r.notesMd?.slice(0, 200) ?? null,
-      url: "/hoy",
+      url: personal ? "/vida/papeles" : "/hoy",
       dedupeKey: `rem:${r.id}:${r.dueDate}:${days}`,
       priority: days === 0 ? "normal" : "low",
     });

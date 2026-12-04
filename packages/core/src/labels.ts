@@ -66,7 +66,20 @@ export const L = {
   assessmentKind: { parcial: "Parcial", tp: "TP", final: "Final", recuperatorio: "Recuperatorio", otro: "Otro" },
   spaceKind: { agency: "Agencia", personal: "Personal", study: "Facultad", custom: "Propio" },
   inboxType: { task: "Tarea", note: "Nota", idea: "Idea", expense: "Gasto", link: "Link" },
-  reminderKind: { domain: "Dominio", hosting: "Hosting", subscription: "Suscripción", certificate: "Certificado", deadline: "Vencimiento", other: "Otro" },
+  reminderKind: {
+    domain: "Dominio",
+    hosting: "Hosting",
+    subscription: "Suscripción",
+    certificate: "Certificado",
+    deadline: "Vencimiento",
+    other: "Otro",
+    id_doc: "Documento (DNI, pasaporte, licencia)",
+    vehicle: "Auto o moto (VTV, seguro, patente)",
+    health: "Salud (prepaga, estudios, vacunas)",
+    home: "Casa (alquiler, servicios, expensas)",
+    tax: "Impuestos y trámites",
+    warranty: "Garantía",
+  },
   // --- Sitios (M06) ---
   siteKind: {
     institutional: "Institucional",

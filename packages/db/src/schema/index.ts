@@ -9,6 +9,7 @@ export * from "./finance";
 export * from "./invest";
 export * from "./knowledge";
 export * from "./library";
+export * from "./life";
 export * from "./ops";
 export * from "./projects";
 export * from "./quotes";

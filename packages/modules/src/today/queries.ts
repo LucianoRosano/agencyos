@@ -1,4 +1,4 @@
-import { addDays, addMonths, type Ctx, can, diffDays, endOfMonth, isoWeek, startOfMonth, todayAR, toISODateAR } from "@agencyos/core";
+import { addDays, addMonths, type Ctx, can, diffDays, endOfMonth, isoWeek, PERSONAL_REMINDER_KINDS, startOfMonth, todayAR, toISODateAR } from "@agencyos/core";
 import { schema } from "@agencyos/db";
 import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, notInArray, or, sql } from "drizzle-orm";
 import { assetDueDates, assetKindLabel } from "../assets/queries";
@@ -129,7 +129,14 @@ export async function getToday(ctx: Ctx, opts: { spaceId?: string; userId: strin
     db
       .select()
       .from(schema.reminder)
-      .where(and(scoped(schema.reminder, ctx), isNull(schema.reminder.doneAt), lte(schema.reminder.dueDate, addDays(today, 60))))
+      .where(
+        and(
+          scoped(schema.reminder, ctx),
+          isNull(schema.reminder.doneAt),
+          lte(schema.reminder.dueDate, addDays(today, 60)),
+          can(ctx, "read", "life") ? undefined : notInArray(schema.reminder.kind, [...PERSONAL_REMINDER_KINDS]),
+        ),
+      )
       .orderBy(asc(schema.reminder.dueDate)),
     db
       .select({ p: schema.project, clientName: schema.client.name, spaceName: schema.space.name, spaceColor: schema.space.color })

@@ -42,6 +42,10 @@ const RESOURCE: Partial<Record<EntityType, Resource>> = {
   invest_asset: "investment",
   invest_tx: "investment",
   decision_eval: "evaluation",
+  habit: "life",
+  life_goal: "life",
+  person: "life",
+  budget: "life",
 };
 
 // biome-ignore lint/suspicious/noExplicitAny: acceso genérico a columnas comunes

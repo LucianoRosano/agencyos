@@ -51,6 +51,10 @@ export const ENTITIES = {
   invest_asset: { table: schema.investAsset, title: "symbol", href: (id: string) => `/inversiones/activos/${id}` },
   invest_tx: { table: schema.investTx, title: "note", href: (_id: string) => `/inversiones/operaciones` },
   decision_eval: { table: schema.decisionEval, title: "title", href: (id: string) => `/conviene/${id}` },
+  habit: { table: schema.habit, title: "name", href: (id: string) => `/vida/habitos/${id}` },
+  life_goal: { table: schema.lifeGoal, title: "title", href: (_id: string) => `/vida/metas` },
+  person: { table: schema.person, title: "name", href: (_id: string) => `/vida/personas` },
+  budget: { table: schema.budget, title: "amount", href: (_id: string) => `/vida/presupuesto` },
 } as const;
 
 export type EntityType = keyof typeof ENTITIES;

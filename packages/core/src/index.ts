@@ -10,6 +10,7 @@ export * from "./invest";
 export * from "./invest-study";
 export * from "./labels";
 export * from "./labels-personal";
+export * from "./life";
 export * from "./money";
 export * from "./natural-date";
 export * from "./pace";
