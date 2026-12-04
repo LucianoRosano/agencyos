@@ -53,6 +53,19 @@ export type RenderOptions = {
   fontCss?: string;
   /** Vista previa en pantalla: hojas con sombra en vez de páginas impresas. */
   preview?: boolean;
+  /** Constancia de aceptación electrónica (reemplaza el bloque para firmar en papel). */
+  acceptance?: QuoteAcceptanceBlock | null;
+};
+
+export type QuoteAcceptanceBlock = {
+  signerName: string;
+  /** Fecha y hora ya formateadas (hora de Argentina). */
+  when: string;
+  via: string;
+  /** SVG de la firma dibujada (generado por core/signatureSvg) o null si firmó con su nombre. */
+  signatureSvg: string | null;
+  /** Huella corta del documento aceptado. */
+  hash: string | null;
 };
 
 const esc = (s: string | null | undefined) =>
@@ -127,6 +140,12 @@ table.plan { break-inside:avoid; font-size:9.5pt; }
 
 .validity { border:0.6pt solid var(--ink); border-radius:4px; padding:11px 14px; display:flex; justify-content:space-between; align-items:center; gap:16px; break-inside:avoid; }
 .accept { border:0.6pt solid var(--ink); border-radius:4px; padding:16px 18px; break-inside:avoid; position:relative; }
+.accepted .stamp { margin:0 0 10px; }
+.accepted .sig { max-width:300px; }
+.accepted .sig-img svg { display:block; width:100%; height:auto; color:#1b1b1b; }
+.accepted .sig-typed { font-family:"Brush Script MT","Segoe Script",cursive; font-size:30px; padding:8px 0 4px; }
+.accepted .sig-line { border-top:0.6pt solid var(--ink); padding-top:4px; font-size:11px; }
+.accepted .fine-print { margin:10px 0 0; font-size:10px; }
 .accept::before { content:""; position:absolute; inset:3pt; border:0.4pt solid var(--rule); border-radius:2px; pointer-events:none; }
 
 @media print {
@@ -163,6 +182,16 @@ table.plan { break-inside:avoid; font-size:9.5pt; }
   .validity { flex-direction:column; align-items:flex-start; }
 }
 `;
+
+/** Constancia de aceptación electrónica dentro del documento. El SVG viene de core (trazos numéricos, sin texto libre). */
+function acceptedHtml(a: QuoteAcceptanceBlock): string {
+  const sig = a.signatureSvg ? `<div class="sig-img">${a.signatureSvg}</div>` : `<div class="sig-typed">${esc(a.signerName)}</div>`;
+  return `<div class="accept accepted">
+      <p class="stamp"><strong>Aceptado electrónicamente</strong> por ${esc(a.signerName)} el <span class="num">${esc(a.when)}</span> (hora de Argentina) desde ${esc(a.via)}.</p>
+      <div class="sig">${sig}<div class="sig-line">${esc(a.signerName)}${a.signatureSvg ? "" : " · firmó escribiendo su nombre"}</div></div>
+      ${a.hash ? `<p class="muted fine-print">Huella del documento aceptado (SHA-256): <span class="num">${esc(a.hash)}…</span>. Firma electrónica en los términos de la Ley 25.506.</p>` : ""}
+    </div>`;
+}
 
 export function renderQuoteHtml(doc: QuoteDoc, opts: RenderOptions = {}): string {
   const cur = doc.currency;
@@ -263,10 +292,14 @@ export function renderQuoteHtml(doc: QuoteDoc, opts: RenderOptions = {}): string
     <div class="validity"><span>Esta propuesta es válida hasta el <strong class="num">${formatDate(doc.validUntil)}</strong>${validDays > 0 ? ` (${validDays} días desde su emisión)` : ""}.</span><span class="muted num">${esc(doc.number)}${doc.version > 1 ? ` · v${doc.version}` : ""}</span></div>
   </section>
   <section class="block">${h2("Aceptación")}
-    <div class="accept">
+    ${
+      opts.acceptance
+        ? acceptedHtml(opts.acceptance)
+        : `<div class="accept">
       <p>Para aceptar la propuesta, respondé por ${b.phone ? "WhatsApp o " : ""}email confirmando, o firmá y enviá esta página. Al aceptar se coordina el inicio y el primer pago según el plan de cobro.</p>
       <div class="sign"><div>Firma</div><div>Aclaración</div><div>Fecha</div></div>
-    </div>
+    </div>`
+    }
   </section>
 </section>
 </body></html>`;

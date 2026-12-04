@@ -1,4 +1,5 @@
 import { formatDate, formatMoney } from "@agencyos/core";
+import { acceptanceBlock } from "@agencyos/modules/quotes/acceptance";
 import { openPublicQuote } from "@agencyos/modules/quotes/public";
 import { clientIp, RATE_LIMIT_MESSAGE, RATE_RULES, rateLimit } from "@agencyos/modules/shared/rate-limit";
 import { docFontCss } from "@agencyos/pdf/fonts";
@@ -6,6 +7,7 @@ import { renderQuoteHtml } from "@agencyos/pdf/quote-html";
 import { Download } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { AcceptanceSummary } from "@/components/quotes/acceptance";
 import { DecisionForm } from "./decision-form";
 
 export const dynamic = "force-dynamic";
@@ -34,8 +36,8 @@ export default async function PublicQuotePage({ params }: { params: Promise<{ to
       </main>
     );
   }
-  const { quote, doc, decision } = data;
-  const html = renderQuoteHtml(doc, { fontCss: docFontCss(), preview: true });
+  const { quote, doc, decision, acceptance } = data;
+  const html = renderQuoteHtml(doc, { fontCss: docFontCss(), preview: true, acceptance: acceptance ? acceptanceBlock(acceptance) : null });
   const open = ["sent", "viewed"].includes(quote.status) && !decision;
   return (
     <main className="min-h-dvh bg-bg px-4 py-6 md:py-10">
@@ -54,14 +56,18 @@ export default async function PublicQuotePage({ params }: { params: Promise<{ to
             href={`/p/${token}/pdf`}
             className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-border bg-surface px-4 text-sm hover:bg-surface-2"
           >
-            <Download className="size-4" /> Descargar PDF
+            <Download className="size-4" /> {acceptance ? "Descargar PDF aceptado" : "Descargar PDF"}
           </a>
         </header>
         <iframe title={`Presupuesto ${quote.number}`} srcDoc={html} sandbox="" className="h-[70dvh] w-full rounded-[12px] border border-border bg-white" />
         <section className="rounded-[12px] border border-border bg-surface p-5">
           <p className="text-[13px] text-text-muted">Total</p>
           <p className="font-mono text-[26px]">{formatMoney(doc.calc.total, doc.currency)}</p>
-          {decision ? (
+          {acceptance ? (
+            <div className="mt-3">
+              <AcceptanceSummary a={acceptance} />
+            </div>
+          ) : decision ? (
             <p className="mt-3 text-[15px]">
               {decision.decision === "accepted" ? "✓ Aceptado" : "Rechazado"} por <strong>{decision.signerName}</strong> el {formatDate(decision.at)}. ¡Gracias!
             </p>

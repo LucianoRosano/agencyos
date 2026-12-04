@@ -123,6 +123,14 @@ export const quoteDecision = pgTable("quote_decision", {
   ip: text("ip"),
   userAgent: text("user_agent"),
   at: tz("at").notNull().defaultNow(),
+  /** Firma dibujada (trazos normalizados 1000 × 400) o null si firmó escribiendo su nombre. */
+  signature: jsonb("signature").$type<[number, number][][]>(),
+  /** «drawn» (dibujada) o «typed» (nombre escrito como firma). */
+  signatureKind: text("signature_kind"),
+  /** SHA-256 del contenido del presupuesto aceptado (para comprobar después que no cambió). */
+  docHash: text("doc_hash"),
+  /** Por dónde respondió: «public» (enlace) o «portal». */
+  via: text("via"),
 });
 
 /** Web Push (PWA). */

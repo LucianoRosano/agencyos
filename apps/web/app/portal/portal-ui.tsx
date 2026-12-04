@@ -1,12 +1,13 @@
 "use client";
 
-import { Button, Checkbox, cn, Field, Input, Sheet, Textarea } from "@agencyos/ui";
+import { Button, cn, Field, Sheet } from "@agencyos/ui";
 import { Check, ImagePlus, LogOut, MessageSquareWarning, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useActionState, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { SelectField, TextAreaField, TextField } from "@/components/fields";
+import { ClientDecisionForm } from "@/components/quotes/client-decision-form";
 import { useAction } from "@/components/use-action";
 import { getAuthClient } from "@/lib/auth-client-lazy";
 import { toast } from "@/lib/toast";
@@ -195,52 +196,7 @@ export function FeedbackForm({ projectId }: { projectId: string }) {
   );
 }
 
-/** Aceptar o rechazar un presupuesto desde el portal (misma regla que el enlace público). */
+/** Aceptar o rechazar un presupuesto desde el portal (misma regla y misma firma que el enlace público). */
 export function QuoteDecisionForm({ quoteId, defaultName }: { quoteId: string; defaultName: string }) {
-  const [state, action, pending] = useActionState(decideQuoteAction.bind(null, quoteId), null);
-  const [decision, setDecision] = useState<"accepted" | "rejected">("accepted");
-  if (state?.ok) {
-    const d = (state.data as { decision: string }).decision;
-    return (
-      <p className="mt-3 text-[15px]" role="status">
-        {d === "accepted" ? "¡Listo! El presupuesto quedó aceptado. Luciano se va a comunicar para arrancar." : "Registramos tu respuesta. Gracias por avisar."}
-      </p>
-    );
-  }
-  const err = state && !state.ok ? state.error : null;
-  return (
-    <form action={action} className="mt-4 flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Respuesta">
-        {(["accepted", "rejected"] as const).map((d) => (
-          <label
-            key={d}
-            className={`flex h-11 cursor-pointer items-center justify-center rounded-[10px] border text-[14px] ${decision === d ? "border-accent bg-accent-soft" : "border-border text-text-muted"}`}
-          >
-            <input type="radio" name="decision" value={d} checked={decision === d} onChange={() => setDecision(d)} className="sr-only" />
-            {d === "accepted" ? "Acepto" : "No, gracias"}
-          </label>
-        ))}
-      </div>
-      <Field label="Tu nombre y apellido" name="signerName" error={err?.fields?.signerName}>
-        <Input id="signerName" name="signerName" required autoComplete="name" defaultValue={defaultName} className="text-base md:text-sm" />
-      </Field>
-      <Field label={decision === "accepted" ? "Comentario (opcional)" : "¿Nos contás por qué? (opcional)"} name="comment">
-        <Textarea id="comment" name="comment" rows={3} className="text-base md:text-sm" />
-      </Field>
-      {decision === "accepted" ? (
-        <label className="flex min-h-11 items-start gap-3 text-[14px]">
-          <Checkbox name="agree" className="mt-0.5" required />
-          <span>Leí el presupuesto y acepto el alcance, los plazos y las condiciones de pago.</span>
-        </label>
-      ) : null}
-      {err ? (
-        <p className="text-[13px] text-danger" role="alert">
-          {err.message}
-        </p>
-      ) : null}
-      <Button type="submit" variant="primary" loading={pending} className="self-start">
-        {decision === "accepted" ? "Aceptar presupuesto" : "Enviar respuesta"}
-      </Button>
-    </form>
-  );
+  return <ClientDecisionForm action={decideQuoteAction.bind(null, quoteId)} defaultName={defaultName} />;
 }

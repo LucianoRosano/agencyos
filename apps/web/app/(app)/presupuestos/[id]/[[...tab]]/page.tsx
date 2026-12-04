@@ -1,5 +1,6 @@
 import { formatDate, formatDateTime, formatMoney, L, label, todayAR } from "@agencyos/core";
 import { listActivity } from "@agencyos/modules/activity/queries";
+import { acceptanceBlock, quoteAcceptance } from "@agencyos/modules/quotes/acceptance";
 import { diffVersions } from "@agencyos/modules/quotes/calc";
 import { acceptancePreview, editorOptions, getQuote, getQuoteDocument, shareText } from "@agencyos/modules/quotes/queries";
 import { Badge, Button, Card, PageHeader, SectionLabel, Tabs } from "@agencyos/ui";
@@ -8,6 +9,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActivityList } from "@/components/activity-list";
 import { EntitySide } from "@/components/collab/entity-side";
+import { AcceptanceSummary } from "@/components/quotes/acceptance";
 import {
   LazyAcceptSheet as AcceptSheet,
   LazyPublicLinkSheet as PublicLinkSheet,
@@ -62,6 +64,8 @@ export default async function QuotePage({
   const text = shareText(doc, data.contactName);
   const canDecide = ["sent", "viewed", "expired"].includes(q.status);
   const accept = canDecide ? await acceptancePreview(ctx, data) : null;
+  // Constancia de aceptación del cliente (firma, huella) si aceptó desde el enlace o el portal
+  const accepted = q.status === "accepted" ? await quoteAcceptance(ctx, id) : null;
   const money = (a: string) => formatMoney(a, v.currency);
 
   return (
@@ -133,9 +137,15 @@ export default async function QuotePage({
       {tab === "vista-previa" ? (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="order-2 lg:order-1">
-            <QuotePreviewFrame html={previewHtml(doc)} className="h-[78dvh]" />
+            <QuotePreviewFrame html={previewHtml(doc, accepted && accepted.version === v.version ? acceptanceBlock(accepted) : null)} className="h-[78dvh]" />
           </div>
           <div className="order-1 flex flex-col gap-5 lg:order-2">
+            {accepted ? (
+              <Card className="p-5">
+                <SectionLabel className="mb-4">Aceptación del cliente</SectionLabel>
+                <AcceptanceSummary a={accepted} internal />
+              </Card>
+            ) : null}
             <Card className="p-5">
               <SectionLabel className="mb-4">Propiedades</SectionLabel>
               <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2.5 text-[14px]">

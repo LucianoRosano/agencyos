@@ -155,6 +155,13 @@
       "when": 1796326931058,
       "tag": "0021_metas_del_mes",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796349855618,
+      "tag": "0022_firma_presupuesto",
+      "breakpoints": true
     }
   ]
 }

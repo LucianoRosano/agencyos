@@ -1,11 +1,13 @@
 import { formatDate, formatMoney } from "@agencyos/core";
 import { portalQuote } from "@agencyos/modules/portal/service";
+import { acceptanceBlock } from "@agencyos/modules/quotes/acceptance";
 import { docFontCss } from "@agencyos/pdf/fonts";
 import { renderQuoteHtml } from "@agencyos/pdf/quote-html";
 import { Card, PageHeader } from "@agencyos/ui";
 import { Download } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AcceptanceSummary } from "@/components/quotes/acceptance";
 import { requirePortalCtx } from "@/lib/session";
 import { QuoteDecisionForm } from "../../portal-ui";
 
@@ -18,8 +20,8 @@ export default async function PortalQuotePage({ params }: { params: Promise<{ id
   if (!pc.clientId) notFound();
   const data = await portalQuote(pc, id);
   if (!data) notFound();
-  const { quote, doc, decision } = data;
-  const html = renderQuoteHtml(doc, { fontCss: docFontCss(), preview: true });
+  const { quote, doc, decision, acceptance } = data;
+  const html = renderQuoteHtml(doc, { fontCss: docFontCss(), preview: true, acceptance: acceptance ? acceptanceBlock(acceptance) : null });
   const open = ["sent", "viewed"].includes(quote.status) && !decision;
   return (
     <div className="flex flex-col gap-5">
@@ -45,7 +47,11 @@ export default async function PortalQuotePage({ params }: { params: Promise<{ id
       <Card className="p-5">
         <p className="text-[13px] text-text-muted">Total</p>
         <p className="font-mono text-[26px]">{formatMoney(doc.calc.total, doc.currency)}</p>
-        {decision ? (
+        {acceptance ? (
+          <div className="mt-3">
+            <AcceptanceSummary a={acceptance} />
+          </div>
+        ) : decision ? (
           <p className="mt-3 text-[15px]">
             {decision.decision === "accepted" ? "✓ Aceptado" : "Rechazado"} por <strong>{decision.signerName}</strong> el {formatDate(decision.at)}.
           </p>

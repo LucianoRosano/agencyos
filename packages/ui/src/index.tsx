@@ -10,4 +10,6 @@ export { cn } from "./lib/cn";
 export * from "./menu";
 export * from "./page-header";
 export * from "./progress";
+export { SignaturePad } from "./signature-pad";
+export { SignatureView } from "./signature-view";
 export * from "./skeleton";

@@ -1,10 +1,11 @@
 import { createHash, randomBytes } from "node:crypto";
-import { assertCan, type Ctx, conflict, notFound, systemCtx, validation, zInt } from "@agencyos/core";
+import { assertCan, type Ctx, conflict, notFound, parseSignature, SIGNATURE_MIN_INK, signatureInk, systemCtx, validation, zInt } from "@agencyos/core";
 import { audit, recordEvent } from "@agencyos/core/events";
 import { getDb, schema } from "@agencyos/db";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { scoped } from "../shared/db";
+import { acceptanceBlock, acceptanceFor, quoteDocHash } from "./acceptance";
 import { getQuoteDocument } from "./queries";
 import { acceptQuote, rejectQuote } from "./service";
 
@@ -91,10 +92,12 @@ export async function openQuoteForClient(q: QuoteRow, via: string) {
   const doc = await getQuoteDocument(ctx, q.id);
   if (!doc) return null;
   const [decision] = await getDb().select().from(schema.quoteDecision).where(eq(schema.quoteDecision.quoteId, q.id)).limit(1);
+  const acceptance = decision?.decision === "accepted" ? await acceptanceFor(ctx, q.id) : null;
   return {
     quote: { id: q.id, number: q.number, title: q.title, status: q.status === "sent" ? "viewed" : q.status, expiresAt: q.publicExpiresAt },
     doc,
     decision: decision ?? null,
+    acceptance,
   };
 }
 
@@ -103,7 +106,24 @@ export const decisionInput = z.object({
   signerName: z.string().trim().min(3, "Escribí tu nombre y apellido").max(120),
   comment: z.preprocess((v) => (v === "" ? undefined : v), z.string().trim().max(2000).optional()),
   agree: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
+  /** Trazos de la firma dibujada (JSON) — o, con signatureKind «typed», el nombre escrito hace de firma. */
+  signature: z.unknown().optional(),
+  signatureKind: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["drawn", "typed"]).default("drawn")),
 });
+
+/** Firma de la aceptación: dibujada con tinta suficiente, o el nombre escrito (alternativa accesible). */
+function acceptedSignature(input: z.infer<typeof decisionInput>) {
+  if (input.signatureKind === "typed") return { signature: null, signatureKind: "typed" as const };
+  let strokes: ReturnType<typeof parseSignature>;
+  try {
+    strokes = parseSignature(input.signature);
+  } catch (e) {
+    throw validation(e instanceof Error ? e.message : "La firma no se pudo leer", { signature: "Volvé a firmar" });
+  }
+  if (!strokes || signatureInk(strokes) < SIGNATURE_MIN_INK)
+    throw validation("Firmá en el recuadro (o elegí firmar escribiendo tu nombre).", { signature: "Falta la firma" });
+  return { signature: strokes, signatureKind: "drawn" as const };
+}
 
 /**
  * Decisión del cliente. Aceptar: el presupuesto pasa a aceptado y, como si lo hiciera Luciano,
@@ -119,10 +139,13 @@ export async function decidePublicQuote(token: string, raw: unknown, meta: { ip?
 export async function decideQuoteForClient(q: QuoteRow, raw: unknown, meta: { ip?: string | null; userAgent?: string | null; via: "public" | "portal" }) {
   const input = decisionInput.parse(raw);
   if (input.decision === "accepted" && !input.agree) throw validation("Confirmá que aceptás las condiciones", { agree: "Obligatorio" });
+  const sig = input.decision === "accepted" ? acceptedSignature(input) : { signature: null, signatureKind: null };
   if (!["sent", "viewed"].includes(q.status)) throw conflict("Este presupuesto ya no admite cambios. Escribile a Luciano.");
   const [prev] = await getDb().select({ id: schema.quoteDecision.id }).from(schema.quoteDecision).where(eq(schema.quoteDecision.quoteId, q.id)).limit(1);
   if (prev) throw conflict("Este presupuesto ya tiene una respuesta registrada.");
   const ctx = clientCtx(q.workspaceId, input.signerName, meta.ip, meta.userAgent);
+  // Huella de lo que se acepta (la versión vigente, bloqueada desde que se envió).
+  const doc = input.decision === "accepted" ? await getQuoteDocument(ctx, q.id) : null;
   await getDb()
     .insert(schema.quoteDecision)
     .values({
@@ -134,6 +157,10 @@ export async function decideQuoteForClient(q: QuoteRow, raw: unknown, meta: { ip
       comment: input.comment,
       ip: meta.ip ?? null,
       userAgent: meta.userAgent?.slice(0, 300) ?? null,
+      signature: sig.signature,
+      signatureKind: sig.signatureKind,
+      docHash: doc ? quoteDocHash(doc) : null,
+      via: meta.via,
     });
   if (input.decision === "accepted") {
     await acceptQuote(ctx, q.id, { createProject: true, createReceivables: true, markOpportunityWon: true });
@@ -144,8 +171,13 @@ export async function decideQuoteForClient(q: QuoteRow, raw: unknown, meta: { ip
   return { decision: input.decision };
 }
 
+/** Documento para el PDF del enlace público, con la constancia si ya fue aceptado. */
 export async function publicQuoteDocument(token: string) {
   const q = await resolveToken(token);
   if (!q) return null;
-  return getQuoteDocument(clientCtx(q.workspaceId, "enlace público"), q.id);
+  const ctx = clientCtx(q.workspaceId, "enlace público");
+  const doc = await getQuoteDocument(ctx, q.id);
+  if (!doc) return null;
+  const acc = q.status === "accepted" ? await acceptanceFor(ctx, q.id) : null;
+  return { doc, acceptance: acc ? acceptanceBlock(acc) : null };
 }

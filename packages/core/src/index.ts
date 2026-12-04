@@ -11,4 +11,5 @@ export * from "./natural-date";
 export * from "./pace";
 export * from "./permissions";
 export * from "./recurrence";
+export * from "./signature";
 export * from "./validation";

@@ -5,6 +5,7 @@ import { and, asc, desc, eq, inArray, isNull, notInArray, or, sql } from "drizzl
 import { z } from "zod";
 import { detectType } from "../library/magic";
 import { uploadFile } from "../library/service";
+import { acceptanceBlock, acceptanceFor } from "../quotes/acceptance";
 import { decideQuoteForClient, openQuoteForClient } from "../quotes/public";
 import { getQuoteDocument } from "../quotes/queries";
 import { signPath, verifySignedPath } from "../shared/crypto";
@@ -504,10 +505,15 @@ export async function portalQuote(pc: PortalCtx, quoteId: string) {
   return openQuoteForClient(q, `portal · ${pc.actor.name}`);
 }
 
+/** Documento para el PDF del portal, con la constancia si ya fue aceptado. */
 export async function portalQuoteDocument(pc: PortalCtx, quoteId: string) {
   const q = await ownQuote(pc, quoteId);
   if (!q) return null;
-  return getQuoteDocument(systemCtx(pc.workspaceId), q.id);
+  const ctx = systemCtx(pc.workspaceId);
+  const doc = await getQuoteDocument(ctx, q.id);
+  if (!doc) return null;
+  const acc = q.status === "accepted" ? await acceptanceFor(ctx, q.id) : null;
+  return { doc, acceptance: acc ? acceptanceBlock(acc) : null };
 }
 
 /** Aceptar / rechazar con nombre del firmante: misma lógica que el enlace público (quotes/public). */

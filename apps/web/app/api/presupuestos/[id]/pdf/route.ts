@@ -1,4 +1,5 @@
 import { assertCan } from "@agencyos/core";
+import { acceptanceBlock, quoteAcceptance } from "@agencyos/modules/quotes/acceptance";
 import { getQuoteDocument } from "@agencyos/modules/quotes/queries";
 import { renderQuotePdf } from "@agencyos/pdf";
 import type { NextRequest } from "next/server";
@@ -19,8 +20,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const doc = await getQuoteDocument(ctx, id, versionId);
   if (!doc) return new Response("No encontrado", { status: 404 });
   try {
-    const pdf = await renderQuotePdf(doc);
-    const name = `${doc.number}${versionId ? `-v${doc.version}` : ""}.pdf`;
+    // Constancia de aceptación solo en la versión aceptada (la actual, salvo que se pida otra)
+    const acc = await quoteAcceptance(ctx, id);
+    const acceptance = acc && acc.version === doc.version ? acceptanceBlock(acc) : null;
+    const pdf = await renderQuotePdf(doc, { acceptance });
+    const name = `${doc.number}${versionId ? `-v${doc.version}` : ""}${acceptance ? "-aceptado" : ""}.pdf`;
     return new Response(new Uint8Array(pdf), {
       headers: {
         "Content-Type": "application/pdf",

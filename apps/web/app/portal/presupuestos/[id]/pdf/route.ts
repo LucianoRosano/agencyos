@@ -13,13 +13,14 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const rl = await hitRateLimit(`portal:pdf:${pc.userId}`, RATE_RULES.portalPdf);
   if (!rl.ok) return rateLimitedPage(rl.retryAfterSec, { href: "/portal/presupuestos", label: "Volver a tus presupuestos" });
   const { id } = await params;
-  const doc = pc.clientId ? await portalQuoteDocument(pc, id) : null;
-  if (!doc) return new Response("No encontrado", { status: 404 });
-  const pdf = await renderQuotePdf(doc);
+  const data = pc.clientId ? await portalQuoteDocument(pc, id) : null;
+  if (!data) return new Response("No encontrado", { status: 404 });
+  const { doc, acceptance } = data;
+  const pdf = await renderQuotePdf(doc, { acceptance });
   return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="${doc.number}.pdf"`,
+      "Content-Disposition": `attachment; filename="${doc.number}${acceptance ? "-aceptado" : ""}.pdf"`,
       "Cache-Control": "private, no-store",
       "X-Robots-Tag": "noindex",
     },

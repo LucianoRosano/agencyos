@@ -146,11 +146,13 @@ describe("portal de clientes", () => {
     expect(await portalQuote(pc, qz.id)).toBeNull();
     expect((await portalQuote(pc, q.id))?.quote.status).toBe("viewed");
     await expect(decidePortalQuote(pc, qz.id, { decision: "accepted", signerName: "Sofía Sol", agree: "on" })).rejects.toThrow();
-    await decidePortalQuote(pc, q.id, { decision: "accepted", signerName: "Sofía Sol", agree: "on" });
+    await decidePortalQuote(pc, q.id, { decision: "accepted", signerName: "Sofía Sol", agree: "on", signatureKind: "typed" });
     const [after] = await getDb().select().from(schema.quote).where(eq(schema.quote.id, q.id));
     expect(after?.status).toBe("accepted");
     const [dec] = await getDb().select().from(schema.quoteDecision).where(eq(schema.quoteDecision.quoteId, q.id));
     expect(dec?.signerName).toBe("Sofía Sol");
+    expect(dec).toMatchObject({ signatureKind: "typed", signature: null, via: "portal" });
+    expect((await portalQuote(pc, q.id))?.acceptance).toMatchObject({ signerName: "Sofía Sol", intact: true, via: "portal" });
   });
 
   it("sin cliente asignado o con otro rol: no entra", async () => {
