@@ -1,4 +1,16 @@
-import { assertCan, type Ctx, DomainError, fillVariables, L, label, notFound, parseNaturalDate } from "@agencyos/core";
+import {
+  assertCan,
+  type Ctx,
+  DECISION_FIELDS,
+  DECISION_KINDS,
+  DomainError,
+  evaluateDecision,
+  fillVariables,
+  L,
+  label,
+  notFound,
+  parseNaturalDate,
+} from "@agencyos/core";
 import { audit, recordEvent } from "@agencyos/core/events";
 import { schema } from "@agencyos/db";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -198,6 +210,35 @@ export function buildMcpServer(ctx: Ctx) {
           estado: label(L.goalStatus, i.status),
           falta: i.missingText,
         })),
+      };
+    }),
+  );
+
+  server.registerTool(
+    "calcular_conviene",
+    {
+      title: "¿Conviene?",
+      description: `Calcula si conviene una decisión con los mismos números que la pantalla ¿Conviene? de AGENCYOS (no guarda nada). Tipos y datos (claves de «datos», montos y porcentajes como texto, formato argentino aceptado):
+${DECISION_KINDS.map((k) => `- ${k}: ${DECISION_FIELDS[k].map((f) => `${f.key} (${f.label}${f.def ? `, por defecto ${f.def}` : ""})`).join(", ")}`).join("\n")}
+Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y las cifras clave. Para guardarla, abrí /conviene/nueva.`,
+      inputSchema: {
+        tipo: z
+          .enum(DECISION_KINDS)
+          .describe("sale = venta o producto · purchase = compra o inversión del negocio · installments = contado o cuotas · business = negocio nuevo"),
+        datos: z.record(z.string(), z.string()).describe('Valores por clave, por ejemplo { "price": "45000", "unitCost": "18000" }'),
+        moneda: z.enum(["ARS", "USD"]).default("ARS"),
+      },
+    },
+    wrap("calcular_conviene", async ({ tipo, datos, moneda }: { tipo: (typeof DECISION_KINDS)[number]; datos: Record<string, string>; moneda: string }) => {
+      assertCan(ctx, "read", "evaluation");
+      const r = evaluateDecision(tipo, datos, moneda);
+      return {
+        veredicto: r.verdict.title,
+        nivel: label(L.verdictLevel, r.verdict.level),
+        motivos: r.verdict.reasons,
+        cifras: r.metrics.map((m) => ({ dato: m.label, valor: m.value, ...(m.hint ? { nota: m.hint } : {}) })),
+        ...(r.table ? { tabla: { columnas: r.table.head, filas: r.table.rows } } : {}),
+        guardar_en: "/conviene/nueva",
       };
     }),
   );

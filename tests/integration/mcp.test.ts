@@ -38,6 +38,7 @@ describe("servidor MCP", () => {
         "salud_clientes",
         "redactar_respuesta",
         "metas_del_mes",
+        "calcular_conviene",
       ]),
     );
 
@@ -63,6 +64,15 @@ describe("servidor MCP", () => {
       .from(schema.auditLog)
       .where(and(eq(schema.auditLog.workspaceId, owner.workspaceId), eq(schema.auditLog.action, "mcp.denied")));
     expect(denied.length).toBe(1);
+
+    const cv = await client.callTool({
+      name: "calcular_conviene",
+      arguments: { tipo: "sale", datos: { price: "45.000", unitCost: "18000", platformPct: "6", unitsPerMonth: "10" }, moneda: "ARS" },
+    });
+    expect(cv.isError).toBeFalsy();
+    const cvOut = JSON.parse(textOf(cv));
+    expect(cvOut.veredicto).toBeTruthy();
+    expect(cvOut.cifras.find((c: { dato: string }) => c.dato === "Ganancia por venta")).toBeTruthy();
 
     const fin = await client.callTool({ name: "ver_finanzas_resumen", arguments: {} });
     expect(fin.isError).toBeFalsy(); // read:all incluye finanzas (lectura)
