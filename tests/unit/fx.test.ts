@@ -67,7 +67,7 @@ describe("divisas · cálculos básicos", () => {
     const c = changesOf(s, 1500, today);
     expect(c.d1).toBeCloseTo((1500 / 1398 - 1) * 100);
     expect(c.d7).not.toBeNull();
-    expect(c.ytd).toBeCloseTo((1500 / valueAt(s, "2026-12-31")!.value - 1) * 100);
+    expect(c.ytd).toBeCloseTo((1500 / valueAt(s, "2026-12-31")?.value - 1) * 100);
   });
 
   it("inflación acumulada y el dólar contra la inflación", () => {
@@ -87,7 +87,7 @@ describe("divisas · cálculos básicos", () => {
     const inf = monthly("2020-01", 82, 3);
     const dollar = series("2020-01-01", 2500, (i) => 100 * 1.015 ** (i / 30.4));
     const today = "2026-11-30";
-    const r = realLevel(dollar, inf, valueAt(dollar, today)!.value, today);
+    const r = realLevel(dollar, inf, valueAt(dollar, today)?.value, today);
     expect(r).not.toBeNull();
     expect(r?.percentile).toBeLessThan(10);
     expect(r?.vsAverage).toBeLessThan(0);

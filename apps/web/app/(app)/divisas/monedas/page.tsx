@@ -12,7 +12,7 @@ export default async function MonedasPage({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const w = await worldCurrencies(ctx);
   const selected = w.list.find((c) => c.code === (sp.m ?? "EUR").toUpperCase()) ?? w.list[0];
-  const history = selected && selected.spark.length ? await currencyHistory(ctx, selected.code, 365) : [];
+  const history = selected?.spark.length ? await currencyHistory(ctx, selected.code, 365) : [];
 
   return (
     <div className="mx-auto max-w-5xl">

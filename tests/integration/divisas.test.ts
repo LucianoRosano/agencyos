@@ -127,7 +127,7 @@ describe("Divisas", () => {
 
     const world = await worldCurrencies(ws);
     const eur = world.list.find((c) => c.code === "EUR");
-    expect(eur?.arsOficial).toBeCloseTo(1600 / eur!.perUsd);
+    expect(eur?.arsOficial).toBeCloseTo(1600 / eur?.perUsd);
     expect(eur?.vsUsd30).toBeLessThan(0);
     expect(world.list.find((c) => c.code === "UYU")?.arsOficial).toBe(39.7);
     expect(world.list[0]?.code).toBe("EUR");

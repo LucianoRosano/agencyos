@@ -40,10 +40,10 @@ const n = (v: string | null | undefined) => (v === null || v === undefined || v 
 type RateRow = { day: string; source: string; buy: string | null; sell: string | null; quotedAt: Date | null; fetchedAt: Date };
 
 /** Valor de referencia de una fila: venta (o compra si no hay venta). */
-const valueOf = (r: { buy: string | null; sell: string | null }) => n(r.sell) ?? n(r.buy);
+const rateValue = (r: { buy: string | null; sell: string | null }) => n(r.sell) ?? n(r.buy);
 
 function pointsOf(rows: RateRow[]): FxPoint[] {
-  return rows.map((r) => ({ day: r.day, value: valueOf(r) ?? 0 })).filter((p) => p.value > 0);
+  return rows.map((r) => ({ day: r.day, value: rateValue(r) ?? 0 })).filter((p) => p.value > 0);
 }
 
 async function rateRows(sources: readonly string[], since: string, until?: string) {
@@ -99,7 +99,7 @@ export async function fxOverview(ctx: Ctx, today = todayAR()) {
     const list = by.get(key) ?? [];
     const pts = pointsOf(list);
     const last = list[list.length - 1] ?? null;
-    const now = last ? valueOf(last) : null;
+    const now = last ? rateValue(last) : null;
     const refDay = last?.day ?? today;
     const of = valueAt(oficialPts, refDay)?.value ?? null;
     const of30 = valueAt(oficialPts, addDays(refDay, -30))?.value ?? null;
@@ -124,7 +124,7 @@ export async function fxOverview(ctx: Ctx, today = todayAR()) {
     const list = by.get(code) ?? [];
     const last = list[list.length - 1] ?? null;
     const pts = pointsOf(list);
-    const now = last ? valueOf(last) : null;
+    const now = last ? rateValue(last) : null;
     return {
       code: code.toUpperCase(),
       name: CURRENCY_NAMES[code.toUpperCase()] ?? code.toUpperCase(),
@@ -199,7 +199,7 @@ export async function dollarDetail(ctx: Ctx, key: DollarKey, range: FxRange = "1
   const pts = pointsOf(own);
   const oficial = pointsOf(rows.filter((r) => r.source === "oficial"));
   const last = own[own.length - 1] ?? null;
-  const now = last ? valueOf(last) : null;
+  const now = last ? rateValue(last) : null;
   const all = pts.filter((p) => p.day >= addDays(today, -days));
   // Para períodos largos, un punto cada tantos días (el gráfico no necesita miles de puntos).
   const step = Math.max(1, Math.ceil(all.length / 400));
@@ -322,7 +322,7 @@ export async function latestDollars(today = todayAR()) {
   const get = (k: string) => rows.find((r) => r.source === k);
   const sell = (k: string) => {
     const r = get(k);
-    return r ? valueOf(r) : null;
+    return r ? rateValue(r) : null;
   };
   return {
     dollars: DOLLAR_KEYS.map((k) => ({ key: k, name: DOLLAR_INFO[k].name, buy: n(get(k)?.buy), sell: n(get(k)?.sell), day: get(k)?.day ?? null })).filter(
@@ -444,8 +444,8 @@ export async function fxToday(ctx: Ctx, today = todayAR()) {
       const list = rows.filter((r) => r.source === k);
       const last = list[list.length - 1];
       if (!last) return null;
-      const now = valueOf(last);
-      const prev = list.length > 1 ? valueOf(list[list.length - 2] as RateRow) : null;
+      const now = rateValue(last);
+      const prev = list.length > 1 ? rateValue(list[list.length - 2] as RateRow) : null;
       return { key: k, name: DOLLAR_INFO[k].name, slug: DOLLAR_INFO[k].slug, sell: now, d1: pctChange(prev, now), day: last.day };
     })
     .filter((x): x is NonNullable<typeof x> => x !== null);
