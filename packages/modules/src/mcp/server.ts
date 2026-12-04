@@ -415,7 +415,7 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
     {
       title: "Dólar hoy: cotizaciones, brecha y qué conviene",
       description:
-        "Todos los dólares de Argentina (oficial, MEP, CCL, blue, cripto, tarjeta, mayorista) con compra, venta, variación y brecha; euro, real y otras monedas; qué está pasando (inflación, tasa, riesgo país) y qué conviene hoy. Datos públicos: no es asesoramiento financiero. Requiere read:fx (o read:all).",
+        "Todos los dólares de Argentina (oficial, MEP, CCL, blue, cripto, tarjeta, mayorista) con compra, venta, variación y brecha; euro, real y otras monedas; qué está pasando (inflación, tasa, riesgo país) y qué conviene hoy. Datos públicos: no es asesoramiento financiero. Requiere el alcance read:all.",
       inputSchema: {},
     },
     wrap("ver_dolar", async () => {
@@ -452,7 +452,7 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
     {
       title: "Convertir entre pesos, dólares y otras monedas",
       description:
-        "Convierte un monto con las cotizaciones de hoy. `de` y `a`: ARS, un tipo de dólar (oficial, mep, ccl, blue, cripto, tarjeta, mayorista) o un código de moneda (EUR, BRL, GBP…). Al pasar a una moneda se usa el precio de venta (lo que pagás); al salir de una, el de compra (lo que te pagan). Requiere read:fx (o read:all).",
+        "Convierte un monto con las cotizaciones de hoy. `de` y `a`: ARS, un tipo de dólar (oficial, mep, ccl, blue, cripto, tarjeta, mayorista) o un código de moneda (EUR, BRL, GBP…). Al pasar a una moneda se usa el precio de venta (lo que pagás); al salir de una, el de compra (lo que te pagan). Requiere el alcance read:all.",
       inputSchema: { monto: z.number().positive().max(1e12), de: z.string().min(2).max(20), a: z.string().min(2).max(20) },
     },
     wrap("convertir_moneda", async ({ monto, de, a }: { monto: number; de: string; a: string }) => {

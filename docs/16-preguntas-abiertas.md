@@ -36,6 +36,16 @@ Claude Code debe presentarle a Luciano **solo las preguntas de la fase que va a 
 - Exportar los diseños de LibreríaOS desde Claude Design **antes del 14/12/2026**.
 - Certificado de producción de ARCA (Librería Uno): **27/10/2028**.
 
+## Preguntas y dudas abiertas (decimosexta vuelta: Divisas, 04/12/2026)
+Todo funciona con el valor por defecto. Respondé cuando quieras.
+
+1. **¿Con qué dólar se calcula «cómo te afecta»?** *Por defecto:* el **MEP** (si falta, el oficial). ¿Preferís el blue o el oficial?
+2. **Dólar tarjeta.** *Por defecto:* el que publica DolarAPI (hoy oficial + 30 % de percepción de Ganancias). Si tu banco cobra otra cosa o cambian las percepciones, lo ajusto.
+3. **Aviso de movimiento grande.** *Por defecto:* cuando el oficial, el MEP o el blue se mueven **3 % o más** en el día. ¿Otro umbral o solo algunos dólares?
+4. **¿Divisas para tus colaboradores?** *Por defecto:* la ven el dueño y los administradores; los colaboradores no. ¿Los querés sumar?
+5. **Más monedas en el banco.** Euro, real, peso chileno y uruguayo vienen de los bancos argentinos; las otras 25 se calculan con el dólar de acá y el Banco Central Europeo. ¿Necesitás alguna que no esté (por ejemplo, peso colombiano o sol peruano)?
+6. **Tasa de referencia.** *Por defecto:* la mediana de la TNA de plazo fijo para clientes de los bancos grandes. ¿Usás otra cosa para tus pesos (fondo money market, cuenta remunerada) y querés compararla con esa?
+
 ## Preguntas y dudas abiertas (decimoquinta vuelta: Vida, 04/12/2026)
 Todo funciona con el valor por defecto. Respondé cuando quieras.
 

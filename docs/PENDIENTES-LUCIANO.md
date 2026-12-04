@@ -28,6 +28,14 @@
 - **Passkeys**: después del primer ingreso, agregá la huella o Face ID de tu celular y de tu PC en Configuración → Seguridad.
 - **Instalá AGENCYOS en el celular** (Chrome → "Agregar a pantalla principal"): así aparece en el menú **Compartir** de cualquier app (WhatsApp, Chrome, Instagram) y lo que compartís cae en la Bandeja. El ícono muestra cuántas notificaciones tenés sin leer.
 
+### Para probar (decimosexta vuelta: dólar y monedas)
+- Entrá a **Divisas** (menú Personal). Mirá **Qué conviene hoy** y **Dónde comprar USD 1.000**.
+- Si todavía no lo hiciste, cargá tus **cuentas en dólares** en Finanzas (y tus inversiones): así **Cómo te afecta a vos** y «Te toca» usan tus números.
+- En **Si sube o baja**, cambiá entre «sube» y «baja» y filtrá por Productos o Servicios.
+- Creá una **alerta** (por ejemplo, el MEP baja de un precio que te sirva para comprar).
+- Probá la **Calculadora** con un gasto en dólares de la tarjeta para ver cuánto ahorrás pagándolo con dólares propios.
+- Las cotizaciones se traen solas varias veces por día con el worker; la historia larga se carga sola la primera vez (unos segundos).
+
 ### Para probar (decimoquinta vuelta: organizar tu vida)
 - Entrá a **Vida** (menú Personal). Tocá 2 o 3 **ideas de hábitos** (o creá el tuyo con su «¿para qué?») y marcalos hoy desde **Hoy**. Mañana fijate la racha.
 - Cargá a tu gente en **Personas**: cumpleaños (con el año, si lo sabés) y cada cuánto querés hablar. Te avisa el día antes.
