@@ -15,9 +15,11 @@ const fmt = (min: number, max: number) => {
 export function ars(v: number | null | undefined, opts: { round?: boolean } = {}) {
   if (v === null || v === undefined || !Number.isFinite(v)) return "—";
   const abs = Math.abs(v);
-  if (opts.round || abs >= 100_000) return `$ ${fmt(0, 0).format(Math.round(v))}`;
-  if (abs < 10) return `$ ${fmt(2, 4).format(v)}`;
-  return `$ ${fmt(Number.isInteger(v) ? 0 : 2, 2).format(v)}`;
+  // El signo va antes del símbolo: «-$ 1.200», no «$ -1.200».
+  const neg = v < 0 && (opts.round || abs >= 100_000 ? Math.round(abs) > 0 : abs >= 0.0001) ? "-" : "";
+  if (opts.round || abs >= 100_000) return `${neg}$ ${fmt(0, 0).format(Math.round(abs))}`;
+  if (abs < 10) return `${neg}$ ${fmt(2, 4).format(abs)}`;
+  return `${neg}$ ${fmt(Number.isInteger(abs) ? 0 : 2, 2).format(abs)}`;
 }
 
 /** Cualquier moneda con su código: «US$ 100», «EUR 12,50». */
@@ -33,8 +35,11 @@ export function money(v: number | null | undefined, code: string) {
 export function pct(v: number | null | undefined, opts: { sign?: boolean; decimals?: number } = {}) {
   if (v === null || v === undefined || !Number.isFinite(v)) return "—";
   const d = opts.decimals ?? 1;
-  const sign = v < 0 ? "-" : opts.sign && v !== 0 ? "+" : "";
-  return `${sign}${fmt(d, d).format(Math.abs(v))} %`;
+  const shown = fmt(d, d).format(Math.abs(v));
+  // Sin «-0,0 %»: si redondeado da cero, va sin signo.
+  const zero = Number(shown.replace(/\./g, "").replace(",", ".")) === 0;
+  const sign = zero ? "" : v < 0 ? "-" : opts.sign ? "+" : "";
+  return `${sign}${shown} %`;
 }
 
 export const toneOf = (v: number | null | undefined) =>

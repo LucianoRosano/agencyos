@@ -218,7 +218,7 @@ export default async function DivisasPage({ searchParams }: { searchParams: Prom
               <div className="grid grid-cols-2 gap-3">
                 <Stat title="Tus ahorros en pesos">
                   <span className={s.wealthArs >= 0 ? "text-success" : "text-danger"}>
-                    {s.wealthArs >= 0 ? "+" : ""}
+                    {s.wealthArs > 0 ? "+" : ""}
                     {ars(s.wealthArs, { round: true })}
                   </span>
                 </Stat>
@@ -229,7 +229,7 @@ export default async function DivisasPage({ searchParams }: { searchParams: Prom
                   }
                 >
                   <span className={s.monthlyArs >= 0 ? "text-success" : "text-danger"}>
-                    {s.monthlyArs >= 0 ? "+" : ""}
+                    {s.monthlyArs > 0 ? "+" : ""}
                     {ars(s.monthlyArs, { round: true })}
                   </span>
                 </Stat>

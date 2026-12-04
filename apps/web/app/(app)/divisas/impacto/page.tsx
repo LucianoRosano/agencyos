@@ -139,7 +139,7 @@ export default async function ImpactoPage({ searchParams }: { searchParams: Prom
               <p>
                 Tus ahorros en dólares valen{" "}
                 <strong className={s.wealthArs >= 0 ? "text-success" : "text-danger"}>
-                  {s.wealthArs >= 0 ? "+" : ""}
+                  {s.wealthArs > 0 ? "+" : ""}
                   {ars(s.wealthArs, { round: true })}
                 </strong>{" "}
                 en pesos.
@@ -158,7 +158,7 @@ export default async function ImpactoPage({ searchParams }: { searchParams: Prom
                 <p>
                   Tus ingresos en dólares rinden{" "}
                   <strong className={s.incomeArs >= 0 ? "text-success" : "text-danger"}>
-                    {s.incomeArs >= 0 ? "+" : ""}
+                    {s.incomeArs > 0 ? "+" : ""}
                     {ars(s.incomeArs, { round: true })}
                   </strong>{" "}
                   por mes.
