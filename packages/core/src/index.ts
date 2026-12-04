@@ -7,6 +7,7 @@ export * from "./errors";
 export * from "./fill";
 export * from "./holidays";
 export * from "./invest";
+export * from "./invest-study";
 export * from "./labels";
 export * from "./labels-personal";
 export * from "./money";
