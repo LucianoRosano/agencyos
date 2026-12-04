@@ -1,0 +1,30 @@
+CREATE TABLE "decision_eval" (
+	"id" uuid PRIMARY KEY NOT NULL,
+	"workspace_id" uuid NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"created_by" text,
+	"archived_at" timestamp with time zone,
+	"deleted_at" timestamp with time zone,
+	"kind" text NOT NULL,
+	"title" text NOT NULL,
+	"currency" text DEFAULT 'ARS' NOT NULL,
+	"inputs" jsonb DEFAULT '{}'::jsonb NOT NULL,
+	"pros" jsonb DEFAULT '[]'::jsonb NOT NULL,
+	"notes_md" text,
+	"verdict" text NOT NULL,
+	"choice" text DEFAULT 'pending' NOT NULL,
+	"decided_on" date,
+	"review_on" date,
+	"review_notified_on" date,
+	"outcome" text,
+	"learned_md" text,
+	"client_id" uuid,
+	"project_id" uuid,
+	"reviewed_at" timestamp with time zone,
+	CONSTRAINT "decision_eval_kind" CHECK ("decision_eval"."kind" in ('sale', 'purchase', 'installments', 'business')),
+	CONSTRAINT "decision_eval_currency" CHECK ("decision_eval"."currency" in ('ARS', 'USD')),
+	CONSTRAINT "decision_eval_choice" CHECK ("decision_eval"."choice" in ('pending', 'yes', 'no'))
+);
+--> statement-breakpoint
+CREATE INDEX "decision_eval_ws" ON "decision_eval" USING btree ("workspace_id");

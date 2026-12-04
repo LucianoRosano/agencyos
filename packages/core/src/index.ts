@@ -1,6 +1,7 @@
 export * from "./context";
 export * from "./cuit";
 export * from "./dates";
+export * from "./decide";
 export * from "./device";
 export * from "./errors";
 export * from "./fill";
@@ -12,5 +13,6 @@ export * from "./natural-date";
 export * from "./pace";
 export * from "./permissions";
 export * from "./recurrence";
+export * from "./report";
 export * from "./signature";
 export * from "./validation";

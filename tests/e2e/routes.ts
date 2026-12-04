@@ -34,6 +34,8 @@ export const MENU_ROUTES = [
   "/inversiones",
   "/inversiones/operaciones",
   "/inversiones/informe",
+  "/conviene",
+  "/conviene/nueva",
 ] as const;
 
 export const SYSTEM_ROUTES = [

@@ -50,6 +50,7 @@ export const ENTITIES = {
   quick_reply: { table: schema.quickReply, title: "title", href: (_id: string) => `/crm/respuestas` },
   invest_asset: { table: schema.investAsset, title: "symbol", href: (id: string) => `/inversiones/activos/${id}` },
   invest_tx: { table: schema.investTx, title: "note", href: (_id: string) => `/inversiones/operaciones` },
+  decision_eval: { table: schema.decisionEval, title: "title", href: (id: string) => `/conviene/${id}` },
 } as const;
 
 export type EntityType = keyof typeof ENTITIES;

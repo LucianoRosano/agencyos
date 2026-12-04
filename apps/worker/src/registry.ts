@@ -2,6 +2,7 @@ import { processAgentRuns } from "@agencyos/modules/ai/jobs";
 import { automationsTick } from "@agencyos/modules/automations/jobs";
 import { indexPending } from "@agencyos/modules/brain/knowledge";
 import { refreshFxRates } from "@agencyos/modules/fx/service";
+import { decisionsDaily } from "@agencyos/modules/decide/service";
 import { investDaily } from "@agencyos/modules/invest/alerts";
 import { refreshInvestPrices } from "@agencyos/modules/invest/prices";
 import { cleanupOrphanFiles } from "@agencyos/modules/library/jobs";
@@ -46,6 +47,8 @@ export const JOBS: Job[] = [
   { name: "invest-prices", cron: "7,37 * * * *", run: () => refreshInvestPrices(), quiet: true },
   // Aportes periódicos que tocan hoy y fechas de revisión de cada plan (9:10).
   { name: "invest-daily", cron: "10 9 * * *", run: () => investDaily() },
+  // ¿Conviene?: el día marcado para revisar cómo salió cada decisión (9:20).
+  { name: "decisions-daily", cron: "20 9 * * *", run: () => decisionsDaily() },
   { name: "library-orphans", cron: "45 4 * * *", run: () => cleanupOrphanFiles() },
   { name: "monitoring-uptime", cron: "*/5 * * * *", run: () => runUptimeChecks(), quiet: true },
   { name: "monitoring-daily", cron: "15 6 * * *", run: () => runDailyMonitoring() },

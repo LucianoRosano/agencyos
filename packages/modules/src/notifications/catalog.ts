@@ -3,7 +3,7 @@
  * `owners` = a quién le llega (dueño y administradores del workspace) salvo que el evento indique otra persona.
  */
 export type Priority = "urgent" | "normal" | "low";
-export type NotifyGroup = "Día a día" | "Dinero" | "Clientes" | "Sitios" | "Inversiones" | "Agente y Claude" | "Seguridad";
+export type NotifyGroup = "Día a día" | "Trabajo" | "Dinero" | "Negocio" | "Clientes" | "Sitios" | "Inversiones" | "Facultad" | "Repositorios" | "Agente y Claude" | "Seguridad";
 
 export const NOTIFY_EVENTS: { type: string; label: string; group: NotifyGroup; priority: Priority; hint?: string }[] = [
   { type: "resumen.diario", label: "Resumen del día (a la hora que elijas)", group: "Día a día", priority: "normal" },
@@ -34,6 +34,7 @@ export const NOTIFY_EVENTS: { type: string; label: string; group: NotifyGroup; p
   { type: "inversion.movimiento", label: "Movimiento fuerte del día (cripto ±10 %, resto ±7 %)", group: "Inversiones", priority: "low" },
   { type: "inversion.aporte", label: "Toca un aporte periódico", group: "Inversiones", priority: "normal" },
   { type: "inversion.revision_plan", label: "Fecha de revisión de un plan", group: "Inversiones", priority: "normal" },
+  { type: "evaluacion.revisar", label: "¿Cómo salió una decisión? (el día que marcaste para revisarla)", group: "Negocio", priority: "normal" },
   { type: "objetivo.pregunta", label: "El agente te hace una pregunta", group: "Agente y Claude", priority: "normal" },
   { type: "objetivo.plan_propuesto", label: "El agente propuso un plan", group: "Agente y Claude", priority: "normal" },
   { type: "objetivo.aprobacion_pedida", label: "El agente pide aprobación para un paso", group: "Agente y Claude", priority: "normal" },

@@ -169,6 +169,13 @@
       "when": 1796351164840,
       "tag": "0023_inversiones",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796360976481,
+      "tag": "0024_conviene",
+      "breakpoints": true
     }
   ]
 }

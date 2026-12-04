@@ -1,4 +1,4 @@
-import { Banknote, Bell, Bot, CalendarClock, ChartCandlestick, FileText, Globe, Search, ShieldAlert, Sparkles, Sun, Users, Workflow } from "lucide-react";
+import { Banknote, Bell, Bot, CalendarClock, ChartCandlestick, FileText, FolderKanban, GitBranch, Globe, GraduationCap, Scale, Search, ShieldAlert, Sparkles, Sun, Target, Users, Workflow } from "lucide-react";
 import type { ReactNode } from "react";
 
 /** Ícono y color suave por tipo de aviso (siempre con texto al lado: el color no transmite información solo). */
@@ -10,6 +10,12 @@ export function notificationKind(type: string): { icon: ReactNode; tone: string;
   if (["sitio", "ssl", "dominio", "certificado", "hosting"].includes(p))
     return { icon: <Globe />, tone: "bg-[#7A4E7E]/12 text-[#7A4E7E] dark:text-[#c9a3cc]", label: "Sitios" };
   if (p === "inversion") return { icon: <ChartCandlestick />, tone: "bg-[#4F7A52]/12 text-[#3f6342] dark:text-[#a8c9aa]", label: "Inversiones" };
+  if (p === "evaluacion") return { icon: <Scale />, tone: "bg-[#2F6F6A]/12 text-[#2a5f5b] dark:text-[#9fcfca]", label: "¿Conviene?" };
+  if (p === "meta") return { icon: <Target />, tone: "bg-accent-soft text-accent-text", label: "Metas" };
+  if (["proyecto", "bloqueo"].includes(p)) return { icon: <FolderKanban />, tone: "bg-[#5F7FA0]/12 text-[#4a6680] dark:text-[#a9c0d6]", label: "Proyectos" };
+  if (["facultad", "evaluacion_facultad"].includes(p))
+    return { icon: <GraduationCap />, tone: "bg-[#B7791F]/12 text-[#85570c] dark:text-[#e2b159]", label: "Facultad" };
+  if (["repo", "repositorio"].includes(p)) return { icon: <GitBranch />, tone: "bg-surface-3 text-text", label: "Repositorios" };
   if (p === "auditoria") return { icon: <Search />, tone: "bg-[#7A4E7E]/12 text-[#7A4E7E] dark:text-[#c9a3cc]", label: "SEO" };
   if (["tarea", "recordatorio"].includes(p)) return { icon: <CalendarClock />, tone: "bg-[#8C6A4F]/14 text-[#6b5c48] dark:text-[#c9b79e]", label: "Agenda" };
   if (["objetivo", "aprobacion", "agente"].includes(p)) return { icon: <Bot />, tone: "bg-[#5F574D]/12 text-text", label: "Agente" };

@@ -41,6 +41,7 @@ const RESOURCE: Partial<Record<EntityType, Resource>> = {
   quick_reply: "crm",
   invest_asset: "investment",
   invest_tx: "investment",
+  decision_eval: "evaluation",
 };
 
 // biome-ignore lint/suspicious/noExplicitAny: acceso genérico a columnas comunes

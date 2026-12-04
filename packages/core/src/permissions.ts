@@ -32,7 +32,9 @@ export type Resource =
   /** Sistema operativo de desarrollo: skills y objetivos del agente (dueño y admin; el agente por MCP con «work:goals»). */
   | "agent"
   /** Inversiones personales (cripto, acciones, ETFs, bonos…): solo el dueño. */
-  | "investment";
+  | "investment"
+  /** «¿Conviene?»: evaluaciones de ventas, compras, cuotas y negocios (dueño y admin). */
+  | "evaluation";
 export type Action = "read" | "create" | "update" | "delete" | "manage";
 
 /** Mapa de alcances MCP → permisos (docs/14 §3). */
@@ -55,6 +57,7 @@ const SCOPE_GRANTS: Record<string, [Resource, Action[]][]> = {
     ["approval", ["read"]],
     ["project_finance", ["read"]],
     ["project_crm", ["read"]],
+    ["evaluation", ["read"]],
   ],
   "write:inbox": [["inbox", ["create"]]],
   "write:tasks": [["task", ["create", "update"]]],
