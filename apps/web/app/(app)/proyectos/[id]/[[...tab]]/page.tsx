@@ -21,13 +21,13 @@ import { ProjectHoursTab, projectHoursLine } from "@/components/time/time-panels
 import { renderMarkdown } from "@/lib/markdown";
 import { clientOpts, projectOpts, spaceOpts } from "@/lib/options";
 import { requireCtx } from "@/lib/session";
+import { LazyEditProjectSheet } from "./edit-project-lazy";
 import {
   BlockerList,
   ChangelogForm,
   DecisionForm,
   DeliverableForm,
   DeliverableStatus,
-  EditProjectSheet,
   NextActionForm,
   PhaseForm,
   PhaseStatus,
@@ -139,7 +139,7 @@ export default async function ProjectPage({
               </Button>
             ) : null}
             {full ? (
-              <EditProjectSheet
+              <LazyEditProjectSheet
                 id={p.id}
                 spaces={spaces}
                 clients={clients}
