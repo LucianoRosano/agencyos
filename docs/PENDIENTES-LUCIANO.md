@@ -28,6 +28,15 @@
 - **Passkeys**: después del primer ingreso, agregá la huella o Face ID de tu celular y de tu PC en Configuración → Seguridad.
 - **Instalá AGENCYOS en el celular** (Chrome → "Agregar a pantalla principal"): así aparece en el menú **Compartir** de cualquier app (WhatsApp, Chrome, Instagram) y lo que compartís cae en la Bandeja. El ícono muestra cuántas notificaciones tenés sin leer.
 
+### Para probar (decimoquinta vuelta: organizar tu vida)
+- Entrá a **Vida** (menú Personal). Tocá 2 o 3 **ideas de hábitos** (o creá el tuyo con su «¿para qué?») y marcalos hoy desde **Hoy**. Mañana fijate la racha.
+- Cargá a tu gente en **Personas**: cumpleaños (con el año, si lo sabés) y cada cuánto querés hablar. Te avisa el día antes.
+- En **Papeles**, tocá DNI, Licencia, VTV y Seguro del auto y poné las fechas reales. Solo los ves vos.
+- Poné **una meta** con número (por ejemplo, ahorro en US$) y anotá el avance cuando cambie.
+- En **Presupuesto**, ponele tope a 3 o 4 categorías de gasto de tu libro personal de Finanzas.
+- A fin de mes: **Puntuar este mes** en la rueda y bajá el **Informe del mes (PDF)** para hacer tu revisión.
+- Si querés que Claude (MCP) te marque hábitos, creá un token con `read:life` y `write:life`.
+
 ### Para probar (decimocuarta vuelta: estudiar una cripto, acción o ETF)
 - Entrá a **Inversiones → Estudiar** y tocá **Bitcoin**. Leé el titular, «Por qué se mueve» y «Los días que más se movió» (con las noticias de ese día). Abrí un par de «¿Qué significa?».
 - Probá un **CEDEAR** (por ejemplo AAPL, tipo CEDEAR): fijate cómo separa lo que hizo la empresa de lo que hizo el dólar CCL. Y una **acción argentina** (GGAL) para ver cuánto ganó medida en dólares MEP.

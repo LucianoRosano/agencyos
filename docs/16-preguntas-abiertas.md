@@ -36,6 +36,14 @@ Claude Code debe presentarle a Luciano **solo las preguntas de la fase que va a 
 - Exportar los diseños de LibreríaOS desde Claude Design **antes del 14/12/2026**.
 - Certificado de producción de ARCA (Librería Uno): **27/10/2028**.
 
+## Preguntas y dudas abiertas (decimoquinta vuelta: Vida, 04/12/2026)
+Todo funciona con el valor por defecto. Respondé cuando quieras.
+
+1. **Hora del aviso de hábitos.** *Por defecto:* 20:30, solo si te falta alguno. ¿Preferís otra hora (o uno a la mañana con lo del día)?
+2. **Revisión semanal.** *Por defecto:* Vida no entra en la Revisión semanal (está el informe mensual con espacio para escribir). ¿Querés un paso «Vida» con los hábitos de la semana y las metas?
+3. **Presupuesto.** *Por defecto:* se arma sobre las categorías de gasto de Finanzas (todos los libros). ¿Querés que cuente solo tu libro personal?
+4. **Diario.** Muchas apps de «Life OS» suman un diario corto (una línea por día, ánimo del 1 al 5). Hoy podés usar la nota diaria. ¿Querés el ánimo diario dentro de Vida, con su gráfico?
+
 ## Preguntas y dudas abiertas (decimocuarta vuelta: estudiar activos, 04/12/2026)
 Todo funciona con el valor por defecto. Respondé cuando quieras.
 
