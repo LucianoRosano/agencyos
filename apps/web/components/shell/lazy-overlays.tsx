@@ -2,7 +2,7 @@
 
 import { type ComponentType, useEffect, useState } from "react";
 
-type PaletteProps = { enabledModules: string[]; role?: string; initialOpen?: boolean };
+type PaletteProps = { enabledModules: string[]; role?: string; initialOpen?: boolean; workspaceId?: string };
 type CaptureProps = { initialOpen?: boolean; initialText?: string };
 
 const loadPalette = () => import("./command-palette").then((m) => m.CommandPalette as ComponentType<PaletteProps>);
@@ -13,7 +13,17 @@ const loadCapture = () => import("./capture-dialog").then((m) => m.CaptureDialog
  * Se descargan cuando el navegador está ocioso o al primer uso (Ctrl/⌘ K, «C», botones); hasta entonces este
  * componente escucha los mismos eventos y, al cargar, monta el real ya abierto. Después el real maneja todo.
  */
-export function LazyOverlays({ enabledModules, role, capture }: { enabledModules: string[]; role?: string; capture: boolean }) {
+export function LazyOverlays({
+  enabledModules,
+  role,
+  capture,
+  workspaceId,
+}: {
+  enabledModules: string[];
+  role?: string;
+  capture: boolean;
+  workspaceId?: string;
+}) {
   const [Palette, setPalette] = useState<ComponentType<PaletteProps> | null>(null);
   const [Capture, setCapture] = useState<ComponentType<CaptureProps> | null>(null);
   const [openPalette, setOpenPalette] = useState(false);
@@ -67,7 +77,7 @@ export function LazyOverlays({ enabledModules, role, capture }: { enabledModules
 
   return (
     <>
-      {Palette ? <Palette enabledModules={enabledModules} role={role} initialOpen={openPalette} /> : null}
+      {Palette ? <Palette enabledModules={enabledModules} role={role} initialOpen={openPalette} workspaceId={workspaceId} /> : null}
       {Capture ? <Capture initialOpen={captureState.open} initialText={captureState.text} /> : null}
     </>
   );

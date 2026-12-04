@@ -10,6 +10,7 @@ import { OfflineSync } from "@/components/offline/offline-sync";
 import { LazyOverlays } from "@/components/shell/lazy-overlays";
 import { BottomNav, MobileHeader } from "@/components/shell/mobile";
 import { LazyNavProgress } from "@/components/shell/nav-progress-lazy";
+import { RecentTracker } from "@/components/shell/recent-tracker";
 import { RouteTransition } from "@/components/shell/route-transition";
 import { LazyShortcuts } from "@/components/shell/shortcuts-lazy";
 import { type ShellData, Sidebar } from "@/components/shell/sidebar";
@@ -65,9 +66,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </main>
       </div>
       <BottomNav data={data} />
-      <LazyOverlays enabledModules={data.enabledModules} role={ctx.role} capture={!limited} />
+      <LazyOverlays enabledModules={data.enabledModules} role={ctx.role} capture={!limited} workspaceId={ctx.workspaceId} />
       <LazyShortcuts limited={limited} enabledModules={data.enabledModules} role={ctx.role} />
       <OfflineSync userId={ctx.userId ?? ""} workspaceId={ctx.workspaceId} />
+      <RecentTracker workspaceId={ctx.workspaceId} />
     </div>
   );
 }

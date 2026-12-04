@@ -4,6 +4,7 @@ import { listTasks } from "@agencyos/modules/tasks/queries";
 import { getMemberToday, getToday } from "@agencyos/modules/today/queries";
 import { getTodayLayout, type TodayBlock } from "@agencyos/modules/today/service";
 import { Pill } from "@agencyos/ui";
+import { ContinueWhere } from "@/components/shell/continue-where";
 import { AgendaBlock, MoneyBlock, NotesBlock, ProjectsBlock, StudyBlock } from "@/components/today/blocks";
 import { CatchUpBlock } from "@/components/today/catchup-block";
 import { CustomizeToday } from "@/components/today/customize";
@@ -108,6 +109,7 @@ export default async function HoyPage() {
               </Pill>
             ) : null}
           </div>
+          <ContinueWhere workspaceId={ctx.workspaceId} />
         </div>
         <div className="flex items-end justify-between gap-4 md:flex-col md:items-end">
           <div className="text-left md:text-right">

@@ -2,18 +2,46 @@
 
 import { dowName, formatDate, L, label, parseNaturalDate } from "@agencyos/core";
 import { Command } from "cmdk";
-import { CornerDownLeft, FilePlus2, FileUp, FolderPlus, Inbox, ListPlus, MessageSquareText, Plus, Search, UserPlus, Wallet } from "lucide-react";
+import {
+  CornerDownLeft,
+  FilePlus2,
+  FileUp,
+  FolderPlus,
+  History,
+  Inbox,
+  ListPlus,
+  Map as MapIcon,
+  MessageSquareText,
+  Plus,
+  Printer,
+  Scale,
+  Search,
+  UserPlus,
+  Wallet,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { quickTaskAction, searchAction } from "@/app/actions/shell";
 import { ENTITY_DOT } from "@/lib/entity-colors";
+import { agoText, type RecentItem, readRecent } from "@/lib/recent";
 import { toast } from "@/lib/toast";
+import { EXTRA_PAGES, mapMatches } from "./app-map";
 import { navFor } from "./nav-config";
 import { openCapture } from "./palette-trigger";
 
 type Hit = Awaited<ReturnType<typeof searchAction>>[number];
 
-export function CommandPalette({ enabledModules, role, initialOpen = false }: { enabledModules: string[]; role?: string; initialOpen?: boolean }) {
+export function CommandPalette({
+  enabledModules,
+  role,
+  initialOpen = false,
+  workspaceId = "",
+}: {
+  enabledModules: string[];
+  role?: string;
+  initialOpen?: boolean;
+  workspaceId?: string;
+}) {
   const limited = role === "member";
   const [open, setOpen] = useState(initialOpen);
   const [q, setQ] = useState("");
@@ -23,6 +51,11 @@ export function CommandPalette({ enabledModules, role, initialOpen = false }: { 
   const [, start] = useTransition();
   const router = useRouter();
   const seq = useRef(0);
+  const [recent, setRecent] = useState<RecentItem[]>([]);
+
+  useEffect(() => {
+    if (open) setRecent(readRecent(workspaceId));
+  }, [open, workspaceId]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -71,7 +104,21 @@ export function CommandPalette({ enabledModules, role, initialOpen = false }: { 
     { label: "Subir documento al Cerebro (PDF, Word)", href: "/cerebro/documentos", icon: <FileUp />, show: has("brain") || has("notes") },
     { label: "Respuestas rápidas (WhatsApp y email)", href: "/crm/respuestas", icon: <MessageSquareText />, show: has("crm") },
     { label: "Registrar movimiento", href: "/finanzas/movimientos?nuevo=1", icon: <Wallet />, show: has("finance") },
+    { label: "¿Conviene? Evaluar una venta, compra o negocio", href: "/conviene/nueva", icon: <Scale />, show: !limited },
+    { label: "Imprimir un informe (PDF)", href: "/informes", icon: <Printer />, show: !limited },
   ].filter((c) => c.show);
+  const nav = navFor(enabledModules, role);
+  const extras = EXTRA_PAGES.filter(
+    (p) => !limited || ["/notificaciones", "/configuracion", "/configuracion/notificaciones", "/foco", "/mapa"].includes(p.href),
+  );
+  const term = q.trim();
+  const pageHits = term
+    ? [
+        ...nav.filter((n) => mapMatches(term, n.label, n.key)).map((n) => ({ href: n.href, label: n.label, icon: n.icon })),
+        ...extras.filter((p) => mapMatches(`${term}`, `${p.label} ${p.what}`)).map((p) => ({ href: p.href, label: p.label, icon: <MapIcon /> })),
+      ].slice(0, 6)
+    : [];
+  const recentHits = term ? recent.filter((r) => mapMatches(term, r.title)).slice(0, 4) : recent.slice(0, 5);
 
   if (!open) return null;
   return (
@@ -135,6 +182,25 @@ export function CommandPalette({ enabledModules, role, initialOpen = false }: { 
               ) : null}
             </Command.Group>
           ) : null}
+          {pageHits.length ? (
+            <Command.Group heading="Ir a">
+              {pageHits.map((p) => (
+                <Item key={p.href} icon={p.icon} onSelect={() => go(p.href)}>
+                  {p.label}
+                </Item>
+              ))}
+            </Command.Group>
+          ) : null}
+          {recentHits.length ? (
+            <Command.Group heading={term ? "Abiertas hace poco" : "Seguir donde estabas"}>
+              {recentHits.map((r) => (
+                <Item key={r.href} icon={<History />} onSelect={() => go(r.href)}>
+                  <span className="truncate">{r.title}</span>
+                  <span className="ml-auto shrink-0 font-mono text-[11px] text-text-faint">{agoText(r.at)}</span>
+                </Item>
+              ))}
+            </Command.Group>
+          ) : null}
           {hits.length ? (
             <Command.Group heading="Resultados">
               {hits.map((h) => (
@@ -148,7 +214,7 @@ export function CommandPalette({ enabledModules, role, initialOpen = false }: { 
                 </Item>
               ))}
             </Command.Group>
-          ) : q.trim() ? (
+          ) : q.trim() && !pageHits.length && !recentHits.length ? (
             <p className="px-3 py-6 text-center text-[13px] text-text-muted">Sin resultados para «{q}».</p>
           ) : null}
           {!q.trim() ? (
@@ -172,11 +238,14 @@ export function CommandPalette({ enabledModules, role, initialOpen = false }: { 
                 </Command.Group>
               )}
               <Command.Group heading="Ir a">
-                {navFor(enabledModules, role).map((n) => (
+                {nav.map((n) => (
                   <Item key={n.key} icon={n.icon} onSelect={() => go(n.href)}>
                     {n.label}
                   </Item>
                 ))}
+                <Item icon={<MapIcon />} onSelect={() => go("/mapa")}>
+                  Mapa de AGENCYOS (dónde está cada cosa)
+                </Item>
                 <Item onSelect={() => go("/configuracion")}>Configuración</Item>
                 {limited ? null : <Item onSelect={() => go("/papelera")}>Papelera</Item>}
               </Command.Group>
