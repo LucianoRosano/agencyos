@@ -28,7 +28,8 @@ export function money(v: number | null | undefined, code: string) {
   if (code === "ARS") return ars(v);
   const prefix = code === "USD" ? "US$" : code;
   const abs = Math.abs(v);
-  return `${prefix} ${fmt(abs >= 1000 ? 0 : 2, abs < 1 ? 6 : 2).format(v)}`;
+  // Montos chicos con los decimales justos: «US$ 0,08», y más solo si no llega a un centavo.
+  return `${prefix} ${fmt(abs >= 1000 ? 0 : 2, abs > 0 && abs < 0.01 ? 6 : 2).format(v)}`;
 }
 
 /** Porcentaje con signo (los del motor vienen en puntos: 2,5 = 2,5 %). */

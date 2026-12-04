@@ -22,7 +22,8 @@ export default async function DolarPage({ params, searchParams }: { params: Prom
   const range = isRange(sp.r) ? sp.r : "1a";
   const d = await dollarDetail(ctx, info.key, range);
   const gapPoints = d.gapLine
-    .map((g, i) => (g === null ? null : { day: d.points[i]?.day ?? "", value: g }))
+    // Redondeada a 0,1 punto: el ruido de los centavos no es un cambio de brecha.
+    .map((g, i) => (g === null ? null : { day: d.points[i]?.day ?? "", value: Math.round(g * 10) / 10 }))
     .filter((p): p is { day: string; value: number } => p !== null);
 
   return (
@@ -105,7 +106,12 @@ export default async function DolarPage({ params, searchParams }: { params: Prom
 
           {gapPoints.length > 2 ? (
             <BlockCard icon={<Scale />} title={info.key === "tarjeta" ? "Cuánto más que el oficial" : "Brecha con el oficial"}>
-              <PriceLine points={gapPoints} format={(v) => pct(v)} label={`Brecha del dólar ${info.name} con el oficial, en porcentaje`} />
+              <PriceLine
+                points={gapPoints}
+                refs={[{ label: "Sin brecha", value: 0, tone: "muted" }]}
+                format={(v) => pct(v)}
+                label={`Brecha del dólar ${info.name} con el oficial, en porcentaje`}
+              />
               <p className="mt-3 text-[13px] text-text-muted">
                 {info.key === "tarjeta"
                   ? "Son las percepciones de impuestos que se suman al oficial cuando pagás en pesos un gasto en dólares."
