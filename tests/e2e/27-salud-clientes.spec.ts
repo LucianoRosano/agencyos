@@ -42,11 +42,11 @@ async function seed(tag: string) {
     [w, sid, fine?.id],
   );
   await q(
-    "insert into receivable (id, workspace_id, client_id, concept, amount, currency, due_date, status) values (gen_random_uuid(), $1, $2, 'Abono mensual', 85000, 'ARS', current_date - 40, 'overdue')",
+    "insert into receivable (id, workspace_id, client_id, concept, amount, currency, due_date, status) values (gen_random_uuid(), $1, $2, 'Abono mensual', 85000, 'ARS', (now() at time zone 'America/Argentina/Buenos_Aires')::date - 40, 'overdue')",
     [w, sid],
   );
   const [proj] = await q<{ id: string }>(
-    "insert into project (id, workspace_id, space_id, client_id, name, status, target_date) values (gen_random_uuid(), $1, $2, $3, $4, 'blocked', current_date - 10) returning id",
+    "insert into project (id, workspace_id, space_id, client_id, name, status, target_date) values (gen_random_uuid(), $1, $2, $3, $4, 'blocked', (now() at time zone 'America/Argentina/Buenos_Aires')::date - 10) returning id",
     [w, space?.id, sid, `Tienda ${tag}`],
   );
   await q("insert into client_feedback (id, workspace_id, project_id, client_id, user_id, score) values (gen_random_uuid(), $1, $2, $3, 'portal-e2e', 3)", [
@@ -92,7 +92,7 @@ test("salud de clientes: lista con «Necesitan atención», ficha con motivos y 
   for (const t of ["Hace 70 días que no hablan", "Puso 3/10 en la encuesta", `«Tienda ${tag}» está bloqueado`, `panaderia-${tag}.com.ar está caído`])
     await expect(card).toContainText(t);
   await expect(card).toContainText(/Debe \$\s?85\.000 vencido hace 40 días/);
-  await expect(card.getByRole("link", { name: "Mandale un recordatorio de pago" })).toHaveAttribute("href", `/crm/clientes/${ids.sick}/dinero`);
+  await expect(card.getByRole("link", { name: "Mandale un recordatorio de pago" })).toHaveAttribute("href", `/crm/clientes/${ids.sick}/dinero?responder=pago`);
   await expect(card.getByRole("link", { name: "Revisalo ahora" })).toHaveAttribute("href", /\/sitios\/[0-9a-f-]{36}$/);
   if (info.project.name.startsWith("mobile")) {
     // En el celular, un resumen arriba lleva a la tarjeta
@@ -107,6 +107,15 @@ test("salud de clientes: lista con «Necesitan atención», ficha con motivos y 
   await page.goto(`/crm/clientes/${ids.fine}`);
   await expect(page.getByTestId("client-health")).toContainText("Sin alertas");
   await expect(page.getByTestId("client-health")).toContainText("Hablaron hace 2 días");
+
+  // «Mandale un recordatorio de pago» abre la respuesta rápida ya elegida y completa con el saldo
+  await page.goto(`/crm/clientes/${ids.sick}/dinero?responder=pago`);
+  const sheet = page.getByRole("dialog", { name: "Respuesta rápida" });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByLabel(/Texto \(podés retocarlo/)).toHaveValue(/saldo pendiente de \$\s?85\.000/);
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(page).toHaveURL(new RegExp(`/crm/clientes/${ids.sick}/dinero$`));
 
   // Negocio: conteo por nivel y los que necesitan atención
   await page.goto("/negocio");

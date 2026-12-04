@@ -105,7 +105,7 @@ export function scoreHealth(s: HealthSignals, today = todayAR()): ClientHealth {
       points: late > 30 ? 30 : 20,
       text: `Debe ${formatMoney(o.amount, o.currency as Currency)} vencido hace ${days(late)}`,
       action: "Mandale un recordatorio de pago",
-      href: `${base}/dinero`,
+      href: `${base}/dinero?responder=pago`,
     });
   }
   reasons.push(...capped(money, 30));

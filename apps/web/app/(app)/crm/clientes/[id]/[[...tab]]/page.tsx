@@ -77,8 +77,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return { title: c?.c.name ?? "Cliente" };
 }
 
-export default async function ClientPage({ params }: { params: Promise<{ id: string; tab?: string[] }> }) {
+export default async function ClientPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string; tab?: string[] }>;
+  searchParams: Promise<{ responder?: string }>;
+}) {
   const { id, tab: tabParts } = await params;
+  const { responder } = await searchParams;
   const ctx = await requireCtx();
   const data = await getClient(ctx, id);
   if (!data) notFound();
@@ -181,7 +188,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
                 </Button>
               }
             />
-            <SendReplySheet clientId={id} clientName={c.name} />
+            <SendReplySheet clientId={id} clientName={c.name} openWith={responder === "pago" ? "pago" : undefined} />
             <EditClientSheet
               id={id}
               spaces={spaces}

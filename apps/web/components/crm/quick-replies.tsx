@@ -63,7 +63,7 @@ export function QuickReplySheet({ reply, trigger }: { reply?: QuickReplyRow; tri
           placeholder="Hola {{nombre}}, …"
           hint="Tocá una variable para agregarla donde está el cursor."
         />
-        <div className="-mt-1 flex flex-wrap gap-1.5" aria-label="Variables">
+        <div className="-mt-1 flex flex-wrap gap-1.5" role="group" aria-label="Variables">
           {REPLY_VARIABLES.map((v) => (
             <button
               key={v.key}
@@ -137,8 +137,13 @@ const varsFor = (base: ReplyVars, c: Contact | undefined): ReplyVars => ({
  * Hoja de la ficha del cliente: elegir respuesta y contacto, ver el texto completo (editable) y mandarlo por WhatsApp o
  * email, o copiarlo. Si se marca, queda registrado en Conversaciones.
  */
-export function SendReplySheet({ clientId, clientName }: { clientId: string; clientName: string }) {
-  const [open, setOpen] = useState(false);
+export function SendReplySheet({ clientId, clientName, openWith }: { clientId: string; clientName: string; openWith?: "pago" }) {
+  // Desde la salud del cliente («Mandale un recordatorio de pago») la hoja se abre sola con esa respuesta elegida.
+  const [open, setOpenState] = useState(Boolean(openWith));
+  const setOpen = (v: boolean) => {
+    setOpenState(v);
+    if (!v && openWith) window.history.replaceState(null, "", window.location.pathname);
+  };
   const [panel, setPanel] = useState<Panel | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [replyId, setReplyId] = useState<string>("");
@@ -154,14 +159,19 @@ export function SendReplySheet({ clientId, clientName }: { clientId: string; cli
     replyPanelAction(clientId).then((r) => {
       if (!alive) return;
       if (!r.ok) return setLoadError(r.error.message);
-      setPanel(r.data as Panel);
-      const first = (r.data as Panel).contacts[0];
+      const data = r.data as Panel;
+      setPanel(data);
+      const first = data.contacts[0];
       if (first) setContactId(first.id);
+      if (openWith === "pago") {
+        const pay = data.replies.find((x) => x.title === "Recordatorio de pago") ?? data.replies.find((x) => /pago/i.test(x.title));
+        if (pay) setReplyId(pay.id);
+      }
     });
     return () => {
       alive = false;
     };
-  }, [open, panel, clientId]);
+  }, [open, panel, clientId, openWith]);
 
   const contact = panel?.contacts.find((c) => c.id === contactId);
   const reply = panel?.replies.find((r) => r.id === replyId);

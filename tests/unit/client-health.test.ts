@@ -53,7 +53,7 @@ describe("salud de clientes", () => {
   it("cobros vencidos: 20 (o 30 si pasó más de un mes), con tope de 30 entre monedas", () => {
     const one = scoreHealth(base({ overdue: [{ currency: "ARS", amount: "85000.00", oldestDue: "2026-11-25" }] }), TODAY);
     expect(one.score).toBe(80);
-    expect(one.reasons[0]).toMatchObject({ area: "money", href: "/crm/clientes/c1/dinero", action: "Mandale un recordatorio de pago" });
+    expect(one.reasons[0]).toMatchObject({ area: "money", href: "/crm/clientes/c1/dinero?responder=pago", action: "Mandale un recordatorio de pago" });
     expect(one.reasons[0]?.text).toMatch(/^Debe \$\s?85\.000 vencido hace 8 días$/);
     const both = scoreHealth(
       base({
