@@ -3,7 +3,18 @@
  * `owners` = a quién le llega (dueño y administradores del workspace) salvo que el evento indique otra persona.
  */
 export type Priority = "urgent" | "normal" | "low";
-export type NotifyGroup = "Día a día" | "Trabajo" | "Dinero" | "Negocio" | "Clientes" | "Sitios" | "Inversiones" | "Facultad" | "Repositorios" | "Agente y Claude" | "Seguridad";
+export type NotifyGroup =
+  | "Día a día"
+  | "Trabajo"
+  | "Dinero"
+  | "Negocio"
+  | "Clientes"
+  | "Sitios"
+  | "Inversiones"
+  | "Facultad"
+  | "Repositorios"
+  | "Agente y Claude"
+  | "Seguridad";
 
 export const NOTIFY_EVENTS: { type: string; label: string; group: NotifyGroup; priority: Priority; hint?: string }[] = [
   { type: "resumen.diario", label: "Resumen del día (a la hora que elijas)", group: "Día a día", priority: "normal" },
@@ -11,11 +22,21 @@ export const NOTIFY_EVENTS: { type: string; label: string; group: NotifyGroup; p
   { type: "resumen.semanal", label: "Resumen de la semana (lunes)", group: "Día a día", priority: "normal" },
   { type: "tarea.recordatorio", label: "Tareas con hora (15 minutos antes)", group: "Día a día", priority: "normal" },
   { type: "recordatorio.vence", label: "Vencimientos agendados (días antes y el día)", group: "Día a día", priority: "normal" },
+  { type: "tarea.vencida", label: "Tareas que quedaron sin hacer (una vez por día)", group: "Día a día", priority: "normal" },
+  { type: "proyecto.fecha_cerca", label: "Un proyecto tiene fecha en 3 días o hoy", group: "Trabajo", priority: "normal" },
+  { type: "proyecto.atrasado", label: "Un proyecto se pasó de la fecha objetivo", group: "Trabajo", priority: "normal" },
+  { type: "proyecto.frenado", label: "Un proyecto en curso no se mueve hace 2 semanas", group: "Trabajo", priority: "low" },
+  { type: "bloqueo.revisar", label: "Día de volver a preguntar por un bloqueo", group: "Trabajo", priority: "normal" },
+  { type: "cobro.por_vencer", label: "Un cobro vence en 3 días o mañana", group: "Dinero", priority: "normal" },
+  { type: "pago.por_vencer", label: "Un pago vence en 3 días, mañana u hoy", group: "Dinero", priority: "normal" },
+  { type: "suscripcion.por_cobrar", label: "Una suscripción está por cobrarte", group: "Dinero", priority: "normal" },
   { type: "cobro.vencido", label: "Cobro vencido", group: "Dinero", priority: "normal" },
   { type: "pago.vencido", label: "Pago vencido", group: "Dinero", priority: "normal" },
   { type: "presupuesto.visto", label: "El cliente abrió un presupuesto", group: "Clientes", priority: "normal" },
   { type: "presupuesto.aceptado", label: "Presupuesto aceptado", group: "Clientes", priority: "normal" },
   { type: "presupuesto.rechazado", label: "Presupuesto rechazado", group: "Clientes", priority: "normal" },
+  { type: "presupuesto.por_vencer", label: "Un presupuesto vence en 2 días sin respuesta", group: "Clientes", priority: "normal" },
+  { type: "cliente.en_riesgo", label: "Un cliente pasa a «en riesgo»", group: "Clientes", priority: "normal" },
   { type: "presupuesto.vencido", label: "Presupuesto vencido sin respuesta", group: "Clientes", priority: "low" },
   { type: "oportunidad.ganada", label: "Oportunidad ganada", group: "Clientes", priority: "low" },
   { type: "entrega.aprobada_por_cliente", label: "El cliente aprobó una entrega", group: "Clientes", priority: "normal" },
@@ -34,7 +55,10 @@ export const NOTIFY_EVENTS: { type: string; label: string; group: NotifyGroup; p
   { type: "inversion.movimiento", label: "Movimiento fuerte del día (cripto ±10 %, resto ±7 %)", group: "Inversiones", priority: "low" },
   { type: "inversion.aporte", label: "Toca un aporte periódico", group: "Inversiones", priority: "normal" },
   { type: "inversion.revision_plan", label: "Fecha de revisión de un plan", group: "Inversiones", priority: "normal" },
+  { type: "meta.cumplida", label: "Cumpliste una meta del mes", group: "Negocio", priority: "normal" },
+  { type: "meta.atrasada", label: "Metas del mes atrasadas (los lunes)", group: "Negocio", priority: "normal" },
   { type: "evaluacion.revisar", label: "¿Cómo salió una decisión? (el día que marcaste para revisarla)", group: "Negocio", priority: "normal" },
+  { type: "facultad.evaluacion", label: "Parciales, TP y finales (7, 3 y 1 día antes, y el día)", group: "Facultad", priority: "normal" },
   { type: "objetivo.pregunta", label: "El agente te hace una pregunta", group: "Agente y Claude", priority: "normal" },
   { type: "objetivo.plan_propuesto", label: "El agente propuso un plan", group: "Agente y Claude", priority: "normal" },
   { type: "objetivo.aprobacion_pedida", label: "El agente pide aprobación para un paso", group: "Agente y Claude", priority: "normal" },

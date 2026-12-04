@@ -123,8 +123,8 @@ async function weeklyDigest(o: Owner, today: string) {
            and (completed_at at time zone 'America/Argentina/Buenos_Aires')::date >= ${from}::date) as done,
         (select count(*)::int from task where workspace_id = ${ws} and deleted_at is null and status <> 'done' and due_date < ${today}::date) as overdue,
         (select count(*)::int from receivable where workspace_id = ${ws} and deleted_at is null and status in ('pending','partial','overdue')) as recv_n,
-        (select count(*)::int from project where workspace_id = ${ws} and deleted_at is null and archived_at is null and status = 'active'
-           and updated_at < now() - interval '14 days') as stalled`)
+        (select count(*)::int from project where workspace_id = ${ws} and deleted_at is null and archived_at is null and status = 'in_progress'
+           and last_activity_at < now() - interval '14 days') as stalled`)
       .then((r) => r.rows),
   ]);
   const recv = await db.execute<{ currency: string; total: string }>(sql`

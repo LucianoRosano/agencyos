@@ -1,4 +1,23 @@
-import { Banknote, Bell, Bot, CalendarClock, ChartCandlestick, FileText, FolderKanban, GitBranch, Globe, GraduationCap, Scale, Search, ShieldAlert, Sparkles, Sun, Target, Users, Workflow } from "lucide-react";
+import {
+  Banknote,
+  Bell,
+  Bot,
+  CalendarClock,
+  ChartCandlestick,
+  FileText,
+  FolderKanban,
+  GitBranch,
+  Globe,
+  GraduationCap,
+  Scale,
+  Search,
+  ShieldAlert,
+  Sparkles,
+  Sun,
+  Target,
+  Users,
+  Workflow,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 /** Ícono y color suave por tipo de aviso (siempre con texto al lado: el color no transmite información solo). */
@@ -20,7 +39,7 @@ export function notificationKind(type: string): { icon: ReactNode; tone: string;
   if (["tarea", "recordatorio"].includes(p)) return { icon: <CalendarClock />, tone: "bg-[#8C6A4F]/14 text-[#6b5c48] dark:text-[#c9b79e]", label: "Agenda" };
   if (["objetivo", "aprobacion", "agente"].includes(p)) return { icon: <Bot />, tone: "bg-[#5F574D]/12 text-text", label: "Agente" };
   if (p === "security") return { icon: <ShieldAlert />, tone: "bg-danger-soft text-danger", label: "Seguridad" };
-  if (["entrega", "revision", "satisfaccion", "usuario"].includes(p))
+  if (["entrega", "revision", "satisfaccion", "usuario", "cliente"].includes(p))
     return { icon: <Users />, tone: "bg-[#B4637A]/12 text-[#9b4d63] dark:text-[#e3a4b6]", label: "Clientes" };
   if (p === "automatizacion") return { icon: <Workflow />, tone: "bg-surface-3 text-text", label: "Automatización" };
   if (p === "bandeja") return { icon: <Sparkles />, tone: "bg-surface-3 text-text", label: "Bandeja" };
