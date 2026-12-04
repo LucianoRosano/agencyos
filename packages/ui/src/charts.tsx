@@ -77,3 +77,117 @@ export function HBars({
     </ul>
   );
 }
+
+/**
+ * Línea de precios por día con líneas de referencia (p. ej. precio promedio, objetivo y revisión).
+ * SVG escalable con etiquetas HTML (no se deforman). `format` arma el texto de cada valor.
+ */
+export function PriceLine({
+  points,
+  refs = [],
+  format,
+  label,
+  className,
+}: {
+  points: { day: string; value: number }[];
+  refs?: { label: string; value: number; tone: "muted" | "success" | "danger" }[];
+  format: (v: number) => string;
+  label: string;
+  className?: string;
+}) {
+  if (points.length < 2) return null;
+  const vals = [...points.map((p) => p.value), ...refs.map((r) => r.value)];
+  const max = Math.max(...vals);
+  const min = Math.min(...vals);
+  const pad = (max - min || Math.abs(max) || 1) * 0.08;
+  const top = max + pad;
+  const bottom = min - pad;
+  const W = 600;
+  const H = 180;
+  const y = (v: number) => ((top - v) / (top - bottom)) * H;
+  const x = (i: number) => (i / (points.length - 1)) * W;
+  const path = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.value).toFixed(1)}`).join("");
+  const area = `${path}L${W} ${H}L0 ${H}Z`;
+  const first = points[0];
+  const last = points[points.length - 1];
+  const up = (last?.value ?? 0) >= (first?.value ?? 0);
+  const stroke = up ? "var(--success)" : "var(--danger)";
+  const toneColor = { muted: "var(--text-muted)", success: "var(--success)", danger: "var(--danger)" };
+  return (
+    <figure className={cn("w-full", className)}>
+      <div className="relative h-44 w-full md:h-52">
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible" role="img" aria-label={label}>
+          <defs>
+            <linearGradient id="pl-fill" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stopColor={stroke} stopOpacity="0.16" />
+              <stop offset="1" stopColor={stroke} stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {refs.map((r) => (
+            <line
+              key={r.label}
+              x1="0"
+              x2={W}
+              y1={y(r.value)}
+              y2={y(r.value)}
+              stroke={toneColor[r.tone]}
+              strokeDasharray="4 4"
+              strokeWidth={1}
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+          <path d={area} fill="url(#pl-fill)" />
+          <path d={path} fill="none" stroke={stroke} strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
+        </svg>
+        {refs.map((r) => (
+          <span
+            key={r.label}
+            className="pointer-events-none absolute right-0 -translate-y-full rounded bg-surface/85 px-1 font-mono text-[11px] tabular-nums"
+            style={{ top: `${(y(r.value) / H) * 100}%`, color: toneColor[r.tone] }}
+          >
+            {r.label} {format(r.value)}
+          </span>
+        ))}
+      </div>
+      <div className="mt-1.5 flex justify-between font-mono text-[11px] text-text-faint">
+        <span>{first?.day.split("-").reverse().join("/")}</span>
+        <span>{last?.day.split("-").reverse().join("/")}</span>
+      </div>
+      <figcaption className="sr-only">
+        {label}: de {format(first?.value ?? 0)} a {format(last?.value ?? 0)}. Máximo {format(Math.max(...points.map((p) => p.value)))}, mínimo{" "}
+        {format(Math.min(...points.map((p) => p.value)))}.
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Distribución actual por grupo con una marca en el objetivo (si lo hay). */
+export function AllocationBars({
+  data,
+  className,
+}: {
+  data: { key: string; label: string; pct: number; target: number | null; color: string; display: string }[];
+  className?: string;
+}) {
+  return (
+    <ul className={cn("flex flex-col gap-3", className)}>
+      {data.map((d) => (
+        <li key={d.key} className="flex flex-col gap-1.5 text-[13px]">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="flex min-w-0 items-center gap-2 text-text">
+              <span aria-hidden className="inline-block size-2 shrink-0 rounded-full" style={{ background: d.color }} />
+              <span className="truncate">{d.label}</span>
+            </span>
+            <span className="shrink-0 font-mono tabular-nums text-text-muted">{d.display}</span>
+          </div>
+          <span className="relative h-2 rounded-full bg-surface-3">
+            <span className="bar-in absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.min(100, d.pct)}%`, background: d.color }} />
+            {d.target !== null ? (
+              <span aria-hidden className="absolute -top-1 h-4 w-0.5 rounded-full bg-text" style={{ left: `calc(${Math.min(100, d.target)}% - 1px)` }} />
+            ) : null}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}

@@ -1,0 +1,27 @@
+import { PageHeader, Tabs } from "@agencyos/ui";
+import type { ReactNode } from "react";
+
+export const INVEST_TABS = [
+  { key: "resumen", label: "Cartera", href: "/inversiones" },
+  { key: "operaciones", label: "Operaciones", href: "/inversiones/operaciones" },
+  { key: "informe", label: "Informe anual", href: "/inversiones/informe" },
+] as const;
+
+export function InvestHeader({
+  active,
+  title,
+  description,
+  actions,
+}: {
+  active: (typeof INVEST_TABS)[number]["key"];
+  title: string;
+  description?: ReactNode;
+  actions?: ReactNode;
+}) {
+  return (
+    <>
+      <PageHeader eyebrow="Personal · Inversiones" title={title} description={description} accent="#4F7A52" actions={actions} />
+      <Tabs items={[...INVEST_TABS]} active={active} />
+    </>
+  );
+}

@@ -3,6 +3,7 @@ import {
   BriefcaseBusiness,
   Calendar,
   CalendarCheck,
+  ChartCandlestick,
   ChartNoAxesCombined,
   CircleCheck,
   FileSignature,
@@ -24,7 +25,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 
-export type NavGroup = "agencia" | "conocimiento" | "sistema";
+export type NavGroup = "agencia" | "personal" | "conocimiento" | "sistema";
 /** `go`: tecla del atajo «G luego …». Una sola fuente para el atajo, el tooltip de la barra lateral y la ayuda «?». */
 export type NavItem = {
   key: string;
@@ -37,7 +38,7 @@ export type NavItem = {
   group?: NavGroup;
   go?: string;
 };
-export const NAV_GROUP_LABEL: Record<NavGroup, string> = { agencia: "Agencia", conocimiento: "Conocimiento", sistema: "Sistema" };
+export const NAV_GROUP_LABEL: Record<NavGroup, string> = { agencia: "Agencia", personal: "Personal", conocimiento: "Conocimiento", sistema: "Sistema" };
 
 export const NAV: NavItem[] = [
   { key: "hoy", href: "/hoy", label: "Hoy", icon: <Sun />, go: "H" },
@@ -64,6 +65,7 @@ export const NAV: NavItem[] = [
   { key: "repositorios", href: "/repositorios", label: "Repositorios", icon: <GitBranch />, module: "repos", group: "agencia", go: "R" },
   { key: "comercios", href: "/comercios", label: "Comercios (SaaS)", icon: <Store />, group: "agencia", go: "Q" },
   { key: "biblioteca", href: "/biblioteca", label: "Biblioteca", icon: <Library />, module: "library", group: "agencia", go: "L" },
+  { key: "inversiones", href: "/inversiones", label: "Inversiones", icon: <ChartCandlestick />, group: "personal", go: "W" },
   { key: "notas", href: "/notas", label: "Notas", icon: <FileText />, module: "notes", group: "conocimiento", go: "N" },
   { key: "cerebro", href: "/cerebro", label: "Cerebro", icon: <Brain />, module: "brain", group: "conocimiento", go: "B" },
   { key: "calendario", href: "/calendario", label: "Calendario", icon: <Calendar />, module: "calendar", group: "conocimiento", go: "K" },
@@ -76,9 +78,13 @@ export const NAV: NavItem[] = [
 
 /** Lo que ve un colaborador (M15): solo trabajo de proyectos. */
 const MEMBER_NAV = ["hoy", "proyectos", "tareas", "sitios"];
+/** Solo para el dueño (información personal). */
+const OWNER_NAV = ["inversiones"];
 
 export function navFor(enabled: string[], role?: string) {
-  return NAV.filter((n) => (!n.module || enabled.includes(n.module)) && (role !== "member" || MEMBER_NAV.includes(n.key)));
+  return NAV.filter(
+    (n) => (!n.module || enabled.includes(n.module)) && (role !== "member" || MEMBER_NAV.includes(n.key)) && (!OWNER_NAV.includes(n.key) || role === "owner"),
+  );
 }
 
 /** Títulos de migas por prefijo de ruta. */
@@ -95,6 +101,9 @@ export const ROUTE_TITLES: [string, string][] = [
   ["/presupuestos/servicios", "Servicios"],
   ["/presupuestos", "Presupuestos"],
   ["/finanzas", "Finanzas"],
+  ["/inversiones/operaciones", "Operaciones"],
+  ["/inversiones/informe", "Informe anual"],
+  ["/inversiones", "Inversiones"],
   ["/notas", "Notas"],
   ["/cerebro/documentos", "Documentos"],
   ["/crm/respuestas", "Respuestas rápidas"],

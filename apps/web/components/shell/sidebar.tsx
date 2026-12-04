@@ -54,7 +54,7 @@ export function Sidebar({ data }: { data: ShellData }) {
         <OpenPaletteButton />
       </div>
       <nav className="mt-4 flex-1 overflow-y-auto px-3 pb-4" aria-label="Principal">
-        {([undefined, "agencia", "conocimiento", "sistema"] as (NavGroup | undefined)[]).map((g) => {
+        {([undefined, "agencia", "personal", "conocimiento", "sistema"] as (NavGroup | undefined)[]).map((g) => {
           const groupItems = items.filter((it) => it.group === g);
           if (!groupItems.length) return null;
           return (
