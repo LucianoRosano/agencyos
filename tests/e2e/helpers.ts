@@ -92,11 +92,13 @@ export async function shot(page: Page, name: string, project: string) {
   await page.screenshot({ path: `${dir}/${name}.png`, fullPage: true, animations: "disabled" });
 }
 
-/** axe: sin violaciones serias o críticas (docs/09). */
-export async function expectAccessible(page: Page) {
+/** axe (WCAG 2.1 AA, docs/09): falla con violaciones graves o críticas. `exclude`: selectores a dejar afuera (p. ej. iframes con sandbox). */
+export async function expectAccessible(page: Page, opts: { exclude?: string[] } = {}) {
   await settleAnimations(page);
   const { default: AxeBuilder } = await import("@axe-core/playwright");
-  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  let builder = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]);
+  for (const sel of opts.exclude ?? []) builder = builder.exclude(sel);
+  const r = await builder.analyze();
   const bad = r.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(
     bad.map(

@@ -9,6 +9,7 @@ export const MENU_ROUTES = [
   "/crm/clientes",
   "/crm/contactos",
   "/crm/oportunidades",
+  "/crm/respuestas",
   "/proyectos",
   "/tareas",
   "/presupuestos",

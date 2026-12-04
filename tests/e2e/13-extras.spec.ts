@@ -115,8 +115,12 @@ test("CRM: etapas editables, servicios de interés → presupuesto e importar ch
   await page.getByRole("button", { name: "Crear cliente" }).click();
   await page.waitForURL(/\/crm\/clientes\/[0-9a-f-]{36}$/);
   const clientUrl = page.url();
-  await page.getByRole("button", { name: "Nueva", exact: true }).click();
   const od = page.getByRole("dialog", { name: "Nueva oportunidad" });
+  // Con la página recién cargada el botón puede no estar hidratado todavía: se reintenta hasta que abre
+  await expect(async () => {
+    if (!(await od.isVisible())) await page.getByRole("button", { name: "Nueva", exact: true }).click({ timeout: 2000 });
+    await expect(od).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 20_000 });
   await od.locator("#title").fill(opp);
   await od.getByRole("button", { name: "Crear oportunidad" }).click();
   await expect(od).toBeHidden();

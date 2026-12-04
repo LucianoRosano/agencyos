@@ -32,7 +32,7 @@ async function seedClient(tag: string) {
   );
   await q("insert into client_contact (id, workspace_id, client_id, contact_id, is_primary) values (gen_random_uuid(), $1, $2, $3, true)", [w, c?.id, ct?.id]);
   await q(
-    "insert into receivable (id, workspace_id, client_id, concept, amount, currency, due_date) values (gen_random_uuid(), $1, $2, 'Anticipo', 85000, 'ARS', current_date - 5)",
+    "insert into receivable (id, workspace_id, client_id, concept, amount, currency, due_date) values (gen_random_uuid(), $1, $2, 'Anticipo', 85000, 'ARS', (now() at time zone 'America/Argentina/Buenos_Aires')::date - 5)",
     [w, c?.id],
   );
   return c?.id as string;

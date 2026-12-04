@@ -61,7 +61,13 @@ test("finanzas: suscripción que vence en 3 días → Hoy → «Registrar pago»
   // 4. Aparece en "Ponerse al día" de Hoy (si /hoy ya renderiza ese bloque) y en el resumen de Finanzas
   await page.goto("/hoy");
   if (await page.getByText(/ponerse al día/i).count()) {
-    await expect(page.getByText(`Renovar ${vendor}`)).toBeVisible();
+    // Con datos de otras pruebas la lista se recorta: «Ver N más» la despliega
+    const item = page.getByText(`Renovar ${vendor}`);
+    await expect(async () => {
+      const more = page.getByRole("button", { name: /^Ver \d+ más$/ }).first();
+      if (!(await item.isVisible()) && (await more.count())) await more.click({ timeout: 2000 });
+      await expect(item).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 15_000 });
   }
   await page.goto("/finanzas");
   await expect(page.getByText(`Renovar ${vendor}`)).toBeVisible();
