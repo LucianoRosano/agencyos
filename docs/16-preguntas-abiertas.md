@@ -36,6 +36,15 @@ Claude Code debe presentarle a Luciano **solo las preguntas de la fase que va a 
 - Exportar los diseños de LibreríaOS desde Claude Design **antes del 14/12/2026**.
 - Certificado de producción de ARCA (Librería Uno): **27/10/2028**.
 
+## Preguntas y dudas abiertas (decimotercera vuelta: decidir, imprimir y avisos, 04/12/2026)
+Todo funciona con el valor por defecto. Respondé cuando quieras.
+
+1. **Inflación por defecto en «Contado o cuotas».** *Por defecto:* la escribís vos cada vez (sugerencia 2 % mensual). ¿Querés que la tome sola de un dato público (por ejemplo, la última inflación del INDEC)?
+2. **Informes en papel.** *Por defecto:* A4 vertical, membrete Luciano Rosano. ¿Preferís **carta** u **oficio**, o algún informe apaisado (por ejemplo, Ventas con más columnas)?
+3. **Informe automático.** ¿Querés que el **lunes a la mañana** te llegue por email el PDF de la agenda de la semana y el primer día del mes el de ventas y compras del mes anterior? (Necesita Brevo.)
+4. **Horario de los avisos del día.** *Por defecto:* 8:40 (después del resumen de las 8:00). ¿Otro horario?
+5. **«Seguir donde estabas»** se guarda en cada dispositivo (no se sincroniza entre la PC y el celular). ¿Te sirve así o lo querés igual en los dos?
+
 ## Preguntas y dudas abiertas (duodécima vuelta: inversiones, 04/12/2026)
 Todo funciona con el valor por defecto. Respondé cuando quieras.
 

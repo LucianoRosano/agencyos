@@ -28,6 +28,12 @@
 - **Passkeys**: después del primer ingreso, agregá la huella o Face ID de tu celular y de tu PC en Configuración → Seguridad.
 - **Instalá AGENCYOS en el celular** (Chrome → "Agregar a pantalla principal"): así aparece en el menú **Compartir** de cualquier app (WhatsApp, Chrome, Instagram) y lo que compartís cae en la Bandeja. El ícono muestra cuántas notificaciones tenés sin leer.
 
+### Para probar (decimotercera vuelta: decidir, imprimir, avisos y no perderte)
+- **¿Conviene?** (menú Agencia, o `G` `D`): probá «Contado o cuotas» con algo que estés por comprar (precio contado, cuotas y la inflación mensual que esperás). Después una venta tuya real: precio, costo, comisión de Mercado Pago y cuántas vendés por mes. Poné una **fecha de revisión** y, ese día, anotá cómo salió.
+- **Informes** (menú Agencia, o `G` `Z`): elegí «Este mes» y bajá Ventas, Compras y Tareas; el lunes bajá «Agenda · Esta semana» y pegala en la heladera. Avisame qué informe te falta o qué dato querés de más.
+- **Avisos**: en Configuración → Notificaciones están los nuevos (cobros y pagos por vencer, proyectos atrasados o frenados, clientes en riesgo, metas…). Apagá los que te molesten.
+- **No perderte**: abrí `/mapa` (también desde `Ctrl/⌘ K` → «Mapa de AGENCYOS»). En Hoy, debajo de los números, aparece «Seguir donde estabas». En `Ctrl/⌘ K` escribí lo que buscás con tus palabras («cuotas», «imprimir», «parcial»).
+
 ### Para probar (duodécima vuelta: inversiones)
 Está en el menú, grupo **Personal → Inversiones** (solo lo ves vos). No compra ni vende nada: es tu registro.
 - **Cargá tus activos** («Agregar activo»): tipo, símbolo (BTC, SPY, GGAL, AL30D…), moneda y broker o billetera (IOL, Binance, Ledger…). Dejá tildado «Precio automático» en cripto, CEDEARs, acciones, ETFs y bonos.
