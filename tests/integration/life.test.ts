@@ -55,6 +55,14 @@ describe("Vida", () => {
     const detail = await getHabit(ws, meditate.id);
     expect(detail?.logs).toHaveLength(2);
 
+    // Cargado hoy pero empezado antes: marcar ayer corre el inicio y suma a la racha
+    const fresh = await createHabit(ws, { name: "Caminar", area: "health" });
+    await logHabit(ws, fresh.id, {});
+    await logHabit(ws, fresh.id, { day: addDays(today, -1) });
+    const walked = (await listHabits(ws)).find((h) => h.id === fresh.id);
+    expect(walked?.startDate).toBe(addDays(today, -1));
+    expect(walked?.stats.streak).toBe(2);
+
     // Aislamiento: otro espacio no lo ve ni lo puede marcar
     const other = await makeWorkspace();
     await expect(logHabit(other, meditate.id, {})).rejects.toMatchObject({ code: "NOT_FOUND" });

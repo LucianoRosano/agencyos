@@ -16,7 +16,7 @@ export function Wheel({ scores, prev }: { scores: Record<string, number>; prev?:
   const desc = LIFE_AREAS.map((a) => `${LP.lifeArea[a]} ${scores[a] ?? "—"}`).join(", ");
   return (
     <figure className="flex flex-col items-center gap-3 md:flex-row md:items-center md:gap-6">
-      <svg viewBox="-150 -125 300 250" className="h-auto w-full max-w-[320px]" role="img" aria-label={`Rueda de la vida: ${desc}`}>
+      <svg viewBox="-150 -138 300 280" className="h-auto w-full max-w-[320px]" role="img" aria-label={`Rueda de la vida: ${desc}`}>
         {[2, 4, 6, 8, 10].map((v) => (
           <polygon
             key={v}

@@ -28,6 +28,8 @@ export function HabitRow({ h }: { h: HabitView }) {
             <span>
               {s.weekCount}/{h.timesPerWeek} esta semana
             </span>
+          ) : s.rate30 === null ? (
+            <span>Recién empieza</span>
           ) : (
             <span>{pct(s.rate30)} en 30 días</span>
           )}

@@ -181,6 +181,8 @@ export async function logHabit(ctx: Ctx, habitId: string, raw: unknown) {
     } else {
       await t.insert(schema.habitLog).values({ workspaceId: ctx.workspaceId, habitId, day, value: value.toFixed(2), note: v.note ?? null });
     }
+    // Marcar un día anterior al inicio (lo empezaste antes de cargarlo) corre el inicio: así cuenta para la racha.
+    if (value > 0 && day < h.startDate) await t.update(schema.habit).set({ startDate: day, updatedAt: new Date() }).where(eq(schema.habit.id, habitId));
     if (value > 0 && !prev) await recordEvent(t, ctx, { type: "habito.registrado", entityType: "habit", entityId: habitId, summary: `Cumplió «${h.name}»` });
     return { habitId, day, value };
   });

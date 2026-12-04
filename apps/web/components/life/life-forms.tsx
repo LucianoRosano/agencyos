@@ -2,7 +2,7 @@
 
 import { HABIT_MOMENTS, L, LIFE_AREAS, LP, PERSONAL_REMINDER_KINDS } from "@agencyos/core";
 import { Button, Sheet } from "@agencyos/ui";
-import { type ReactNode, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import {
   createGoalAction,
   createHabitAction,
@@ -18,13 +18,20 @@ import {
 } from "@/app/(app)/vida/actions";
 import { ActionForm, SubmitButton, useFieldError } from "@/components/action-form";
 import { SelectField, TextAreaField, TextField } from "@/components/fields";
+import type { PaperPreset } from "./presets";
 
 const areaOptions = LIFE_AREAS.map((a) => ({ value: a, label: LP.lifeArea[a] }));
 const typed = (v: string | null | undefined) => (v === null || v === undefined || v === "" ? "" : String(Number(v)).replace(".", ","));
 
-function Trigger({ children, variant = "primary", icon }: { children: ReactNode; variant?: "primary" | "secondary" | "ghost"; icon?: ReactNode }) {
+/** Botón que abre una hoja: pasa al Button los props que agrega Sheet (onClick, aria-*, ref). */
+function Trigger({
+  children,
+  variant = "primary",
+  icon,
+  ...rest
+}: { children: ReactNode; variant?: "primary" | "secondary" | "ghost"; icon?: ReactNode } & ComponentProps<typeof Button>) {
   return (
-    <Button variant={variant} size="sm">
+    <Button variant={variant} size="sm" {...rest}>
       {icon}
       {children}
     </Button>
@@ -400,23 +407,7 @@ export function PersonSheet({ person, trigger }: { person?: PersonFormValues; tr
 
 // --- Papeles ---
 
-/** Papeles comunes con su aviso sugerido (para no arrancar de cero). */
-export const PAPER_PRESETS: { title: string; kind: string; notify: number; months?: number }[] = [
-  { title: "DNI", kind: "id_doc", notify: 60 },
-  { title: "Pasaporte", kind: "id_doc", notify: 120 },
-  { title: "Licencia de conducir", kind: "id_doc", notify: 45 },
-  { title: "VTV", kind: "vehicle", notify: 30, months: 12 },
-  { title: "Seguro del auto", kind: "vehicle", notify: 15, months: 12 },
-  { title: "Patente", kind: "vehicle", notify: 7 },
-  { title: "Prepaga / obra social", kind: "health", notify: 15, months: 12 },
-  { title: "Chequeo médico anual", kind: "health", notify: 30, months: 12 },
-  { title: "Contrato de alquiler", kind: "home", notify: 90 },
-  { title: "Seguro del hogar", kind: "home", notify: 15, months: 12 },
-  { title: "Ganancias / Bienes Personales", kind: "tax", notify: 30, months: 12 },
-  { title: "Garantía de…", kind: "warranty", notify: 30 },
-];
-
-export function PaperSheet({ trigger, preset }: { trigger?: ReactNode; preset?: (typeof PAPER_PRESETS)[number] }) {
+export function PaperSheet({ trigger, preset }: { trigger?: ReactNode; preset?: PaperPreset }) {
   const [open, setOpen] = useState(false);
   return (
     <Sheet

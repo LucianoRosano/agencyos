@@ -3,7 +3,8 @@ import { listPapers } from "@agencyos/modules/life/queries";
 import { Badge, BlockCard, Card, EmptyState } from "@agencyos/ui";
 import { CircleCheck, FileClock, Plus } from "lucide-react";
 import { PaperActions } from "@/components/life/life-actions";
-import { PAPER_PRESETS, PaperSheet, RenewPaperSheet } from "@/components/life/life-forms";
+import { PaperSheet, RenewPaperSheet } from "@/components/life/life-forms";
+import { PAPER_PRESETS } from "@/components/life/presets";
 import { inDaysText, LifeHeader, lifeCtx } from "@/components/life/server";
 
 export const metadata = { title: "Papeles" };
