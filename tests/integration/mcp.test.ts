@@ -232,4 +232,37 @@ describe("servidor MCP · fechas escritas y abonos", () => {
     expect(after.habitos_de_hoy.find((h: { nombre: string }) => h.nombre === "Tomar agua").cantidad).toEqual({ hoy: 6, meta: 8, unidad: "vasos" });
     expect((await client.callTool({ name: "registrar_habito", arguments: { habito: "nadar" } })).isError).toBe(true);
   });
+
+  it("divisas: ver_dolar y convertir_moneda con read:all; sin alcance, rechazado", async () => {
+    const owner = await makeWorkspace();
+    const { todayAR } = await import("@agencyos/core");
+    const day = todayAR();
+    const rows = [
+      { source: "oficial", buy: "1000", sell: "1050" },
+      { source: "bolsa", buy: "1180", sell: "1200" },
+      { source: "blue", buy: "1220", sell: "1250" },
+      { source: "tarjeta", buy: null, sell: "1365" },
+      { source: "eur", buy: "1150", sell: "1220" },
+    ];
+    for (const r of rows)
+      await getDb()
+        .insert(schema.fxRate)
+        .values({ day, ...r })
+        .onConflictDoUpdate({ target: [schema.fxRate.day, schema.fxRate.source], set: { buy: r.buy, sell: r.sell } });
+
+    const { token: none } = await createMcpToken(owner, { name: "Solo tareas", scopes: ["write:tasks"] });
+    expect((await (await connect(none)).client.callTool({ name: "ver_dolar", arguments: {} })).isError).toBe(true);
+
+    const { token } = await createMcpToken(owner, { name: "Lectura", scopes: ["read:all"] });
+    const { client } = await connect(token);
+    const v = JSON.parse(textOf(await client.callTool({ name: "ver_dolar", arguments: {} })));
+    expect(v.dolares).toEqual(expect.arrayContaining([expect.objectContaining({ tipo: "MEP", venta: 1200, enlace: "/divisas/dolar/mep" })]));
+    expect(v.aviso).toMatch(/No es una recomendación/);
+
+    const c = JSON.parse(textOf(await client.callTool({ name: "convertir_moneda", arguments: { monto: 100, de: "mep", a: "ars" } })));
+    expect(c).toMatchObject({ de: "Dólar MEP", a: "Pesos", resultado: 118000, moneda: "ARS" });
+    const p = JSON.parse(textOf(await client.callTool({ name: "convertir_moneda", arguments: { monto: 125000, de: "pesos", a: "dólar blue" } })));
+    expect(p.resultado).toBe(100);
+    expect((await client.callTool({ name: "convertir_moneda", arguments: { monto: 1, de: "xyz", a: "ars" } })).isError).toBe(true);
+  });
 });

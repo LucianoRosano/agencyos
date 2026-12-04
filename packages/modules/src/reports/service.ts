@@ -5,12 +5,16 @@
 import {
   addDays,
   addMoney,
+  buyChannels,
   type Ctx,
   type Currency,
   can,
+  cardSavings,
   diffDays,
   dowName,
   endOfMonth,
+  FX_IMPACTS,
+  FX_PLAYBOOK,
   forbidden,
   formatDate,
   formatMoney,
@@ -33,6 +37,7 @@ import { and, asc, eq, gte, inArray, isNull, lte, ne, sql } from "drizzle-orm";
 import { getMonthGoals } from "../business/goals";
 import { getCalendarItems } from "../calendar/queries";
 import { evalLearning, listEvals } from "../decide/service";
+import { fxExposure, fxOverview } from "../fx/queries";
 import { getPortfolio, getYearReport } from "../invest/queries";
 import { budgetMonth, lifeOverview } from "../life/queries";
 import { isRepoScope, SCOPE_LABEL } from "../repos/standard";
@@ -1180,12 +1185,169 @@ async function facultad(ctx: Ctx): Promise<Built> {
   };
 }
 
+// --- Divisas ---
+
+async function divisas(ctx: Ctx): Promise<Built> {
+  const today = todayAR();
+  const [o, ex] = await Promise.all([fxOverview(ctx, today), fxExposure(ctx, today)]);
+  const ars = (v: number | null | undefined, digits = 2) =>
+    v === null || v === undefined ? "—" : `$ ${v.toLocaleString("es-AR", { minimumFractionDigits: 0, maximumFractionDigits: digits })}`;
+  const pc = (v: number | null | undefined, sign = true) =>
+    v === null || v === undefined ? "—" : `${sign && v > 0 ? "+" : ""}${v.toLocaleString("es-AR", { maximumFractionDigits: 1 })} %`;
+  if (o.empty)
+    return {
+      title: "Dólar y monedas",
+      eyebrow: "Informe de divisas",
+      subtitle: `Al ${formatDate(today)}`,
+      sections: [{ title: "Cotizaciones", blocks: [{ type: "note", text: "Todavía no hay cotizaciones: se traen solas varias veces por día." }] }],
+    };
+  const pick = (k: string) => o.cards.find((c) => c.key === k);
+  const buy = buyChannels(o.quotes, 1000);
+  const card = cardSavings(o.quotes, 100);
+  const top = (dir: "up" | "down") =>
+    [...FX_IMPACTS]
+      .sort((a, b) => b.sensitivity - a.sensitivity)
+      .slice(0, 12)
+      .map((i) => {
+        const e = dir === "up" ? i.up : i.down;
+        return { title: i.title, mark: e.effect === "good" ? "+" : e.effect === "bad" ? "−" : "±", body: e.text };
+      });
+  const sc = (p: number) => ex.scenarios.find((s) => s.pct === p);
+  return {
+    title: "Dólar y monedas",
+    eyebrow: "Informe de divisas",
+    subtitle: `Cotizaciones del ${formatDate(o.updatedAt ?? today)}`,
+    facts: [
+      { k: "Oficial", v: ars(pick("oficial")?.sell) },
+      { k: "MEP", v: ars(pick("bolsa")?.sell), hl: true },
+      { k: "Blue", v: ars(pick("blue")?.sell) },
+      { k: "Tarjeta", v: ars(pick("tarjeta")?.sell) },
+    ],
+    sections: [
+      {
+        title: "Todos los dólares",
+        blocks: [
+          {
+            type: "table",
+            columns: [
+              { label: "Dólar" },
+              { label: "Compra", align: "r" },
+              { label: "Venta", align: "r" },
+              { label: "Día", align: "r" },
+              { label: "30 días", align: "r" },
+              { label: "1 año", align: "r" },
+              { label: "Brecha", align: "r" },
+            ],
+            rows: o.cards.map((c) => [
+              c.name,
+              ars(c.buy),
+              ars(c.sell),
+              pc(c.changes.d1),
+              pc(c.changes.d30),
+              pc(c.changes.d365),
+              c.key === "oficial" ? "—" : pc(c.gap),
+            ]),
+          },
+          ...(o.others.length
+            ? [
+                {
+                  type: "table",
+                  columns: [{ label: "Otras monedas (bancos)" }, { label: "Compra", align: "r" }, { label: "Venta", align: "r" }],
+                  rows: o.others.map((x) => [x.name, ars(x.buy), ars(x.sell)]),
+                } as ReportBlock,
+              ]
+            : []),
+        ],
+      },
+      {
+        title: "Indicadores",
+        blocks: [
+          {
+            type: "facts",
+            items: [
+              { k: "Inflación del mes", v: pc(o.indicators.lastInflation?.value ?? null, false) },
+              { k: "Inflación 12 meses", v: pc(o.indicators.inflation12, false) },
+              { k: "Riesgo país", v: o.indicators.risk ? `${Math.round(o.indicators.risk.value)} pb` : "—" },
+              { k: "Plazo fijo (TNA)", v: pc(o.indicators.tna?.value ?? null, false) },
+            ],
+          },
+          ...(o.real
+            ? [
+                {
+                  type: "note",
+                  text: `Llevado a pesos de hoy, el oficial estuvo más barato que ahora en el ${o.real.percentile} % de los meses desde ${o.real.since.slice(0, 4)}.`,
+                } as ReportBlock,
+              ]
+            : []),
+        ],
+      },
+      { title: "Qué está pasando", blocks: [{ type: "list", items: o.insights.map((i) => ({ title: i.title, body: i.body })), empty: "Sin novedades." }] },
+      {
+        title: "Qué conviene hoy",
+        blocks: [
+          { type: "list", items: o.advice.map((a) => ({ title: a.title, body: a.points.map((x) => `• ${x}`).join("\n") })) },
+          ...(buy.channels.length
+            ? [
+                {
+                  type: "table",
+                  columns: [{ label: "Comprar US$ 1.000" }, { label: "Precio", align: "r" }, { label: "Pesos", align: "r" }, { label: "Legal" }],
+                  rows: buy.channels.map((c) => [c.name, ars(c.price), ars(c.pesos, 0), c.legal ? "Sí" : "No"]),
+                  highlight: buy.best ? [buy.channels.findIndex((c) => c.key === buy.best?.key)] : undefined,
+                } as ReportBlock,
+              ]
+            : []),
+          ...(card
+            ? [
+                {
+                  type: "note",
+                  text: `Un gasto de US$ 100 con tarjeta: pagarlo con dólares propios (${card.via}) te ahorra ${ars(card.savings, 0)}.`,
+                } as ReportBlock,
+              ]
+            : []),
+        ],
+      },
+      {
+        title: "Cómo te afecta a vos",
+        blocks: ex.has
+          ? [
+              {
+                type: "table",
+                columns: [{ label: "Si el dólar…" }, { label: "Tus dólares valen", align: "r" }, { label: "Efecto por mes", align: "r" }],
+                rows: [20, 10, -10, -20].map((p) => {
+                  const s = sc(p);
+                  return [`${p > 0 ? "sube" : "baja"} ${Math.abs(p)} %`, s ? ars(s.wealthArs, 0) : "—", s ? ars(s.monthlyArs, 0) : "—"];
+                }),
+              },
+            ]
+          : [{ type: "note", text: "No tenés cuentas, inversiones, cobros ni gastos en dólares cargados: el dólar te afecta por los precios (ver abajo)." }],
+      },
+      {
+        title: "Si el dólar sube",
+        pageBreak: true,
+        blocks: [
+          { type: "list", items: top("up") },
+          { type: "note", text: FX_PLAYBOOK.sube.points.join(" ") },
+        ],
+      },
+      {
+        title: "Si el dólar baja",
+        blocks: [
+          { type: "list", items: top("down") },
+          { type: "note", text: FX_PLAYBOOK.baja.points.join(" ") },
+        ],
+      },
+    ],
+    closing: "Información general con datos públicos (DolarAPI, argentinadatos y Banco Central Europeo). No es una recomendación de inversión.",
+  };
+}
+
 const BUILDERS: Record<ReportKey, (ctx: Ctx, p: Period) => Promise<Built>> = {
   ventas,
   compras,
   presupuestos,
   inversiones: (ctx) => inversiones(ctx),
   vida: (ctx) => vida(ctx),
+  divisas: (ctx) => divisas(ctx),
   clientes: (ctx) => clientes(ctx),
   proyectos,
   tareas,

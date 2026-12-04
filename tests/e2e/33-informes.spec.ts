@@ -7,6 +7,7 @@ const KEYS = [
   "presupuestos",
   "inversiones",
   "vida",
+  "divisas",
   "clientes",
   "proyectos",
   "tareas",

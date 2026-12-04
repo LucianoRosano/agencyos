@@ -22,6 +22,7 @@ export type ReportKey =
   | "repositorios"
   | "inversiones"
   | "vida"
+  | "divisas"
   | "conviene";
 
 export type ReportDef = {
@@ -147,6 +148,14 @@ export const REPORTS: ReportDef[] = [
     group: "Personal",
     period: "none",
     allowed: (c) => can(c, "read", "life"),
+  },
+  {
+    key: "divisas",
+    title: "Dólar y monedas (hoy)",
+    description: "Todos los dólares con brecha y variaciones, otras monedas, inflación y tasa, qué conviene, cómo te afecta y qué pasa si sube o baja.",
+    group: "Personal",
+    period: "none",
+    allowed: (c) => can(c, "read", "fx"),
   },
   {
     key: "facultad",

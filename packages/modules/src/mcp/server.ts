@@ -3,6 +3,7 @@ import {
   type Ctx,
   DECISION_FIELDS,
   DECISION_KINDS,
+  DOLLAR_INFO,
   DomainError,
   evaluateDecision,
   fillVariables,
@@ -37,6 +38,7 @@ import {
   STEP_KINDS,
   updateStep,
 } from "../devos/service";
+import { fxOverview, worldCurrencies } from "../fx/queries";
 import { capture } from "../inbox/service";
 import { getPortfolio } from "../invest/queries";
 import { STUDYABLE_KINDS, studyAsset } from "../invest/study";
@@ -403,6 +405,88 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
         estado: "Hecho",
         racha: after ? streakText(after.stats.streak, after.stats.unit) : null,
         enlace: `/vida/habitos/${h.id}`,
+      };
+    }),
+  );
+
+  // ---------- Divisas ----------
+  server.registerTool(
+    "ver_dolar",
+    {
+      title: "Dólar hoy: cotizaciones, brecha y qué conviene",
+      description:
+        "Todos los dólares de Argentina (oficial, MEP, CCL, blue, cripto, tarjeta, mayorista) con compra, venta, variación y brecha; euro, real y otras monedas; qué está pasando (inflación, tasa, riesgo país) y qué conviene hoy. Datos públicos: no es asesoramiento financiero. Requiere read:fx (o read:all).",
+      inputSchema: {},
+    },
+    wrap("ver_dolar", async () => {
+      const o = await fxOverview(ctx);
+      if (o.empty) return { estado: "Todavía no hay cotizaciones: se traen solas varias veces por día." };
+      return {
+        dia: o.updatedAt,
+        dolares: o.cards.map((c) => ({
+          tipo: c.name,
+          compra: c.buy,
+          venta: c.sell,
+          variacion_dia: c.changes.d1,
+          variacion_30_dias: c.changes.d30,
+          brecha_con_oficial: c.gap,
+          enlace: `/divisas/dolar/${c.slug}`,
+        })),
+        otras_monedas: o.others.map((x) => ({ moneda: x.name, codigo: x.code, compra: x.buy, venta: x.sell })),
+        indicadores: {
+          inflacion_ultimo_mes: o.indicators.lastInflation?.value ?? null,
+          inflacion_12_meses: o.indicators.inflation12,
+          riesgo_pais: o.indicators.risk?.value ?? null,
+          plazo_fijo_tna: o.indicators.tna?.value ?? null,
+        },
+        que_pasa: o.insights.map((i) => ({ titulo: i.title, detalle: i.body })),
+        que_conviene: o.advice.map((a) => ({ situacion: a.title, ideas: a.points })),
+        aviso: "Información general con datos públicos (DolarAPI, argentinadatos, BCE). No es una recomendación de inversión.",
+        enlace: "/divisas",
+      };
+    }),
+  );
+
+  server.registerTool(
+    "convertir_moneda",
+    {
+      title: "Convertir entre pesos, dólares y otras monedas",
+      description:
+        "Convierte un monto con las cotizaciones de hoy. `de` y `a`: ARS, un tipo de dólar (oficial, mep, ccl, blue, cripto, tarjeta, mayorista) o un código de moneda (EUR, BRL, GBP…). Al pasar a una moneda se usa el precio de venta (lo que pagás); al salir de una, el de compra (lo que te pagan). Requiere read:fx (o read:all).",
+      inputSchema: { monto: z.number().positive().max(1e12), de: z.string().min(2).max(20), a: z.string().min(2).max(20) },
+    },
+    wrap("convertir_moneda", async ({ monto, de, a }: { monto: number; de: string; a: string }) => {
+      const w = await worldCurrencies(ctx);
+      const resolve = (raw: string) => {
+        const q = raw
+          .trim()
+          .toLowerCase()
+          .replace(/^d[oó]lar\s+/, "");
+        if (q === "ars" || q === "pesos" || q === "peso") return { label: "Pesos", code: "ARS", buy: 1, sell: 1 };
+        const slug = q === "usd" ? "oficial" : q === "bolsa" ? "mep" : q === "contadoconliqui" ? "ccl" : q;
+        const info = Object.values(DOLLAR_INFO).find((i) => i.slug === slug);
+        if (info) {
+          const d = w.dollars.dollars.find((x) => x.key === info.key);
+          const sell = d?.sell ?? d?.buy;
+          if (!sell) throw notFound(`La cotización del dólar ${info.name}`);
+          return { label: `Dólar ${info.name}`, code: "USD", buy: d?.buy ?? sell, sell };
+        }
+        const c = w.list.find((x) => x.code.toLowerCase() === q);
+        const sell = c?.bank?.sell ?? c?.arsOficial;
+        if (!c || !sell) throw notFound(`La moneda ${raw}`);
+        return { label: c.name, code: c.code, buy: c.bank?.buy ?? sell, sell };
+      };
+      const from = resolve(de);
+      const to = resolve(a);
+      const result = (monto * from.buy) / to.sell;
+      return {
+        monto,
+        de: from.label,
+        a: to.label,
+        resultado: Math.round(result * 100) / 100,
+        moneda: to.code,
+        cotizacion_usada: { [from.label]: from.code === "ARS" ? null : from.buy, [to.label]: to.code === "ARS" ? null : to.sell },
+        enlace: "/divisas/calculadora",
       };
     }),
   );

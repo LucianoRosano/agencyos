@@ -1,4 +1,5 @@
 import { addDays, todayAR } from "@agencyos/core";
+import { getDb, schema } from "@agencyos/db";
 import { createClient } from "@agencyos/modules/crm/service";
 import { createEval } from "@agencyos/modules/decide/service";
 import { createAccount, createReceivable, createSubscription, createTransaction } from "@agencyos/modules/finance/service";
@@ -71,6 +72,20 @@ describe("Informes para imprimir", () => {
     expect(JSON.stringify(vida.sections)).toContain("Caminar");
     expect(JSON.stringify(vida.sections)).toContain("Lo más flojo este mes: Aprender.");
     expect(renderReportHtml(vida)).toContain("Tu revisión del mes");
+    for (const [source, sell] of [
+      ["oficial", "1050"],
+      ["bolsa", "1200"],
+      ["blue", "1250"],
+      ["tarjeta", "1365"],
+    ] as const)
+      await getDb()
+        .insert(schema.fxRate)
+        .values({ day: todayAR(), source, buy: null, sell })
+        .onConflictDoUpdate({ target: [schema.fxRate.day, schema.fxRate.source], set: { sell } });
+    const divisas = await buildReport(ws, "divisas", period);
+    expect(divisas.facts?.[1]).toMatchObject({ k: "MEP", v: "$ 1.200" });
+    expect(JSON.stringify(divisas.sections)).toContain("Si el dólar sube");
+    expect(renderReportHtml(divisas)).toContain("No es una recomendación");
     const proyectos = await buildReport(ws, "proyectos", period);
     expect(JSON.stringify(proyectos.sections)).toContain("(atrasado)");
   });
@@ -82,6 +97,7 @@ describe("Informes para imprimir", () => {
     await expect(buildReport({ ...ws, role: "member" }, "ventas", p)).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(buildReport({ ...ws, role: "admin" }, "inversiones", p)).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(buildReport({ ...ws, role: "admin" }, "vida", p)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(buildReport({ ...ws, role: "member" }, "divisas", p)).rejects.toMatchObject({ code: "FORBIDDEN" });
     expect((await buildReport({ ...ws, role: "admin" }, "ventas", p)).title).toBe("Ventas y cobros");
     await expect(buildReport(ws, "no-existe", p)).rejects.toMatchObject({ code: "NOT_FOUND" });
 
