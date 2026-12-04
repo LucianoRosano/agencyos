@@ -5,7 +5,7 @@
  */
 import { addDays, diffDays, formatDate, formatMoney, L, label, subMoney, todayAR } from "@agencyos/core";
 import { getDb, schema } from "@agencyos/db";
-import { and, eq, inArray, isNull, lte, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, lte } from "drizzle-orm";
 import { getMonthGoals } from "../business/goals";
 import { clientsHealth } from "../crm/health";
 import { notify } from "./notify";

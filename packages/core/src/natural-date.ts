@@ -131,7 +131,7 @@ export function parseNaturalDate(text: string, today: string = todayAR()): Natur
   const time = hits.find((h) => h.time)?.time ?? null;
   // Si solo hay hora, la fecha es hoy.
   let rest = original;
-  for (const h of [...hits].sort((a, c) => c.start - a.start)) rest = rest.slice(0, h.start) + " " + rest.slice(h.end);
+  for (const h of [...hits].sort((a, c) => c.start - a.start)) rest = `${rest.slice(0, h.start)} ${rest.slice(h.end)}`;
   rest = rest
     .replace(/\s+/g, " ")
     .replace(/\s+([,.;:])/g, "$1")

@@ -28,6 +28,7 @@ export default async function TemplatesPage() {
             </div>
             <ol className="flex flex-wrap gap-1.5">
               {t.definition.phases.map((p, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: fases de una plantilla, orden fijo
                 <li key={`${p.name}-${i}`} className="rounded-md border border-border px-2 py-0.5 text-[12px] text-text-muted">
                   {p.name} <span className="font-mono text-text-faint">{p.tasks.length}</span>
                 </li>

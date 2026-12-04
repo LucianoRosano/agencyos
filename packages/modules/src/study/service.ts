@@ -166,6 +166,7 @@ export async function updateCourse(ctx: Ctx, id: string, raw: unknown) {
   const input = courseInput.parse(raw);
   return getDb().transaction(async (t) => {
     const before = await findCourse(t, ctx, id);
+    await assertOwned(t, ctx, schema.space, input.spaceId, "El espacio");
     const [row] = await t
       .update(schema.course)
       .set({
@@ -179,7 +180,7 @@ export async function updateCourse(ctx: Ctx, id: string, raw: unknown) {
         finalGrade: input.finalGrade ?? null,
         color: input.color ?? before.color,
         notesMd: input.notesMd ?? null,
-        spaceId: (await assertOwned(t, ctx, schema.space, input.spaceId, "El espacio"), input.spaceId ?? before.spaceId),
+        spaceId: input.spaceId ?? before.spaceId,
       })
       .where(eq(schema.course.id, id))
       .returning();

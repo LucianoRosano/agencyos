@@ -52,7 +52,7 @@ async function toStored(t: Parameters<typeof assertOwned>[0], ctx: Ctx, r: RuleP
       .select({ id: schema.webhookEndpoint.id, direction: schema.webhookEndpoint.direction })
       .from(schema.webhookEndpoint)
       .where(and(scoped(schema.webhookEndpoint, ctx), eq(schema.webhookEndpoint.id, a.params.endpointId)));
-    if (!ep || ep.direction !== "out") throw validation("Elegí un webhook saliente válido", { [`actions.${i}.params.endpointId`]: "Webhook inválido" });
+    if (ep?.direction !== "out") throw validation("Elegí un webhook saliente válido", { [`actions.${i}.params.endpointId`]: "Webhook inválido" });
   }
   let cron: string | null = null;
   if (r.triggerKind === "schedule" && r.schedule) {
@@ -536,7 +536,7 @@ export async function receiveWebhook(
     .select()
     .from(schema.webhookEndpoint)
     .where(and(eq(schema.webhookEndpoint.id, endpointId), eq(schema.webhookEndpoint.direction, "in"), isNull(schema.webhookEndpoint.deletedAt)));
-  if (!ep || !ep.active || !ep.secretEnc) return { status: 404, message: "No encontrado" };
+  if (!ep?.active || !ep.secretEnc) return { status: 404, message: "No encontrado" };
   const check = verifyWebhookSignature(decryptSecret(ep.secretEnc), rawBody, signature, nowS);
   if (!check.ok) return { status: 401, message: check.reason === "stale" ? "Firma vencida (más de 5 minutos)" : "Firma inválida" };
   let datos: unknown;
@@ -635,7 +635,7 @@ async function handleApprovalDecision(ev: DomainEventRow) {
     .select()
     .from(schema.approval)
     .where(and(eq(schema.approval.id, ev.entityId), eq(schema.approval.workspaceId, ev.workspaceId)));
-  if (!ap || ap.kind !== "automation_email") return;
+  if (ap?.kind !== "automation_email") return;
   const prop = ap.proposal as { email?: { to: string; subject: string; text: string }; ruleId?: string; runId?: string; index?: number };
   const exec = (ap.executionResult ?? {}) as { taskId?: string; sent?: boolean };
   const approved = ev.type === "aprobacion.aprobada" && ap.status === "approved";

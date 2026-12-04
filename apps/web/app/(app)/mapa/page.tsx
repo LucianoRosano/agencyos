@@ -38,7 +38,9 @@ export default async function MapaPage() {
                     <span className="flex items-center gap-2 font-medium text-text [&_svg]:size-4 [&_svg]:text-text-muted">
                       {n.icon}
                       {n.label}
-                      {n.go ? <kbd className="ml-auto hidden rounded border border-border px-1.5 font-mono text-[11px] text-text-muted md:inline">G {n.go}</kbd> : null}
+                      {n.go ? (
+                        <kbd className="ml-auto hidden rounded border border-border px-1.5 font-mono text-[11px] text-text-muted md:inline">G {n.go}</kbd>
+                      ) : null}
                     </span>
                     {m ? <span className="text-[13px] text-text-muted">{m.what}</span> : null}
                     {m?.inside.length ? <span className="text-[12px] text-text-muted">Adentro: {m.inside.join(" · ")}</span> : null}

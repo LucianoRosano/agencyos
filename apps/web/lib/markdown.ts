@@ -57,7 +57,7 @@ export function renderMarkdown(md: string | null | undefined, resolveWikilink?: 
         tagName: "input",
         attribs: { ...attribs, disabled: "", "aria-label": attribs.checked !== undefined ? "Ítem hecho" : "Ítem pendiente" },
       }),
-      a: (tag, attribs) => ({
+      a: (_tag, attribs) => ({
         tagName: "a",
         attribs: attribs.href?.startsWith("/") ? attribs : { ...attribs, target: "_blank", rel: "noopener noreferrer nofollow" },
       }),

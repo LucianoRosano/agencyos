@@ -175,7 +175,8 @@ export function Pos({ mode = "sale", currency = "ARS", canDiscount }: { mode?: "
                     <Button variant="ghost" size="icon" aria-label={`Uno menos de ${l.name}`} onClick={() => setQty(l.id, l.qty - 1)}>
                       <Minus className="size-4" />
                     </Button>
-                    <span className="w-8 text-center font-mono" aria-label={`Cantidad de ${l.name}`}>
+                    <span className="w-8 text-center font-mono">
+                      <span className="sr-only">Cantidad de {l.name}: </span>
                       {l.qty}
                     </span>
                     <Button variant="ghost" size="icon" aria-label={`Uno más de ${l.name}`} onClick={() => setQty(l.id, l.qty + 1)}>

@@ -165,6 +165,6 @@ function flat(h: Record<string, string | string[] | undefined>): Record<string, 
 }
 
 function tlsInfo(cert?: { valid_to?: string; issuer?: { O?: string; CN?: string } }) {
-  if (!cert || !cert.valid_to) return undefined;
+  if (!cert?.valid_to) return undefined;
   return { validTo: cert.valid_to, issuer: cert.issuer?.O ?? cert.issuer?.CN };
 }

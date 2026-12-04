@@ -53,7 +53,7 @@ export function CategoryManager({ categories }: { categories: Cat[] }) {
               aria-label={`Renombrar ${c.name}`}
               onClick={() => {
                 const n = prompt("Nuevo nombre de la categoría", c.name);
-                if (n && n.trim() && n.trim() !== c.name)
+                if (n?.trim() && n.trim() !== c.name)
                   exec(() => renameCategoryAction(c.id, n), {
                     success: "Categoría renombrada",
                     undo: () => renameCategoryAction(c.id, c.name),

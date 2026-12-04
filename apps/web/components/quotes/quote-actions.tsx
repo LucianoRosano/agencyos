@@ -172,6 +172,7 @@ export function AcceptSheet({
           />
           <ul className="mt-1 ml-7 flex max-h-40 flex-col gap-1 overflow-y-auto text-[13px]">
             {schedule.map((s, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: cuotas calculadas, orden fijo
               <li key={`${s.label}-${i}`} className="flex justify-between gap-3 text-text-muted">
                 <span className="truncate">
                   {s.label} · vence {formatDate(s.dueDate)}

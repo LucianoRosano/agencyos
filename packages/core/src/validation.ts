@@ -79,7 +79,9 @@ export function formToObject(fd: FormData): Record<string, unknown> {
     const val = typeof v === "string" ? v : v;
     if (k.endsWith("[]")) {
       const key = k.slice(0, -2);
-      (out[key] as unknown[] | undefined)?.push(val) ?? (out[key] = [val]);
+      const prev = out[key] as unknown[] | undefined;
+      if (prev) prev.push(val);
+      else out[key] = [val];
     } else out[k] = val;
   }
   return out;

@@ -247,7 +247,7 @@ export async function getTransaction(ctx: Ctx, id: string) {
 export async function getReceipt(ctx: Ctx, transactionId: string) {
   can(ctx);
   const tx = await getTransaction(ctx, transactionId);
-  if (!tx || tx.kind !== "income" || !tx.receivableId) return null;
+  if (tx?.kind !== "income" || !tx.receivableId) return null;
   const db = getDb();
   const [rec] = await db
     .select()

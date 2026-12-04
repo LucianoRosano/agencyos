@@ -672,7 +672,7 @@ async function pricedLines(t: Tx, sc: ShopCtx, items: z.infer<typeof itemsInput>
   const byId = new Map(products.map((p) => [p.id, p]));
   return items.map((i) => {
     const p = byId.get(i.productId);
-    if (!p || !p.active) throw validation("Un producto de la lista ya no está disponible.");
+    if (!p?.active) throw validation("Un producto de la lista ya no está disponible.");
     const unitPrice = opts.allowPriceOverride && i.unitPrice !== undefined ? i.unitPrice : p.price;
     return { p, qty: i.qty, unitPrice, lineTotal: mulMoney(unitPrice, i.qty) };
   });

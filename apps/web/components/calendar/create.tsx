@@ -7,7 +7,7 @@ import { createContext, type ReactNode, useContext, useState } from "react";
 import { createReminderAction } from "@/app/(app)/calendario/actions";
 import { createTaskAction } from "@/app/(app)/tareas/actions";
 import { ActionForm, SubmitButton } from "@/components/action-form";
-import { CheckField, SelectField, TextAreaField, TextField } from "@/components/fields";
+import { SelectField, TextAreaField, TextField } from "@/components/fields";
 import { type Option, TaskFields } from "@/components/tasks/task-form";
 
 type Mode = "task" | "reminder";

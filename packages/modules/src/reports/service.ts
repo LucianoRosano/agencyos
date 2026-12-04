@@ -24,7 +24,7 @@ import {
   todayAR,
 } from "@agencyos/core";
 import { schema } from "@agencyos/db";
-import { and, asc, desc, eq, gte, inArray, isNull, lte, ne, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lte, ne, sql } from "drizzle-orm";
 import { getMonthGoals } from "../business/goals";
 import { getCalendarItems } from "../calendar/queries";
 import { evalLearning, listEvals } from "../decide/service";

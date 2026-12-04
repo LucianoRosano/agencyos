@@ -1,7 +1,7 @@
 import { type Ctx, systemCtx } from "@agencyos/core";
 import { recordEvent } from "@agencyos/core/events";
 import { type DbOrTx, getDb, schema } from "@agencyos/db";
-import { and, desc, eq, inArray, isNull, lt, ne } from "drizzle-orm";
+import { and, desc, eq, isNull, lt, ne } from "drizzle-orm";
 import { assertPublicUrl, SsrfError } from "../shared/safe-fetch";
 import { type AuditSummary, configFrom, sameOrigin } from "./config";
 import { allowLocalForTests, type Fetcher, isLocalHost, SEO_USER_AGENT, seoFetch } from "./fetcher";

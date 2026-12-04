@@ -225,7 +225,7 @@ function MiniBrain({ notes }: { notes: { id: string; title: string; links: numbe
         {pts.slice(1).map((p, i) => (
           <line key={p.id} x1={pts[i]?.x} y1={pts[i]?.y} x2={p.x} y2={p.y} stroke="var(--border-strong)" strokeWidth={1} />
         ))}
-        {pts.map((p, i) => (
+        {pts.map((p, _i) => (
           <circle key={p.id} cx={p.x} cy={p.y} r={4 + Math.min(6, p.links)} fill="#7D7368" opacity={0.5 + Math.min(0.5, p.links / 10)} />
         ))}
       </svg>

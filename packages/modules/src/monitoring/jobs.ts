@@ -1,7 +1,7 @@
 import { addDays, diffDays, formatDate, systemCtx, todayAR } from "@agencyos/core";
 import { recordEvent } from "@agencyos/core/events";
 import { type DbOrTx, schema } from "@agencyos/db";
-import { and, asc, desc, eq, inArray, isNotNull, isNull, lt } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, isNull, lt } from "drizzle-orm";
 import { assetDueDates, assetKindLabel } from "../assets/queries";
 import { notify } from "../notifications/notify";
 import { decryptSecret } from "../shared/crypto";

@@ -65,10 +65,10 @@ export async function exportWorkspace(ctx: Ctx): Promise<Buffer> {
   const [ws] = await db.select().from(schema.workspace).where(eq(schema.workspace.id, ctx.workspaceId));
   zip.file("workspace.json", JSON.stringify(ws, null, 2));
   for (const [name, table] of Object.entries(TABLES)) {
-    // biome-ignore lint/suspicious/noExplicitAny: acceso genérico a la columna workspace_id
     const rows = await db
       .select()
       .from(table)
+      // biome-ignore lint/suspicious/noExplicitAny: acceso genérico a la columna workspace_id
       .where(eq((table as any).workspaceId, ctx.workspaceId));
     zip.file(`datos/${name}.json`, JSON.stringify(rows, null, 2));
   }

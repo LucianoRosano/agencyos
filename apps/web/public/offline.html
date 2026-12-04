@@ -30,7 +30,7 @@ form button{margin-top:12px;width:100%}
 </head>
 <body>
 <main>
-  <div class="logo" aria-label="AGENCYOS">
+  <div class="logo">
     <svg width="28" height="28" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A9471F"/><stop offset="1" stop-color="#7A4E7E"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#171411"/><rect x="96" y="96" width="320" height="320" rx="72" fill="none" stroke="url(#g)" stroke-width="28"/><rect x="196" y="196" width="120" height="120" rx="30" fill="url(#g)"/></svg>
     <span>AGENCY<span class="os">OS</span></span>
   </div>
@@ -51,7 +51,7 @@ addEventListener("online",()=> {location.reload()});
 (()=> {
   var KEY="agencyos:capturas-pendientes",f=document.getElementById("cap"),t=document.getElementById("cap-text"),m=document.getElementById("cap-msg");
   function list(){var v;try{v=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){v=[]}return Array.isArray(v)?v:[]}
-  function show(){var n=list().length;m.textContent=n?(n===1?"1 captura":n+" capturas")+" esperando conexión: se suben solas a la Bandeja.":""}
+  function show(){var n=list().length;m.textContent=n?`${n===1?"1 captura":`${n} capturas`} esperando conexión: se suben solas a la Bandeja.`:""}
   f.addEventListener("submit",(e)=> {e.preventDefault();var x=t.value.trim();if(!x)return;var l=list();l.push({text:x.slice(0,5000),at:new Date().toISOString()});localStorage.setItem(KEY,JSON.stringify(l.slice(-200)));t.value="";show();t.focus()});
   show();
 })();

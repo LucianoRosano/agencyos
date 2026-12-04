@@ -59,7 +59,7 @@ export async function creatorRole(db: DbOrTx, workspaceId: string, userId: strin
     .select({ role: schema.membership.role, status: schema.membership.status })
     .from(schema.membership)
     .where(and(eq(schema.membership.workspaceId, workspaceId), eq(schema.membership.userId, userId)));
-  if (!m || m.status !== "active") return null;
+  if (m?.status !== "active") return null;
   return m.role as Role;
 }
 
@@ -199,7 +199,7 @@ async function performAction(env: ExecEnv, index: number, raw: unknown): Promise
         .select()
         .from(schema.webhookEndpoint)
         .where(and(scoped(schema.webhookEndpoint, ctx), eq(schema.webhookEndpoint.id, a.params.endpointId), eq(schema.webhookEndpoint.direction, "out")));
-      if (!ep || !ep.url || !ep.secretEnc) throw notFound("El webhook saliente");
+      if (!ep?.url || !ep.secretEnc) throw notFound("El webhook saliente");
       if (!ep.active) throw validation(`El webhook «${ep.name}» está pausado`);
       if (dryRun) return { ...base, summary: `Enviaría un POST firmado a «${ep.name}» (${new URL(ep.url).host})` };
       const body = JSON.stringify({
@@ -397,7 +397,7 @@ export async function resumeRun(run: RunRow): Promise<string> {
     .from(schema.automationRule)
     .where(and(eq(schema.automationRule.id, run.ruleId), eq(schema.automationRule.workspaceId, run.workspaceId), isNull(schema.automationRule.deletedAt)));
   const out = (run.output ?? { step: 0, results: [] }) as RunOutput;
-  if (!rule || !rule.active) {
+  if (!rule?.active) {
     await finish(run.id, {
       status: "skipped",
       output: { ...out, reason: "La regla se pausó o se eliminó antes de continuar" },

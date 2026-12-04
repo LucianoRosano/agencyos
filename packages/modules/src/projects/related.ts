@@ -141,7 +141,10 @@ export async function projectFinance(ctx: Ctx, projectId: string) {
   const totals = new Map<string, { currency: string; income: string; expense: string; pending: string }>();
   const tot = (c: string) => {
     let t = totals.get(c);
-    if (!t) totals.set(c, (t = { currency: c, income: "0", expense: "0", pending: "0" }));
+    if (!t) {
+      t = { currency: c, income: "0", expense: "0", pending: "0" };
+      totals.set(c, t);
+    }
     return t;
   };
   for (const tx of transactions) {

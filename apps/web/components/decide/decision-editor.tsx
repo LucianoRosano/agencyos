@@ -142,6 +142,7 @@ export function VerdictPanel({ result, pros }: { result: DecisionResult; pros?: 
             {result.table.rows.map((r) => (
               <tr key={r[0]} className="border-b border-border last:border-0">
                 {r.map((c, i) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: columnas fijas de la tabla
                   <td key={`${r[0]}-${i}`} className={`py-1 tabular-nums ${i ? "text-right" : ""}`}>
                     {c}
                   </td>
@@ -257,6 +258,7 @@ export function DecisionEditor({ initial, defaultKind }: { initial?: EvalValues;
           {pros.length ? (
             <ul className="flex flex-col gap-1.5">
               {pros.map((p, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: pros y contras sin id propio; el texto puede repetirse
                 <li key={`${p.text}-${i}`} className="flex items-center gap-2 rounded-[10px] border border-border px-3 py-1.5 text-[14px]">
                   <span className={`shrink-0 text-[12px] font-semibold ${p.kind === "pro" ? "text-success" : "text-danger"}`}>
                     {p.kind === "pro" ? "A favor" : "En contra"} · {p.weight}

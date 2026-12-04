@@ -39,52 +39,50 @@ export type SubData = {
 function SubscriptionFields({ options, d }: { options: FormOptions; d?: Partial<SubData> }) {
   const [currency, setCurrency] = useState(d?.currency ?? "ARS");
   return (
-    <>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <TextField label="Proveedor" name="vendor" required defaultValue={d?.vendor} placeholder="Ej.: Hostinger" autoFocus maxLength={120} />
-        <TextField label="Detalle (opcional)" name="description" defaultValue={d?.description ?? ""} placeholder="Ej.: VPS KVM 2" maxLength={300} />
-        <TextField label="Monto" name="amount" required inputMode="decimal" defaultValue={d?.amount} placeholder="0,00" />
-        <SelectField label="Moneda" name="currency" value={currency} onChange={(e) => setCurrency(e.target.value)} options={CURRENCIES} />
-        <SelectField label="Frecuencia" name="frequency" defaultValue={d?.frequency ?? "monthly"} options={opts(L.frequency)} />
-        <TextField
-          label="Cada cuántos períodos"
-          name="intervalCount"
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={36}
-          defaultValue={String(d?.intervalCount ?? 1)}
-          hint="1 = todos los meses (o semanas/años)."
-        />
-        <TextField label="Próximo vencimiento" name="nextDue" type="date" required defaultValue={d?.nextDue ?? todayAR()} />
-        <TextField
-          label="Avisar días antes"
-          name="notifyDaysBefore"
-          type="number"
-          inputMode="numeric"
-          min={0}
-          max={60}
-          defaultValue={String(d?.notifyDaysBefore ?? 3)}
-          hint="Aparece en «Ponerse al día» de Hoy."
-        />
-        <SelectField
-          label="Cuenta con la que pagás"
-          name="accountId"
-          defaultValue={d?.accountId ?? ""}
-          placeholder="Elegir al pagar"
-          options={options.accounts.filter((a) => a.currency === currency).map((a) => ({ value: a.id, label: `${a.name} · ${a.currency}` }))}
-        />
-        <SelectField
-          label="Categoría"
-          name="categoryId"
-          defaultValue={d?.categoryId ?? ""}
-          placeholder="Sin categoría"
-          options={options.categories.filter((c) => c.kind === "expense").map((c) => ({ value: c.id, label: c.label }))}
-        />
-        <SelectField label="Libro" name="ledgerId" required defaultValue={d?.ledgerId ?? options.ledgers[0]?.value} options={options.ledgers} />
-        <SelectField label="Estado" name="status" defaultValue={d?.status ?? "active"} options={opts(L.subscriptionStatus)} />
-      </div>
-    </>
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <TextField label="Proveedor" name="vendor" required defaultValue={d?.vendor} placeholder="Ej.: Hostinger" autoFocus maxLength={120} />
+      <TextField label="Detalle (opcional)" name="description" defaultValue={d?.description ?? ""} placeholder="Ej.: VPS KVM 2" maxLength={300} />
+      <TextField label="Monto" name="amount" required inputMode="decimal" defaultValue={d?.amount} placeholder="0,00" />
+      <SelectField label="Moneda" name="currency" value={currency} onChange={(e) => setCurrency(e.target.value)} options={CURRENCIES} />
+      <SelectField label="Frecuencia" name="frequency" defaultValue={d?.frequency ?? "monthly"} options={opts(L.frequency)} />
+      <TextField
+        label="Cada cuántos períodos"
+        name="intervalCount"
+        type="number"
+        inputMode="numeric"
+        min={1}
+        max={36}
+        defaultValue={String(d?.intervalCount ?? 1)}
+        hint="1 = todos los meses (o semanas/años)."
+      />
+      <TextField label="Próximo vencimiento" name="nextDue" type="date" required defaultValue={d?.nextDue ?? todayAR()} />
+      <TextField
+        label="Avisar días antes"
+        name="notifyDaysBefore"
+        type="number"
+        inputMode="numeric"
+        min={0}
+        max={60}
+        defaultValue={String(d?.notifyDaysBefore ?? 3)}
+        hint="Aparece en «Ponerse al día» de Hoy."
+      />
+      <SelectField
+        label="Cuenta con la que pagás"
+        name="accountId"
+        defaultValue={d?.accountId ?? ""}
+        placeholder="Elegir al pagar"
+        options={options.accounts.filter((a) => a.currency === currency).map((a) => ({ value: a.id, label: `${a.name} · ${a.currency}` }))}
+      />
+      <SelectField
+        label="Categoría"
+        name="categoryId"
+        defaultValue={d?.categoryId ?? ""}
+        placeholder="Sin categoría"
+        options={options.categories.filter((c) => c.kind === "expense").map((c) => ({ value: c.id, label: c.label }))}
+      />
+      <SelectField label="Libro" name="ledgerId" required defaultValue={d?.ledgerId ?? options.ledgers[0]?.value} options={options.ledgers} />
+      <SelectField label="Estado" name="status" defaultValue={d?.status ?? "active"} options={opts(L.subscriptionStatus)} />
+    </div>
   );
 }
 

@@ -18,12 +18,10 @@ export function LazyNavProgress({ live = false }: { live?: boolean }) {
       alive = false;
     };
   }, [live]);
-  return C ? (
-    <>
-      {C.map((X, i) => (
+  return C
+    ? C.map((X, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: lista fija de componentes
         <X key={i} />
-      ))}
-    </>
-  ) : null;
+      ))
+    : null;
 }

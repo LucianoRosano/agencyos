@@ -65,7 +65,10 @@ export function Shortcuts({ limited, enabledModules, role }: { limited?: boolean
         <ShortcutList title="En pantallas puntuales" rows={IN_SCREEN} />
         <button
           type="button"
-          onClick={() => (setHelp(false), openPalette())}
+          onClick={() => {
+            setHelp(false);
+            openPalette();
+          }}
           className="self-start text-[13px] text-text-muted underline-offset-2 hover:text-text hover:underline"
         >
           ¿Buscás una acción? Abrí la paleta de comandos →

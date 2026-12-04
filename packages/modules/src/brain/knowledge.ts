@@ -52,7 +52,7 @@ export function chunkText(text: string): string[] {
       for (let i = 0; i < p.length; i += CHUNK - OVERLAP) out.push(p.slice(i, i + CHUNK).trim());
       continue;
     }
-    if ((cur + "\n\n" + p).length > CHUNK) {
+    if (`${cur}\n\n${p}`.length > CHUNK) {
       push();
       // solapamiento: el final del fragmento anterior abre el siguiente (no se cortan ideas a la mitad)
       cur = `${cur.slice(-OVERLAP)}\n\n${p}`;

@@ -13,6 +13,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   }
   const ctx = await requireCtx();
   const url = await openNotification(ctx, (await params).id);
-  const dest = url && url.startsWith("/") && !url.startsWith("//") ? url : "/notificaciones";
+  const dest = url?.startsWith("/") && !url.startsWith("//") ? url : "/notificaciones";
   return NextResponse.redirect(new URL(dest, req.nextUrl.origin), 303);
 }

@@ -65,7 +65,7 @@ export async function healthReport(): Promise<HealthReport> {
     dbOk = false;
   }
   const disk = await diskFree();
-  const freePct = disk && disk.totalBytes ? Math.round((disk.freeBytes / disk.totalBytes) * 1000) / 10 : undefined;
+  const freePct = disk?.totalBytes ? Math.round((disk.freeBytes / disk.totalBytes) * 1000) / 10 : undefined;
   const storage: HealthReport["checks"]["storage"] =
     storageDriver() === "s3"
       ? { status: "skip", driver: "s3" }

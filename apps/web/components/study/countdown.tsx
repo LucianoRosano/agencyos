@@ -6,8 +6,9 @@ export function Countdown({ date, today, className }: { date: string; today?: st
   const n = daysUntil(date, today);
   if (n <= 0) {
     return (
-      <p className={cn("shrink-0 font-mono text-[44px] leading-none font-medium text-warning", className)} aria-label={n === 0 ? "Es hoy" : "Ya pasó"}>
-        {n === 0 ? "hoy" : "—"}
+      <p className={cn("shrink-0 font-mono text-[44px] leading-none font-medium text-warning", className)}>
+        <span aria-hidden="true">{n === 0 ? "hoy" : "—"}</span>
+        <span className="sr-only">{n === 0 ? "Es hoy" : "Ya pasó"}</span>
       </p>
     );
   }

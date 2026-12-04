@@ -247,6 +247,7 @@ export function TimeGrid({ dates, items, today, dayHref }: { dates: string[]; it
         <div className="relative grid" style={{ ...tpl, height: 24 * HOUR_H }}>
           <div className="relative">
             {Array.from({ length: 24 }, (_, h) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: las 24 horas del día
               <span key={h} className="absolute right-2 -translate-y-1/2 font-mono text-[10px] text-text-faint" style={{ top: h * HOUR_H }}>
                 {h === 0 ? "" : `${String(h).padStart(2, "0")}:00`}
               </span>
@@ -257,6 +258,7 @@ export function TimeGrid({ dates, items, today, dayHref }: { dates: string[]; it
             return (
               <div key={d} className={cn("relative border-l border-border", d === today && "bg-accent-soft/40")}>
                 {Array.from({ length: 24 }, (_, h) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: las 24 horas del día
                   <div key={h} className="border-b border-border/60" style={{ height: HOUR_H }} />
                 ))}
                 {placed.map(({ it, start, lane }) => (

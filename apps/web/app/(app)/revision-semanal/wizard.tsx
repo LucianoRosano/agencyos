@@ -164,6 +164,7 @@ export function ReviewWizard(p: {
           <h2 className="text-[17px] font-medium">5. Focos de la semana</h2>
           <p className="text-[13px] text-text-muted">Hasta 5. Lo que, si sale, hace que la semana haya valido la pena.</p>
           {focuses.map((f, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: lista fija de 5 casilleros controlados
             <div key={`f${i}`} className="flex gap-2">
               <Input
                 value={f}

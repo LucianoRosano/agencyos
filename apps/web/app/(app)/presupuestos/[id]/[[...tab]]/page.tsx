@@ -372,6 +372,7 @@ function VersionsTab({
                 const cur = it.kind === "removed" ? it.before : it.after;
                 const prev = it.kind === "added" ? null : it.before;
                 return (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: lista fija de diferencias, no se reordena
                   <li key={`${it.kind}-${i}`} className="flex flex-col gap-1.5 p-3 md:flex-row md:items-center md:gap-4">
                     <Badge tone={KIND_TONE[it.kind]} className="w-fit">
                       {KIND_LABEL[it.kind]}

@@ -61,7 +61,7 @@ async function resolveToken(token: string) {
     .select()
     .from(schema.quote)
     .where(and(eq(schema.quote.publicTokenHash, hash(token)), isNull(schema.quote.deletedAt)));
-  if (!q || !q.publicExpiresAt || q.publicExpiresAt < new Date()) return null;
+  if (!q?.publicExpiresAt || q.publicExpiresAt < new Date()) return null;
   return q;
 }
 
