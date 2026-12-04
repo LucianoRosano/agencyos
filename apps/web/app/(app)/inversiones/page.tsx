@@ -1,4 +1,4 @@
-import { formatPct, formatPrice, formatQty, L, label } from "@agencyos/core";
+import { formatPct, formatPrice, formatQty, LP, label } from "@agencyos/core";
 import { getPortfolio } from "@agencyos/modules/invest/queries";
 import { AllocationBars, BlockCard, Button, Card, EmptyState } from "@agencyos/ui";
 import { BellRing, Briefcase, ChartCandlestick, Eye, History, PieChart, Plus } from "lucide-react";
@@ -151,7 +151,7 @@ export default async function InversionesPage() {
                         <Link href={`/inversiones/activos/${v.id}`} className="flex flex-col hover:text-accent">
                           <span className="font-semibold">{v.symbol}</span>
                           <span className="text-[12px] text-text-muted">
-                            {label(L.investKind, v.kind)}
+                            {label(LP.investKind, v.kind)}
                             {v.broker ? ` · ${v.broker}` : ""}
                           </span>
                         </Link>
@@ -201,7 +201,7 @@ export default async function InversionesPage() {
               <AllocationBars
                 data={p.allocation.map((r) => ({
                   key: r.key,
-                  label: label(L.investKind, r.key),
+                  label: label(LP.investKind, r.key),
                   pct: r.pct,
                   target: r.target,
                   color: KIND_COLORS[r.key] ?? "#5F574D",
@@ -216,7 +216,7 @@ export default async function InversionesPage() {
                       .filter((r) => r.move !== null && Math.abs(r.drift ?? 0) >= 5)
                       .map((r) => (
                         <li key={r.key}>
-                          {(r.move ?? 0) > 0 ? "Sumar" : "Reducir"} {label(L.investKind, r.key)}: {usd(Math.abs(r.move ?? 0))} (
+                          {(r.move ?? 0) > 0 ? "Sumar" : "Reducir"} {label(LP.investKind, r.key)}: {usd(Math.abs(r.move ?? 0))} (
                           {formatPct(r.drift, { sign: true })} vs. objetivo)
                         </li>
                       ))}

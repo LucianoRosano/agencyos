@@ -7,7 +7,7 @@ import {
   type DecisionKind,
   type DecisionResult,
   evaluateDecision,
-  L,
+  LP,
   type ProCon,
   proConScore,
 } from "@agencyos/core";
@@ -199,7 +199,7 @@ export function DecisionEditor({ initial, defaultKind }: { initial?: EvalValues;
                   className={`flex min-h-11 cursor-pointer flex-col gap-0.5 rounded-[10px] border px-3 py-2.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${kind === k ? "border-accent bg-accent-soft" : "border-border hover:border-border-strong"}`}
                 >
                   <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="sr-only" />
-                  <span className="text-[14px] font-medium text-text">{L.decisionKind[k]}</span>
+                  <span className="text-[14px] font-medium text-text">{LP.decisionKind[k]}</span>
                   <span className="text-[12px] leading-snug text-text-muted">{KIND_HINT[k]}</span>
                 </label>
               ))}

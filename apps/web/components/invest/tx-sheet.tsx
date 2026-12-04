@@ -1,6 +1,6 @@
 "use client";
 
-import { divDec, formatPrice, formatQty, fromDec, INVEST_TX_KINDS, type InvestTxKind, L, mulDec, parseDecimalInput, toDec, todayAR } from "@agencyos/core";
+import { divDec, formatPrice, formatQty, fromDec, INVEST_TX_KINDS, type InvestTxKind, LP, mulDec, parseDecimalInput, toDec, todayAR } from "@agencyos/core";
 import { Button, Sheet } from "@agencyos/ui";
 import { type ReactNode, useState } from "react";
 import { addTxAction, updateTxAction } from "@/app/(app)/inversiones/actions";
@@ -147,7 +147,7 @@ function TxForm({
               className={`flex min-h-11 cursor-pointer items-center rounded-[10px] border px-3 text-[14px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent md:min-h-9 md:text-[13px] ${kind === k ? "border-accent bg-accent-soft text-text" : "border-border text-text-muted"}`}
             >
               <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="sr-only" />
-              {L.investTxKind[k].replace(" (staking, airdrop)", "")}
+              {LP.investTxKind[k].replace(" (staking, airdrop)", "")}
             </label>
           ))}
         </div>

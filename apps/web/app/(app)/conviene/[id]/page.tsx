@@ -1,4 +1,4 @@
-import { formatDate, L, label } from "@agencyos/core";
+import { formatDate, LP, label } from "@agencyos/core";
 import { getEval } from "@agencyos/modules/decide/service";
 import { Card, PageHeader } from "@agencyos/ui";
 import { CircleCheckBig, Lightbulb } from "lucide-react";
@@ -29,7 +29,7 @@ export default async function EvaluacionPage({ params, searchParams }: { params:
         description={
           <span className="flex flex-wrap items-center gap-2">
             <span className={`rounded-full border px-2 py-0.5 text-[12px] font-semibold ${VERDICT_BADGE[lvl]}`}>{e.result.verdict.title}</span>
-            <span>{label(L.decisionKind, e.kind)}</span>
+            <span>{label(LP.decisionKind, e.kind)}</span>
             <span>· actualizada el {formatDate(e.updatedAt.toISOString().slice(0, 10))}</span>
           </span>
         }

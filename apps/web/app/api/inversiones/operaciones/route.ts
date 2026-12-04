@@ -1,4 +1,4 @@
-import { can, L, label } from "@agencyos/core";
+import { can, LP, label } from "@agencyos/core";
 import { listInvestTxs } from "@agencyos/modules/invest/queries";
 import { apiCtx } from "@/lib/session";
 
@@ -30,9 +30,9 @@ export async function GET(req: Request) {
       [
         esc(r.tx.date),
         esc(r.symbol),
-        esc(label(L.investKind, r.kindAsset)),
+        esc(label(LP.investKind, r.kindAsset)),
         esc(r.broker),
-        esc(label(L.investTxKind, r.tx.kind)),
+        esc(label(LP.investTxKind, r.tx.kind)),
         n(r.tx.quantity),
         n(r.tx.price),
         n(r.tx.fee),

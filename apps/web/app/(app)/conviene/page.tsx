@@ -1,4 +1,4 @@
-import { DECISION_KINDS, formatDate, L, label } from "@agencyos/core";
+import { DECISION_KINDS, formatDate, LP, label } from "@agencyos/core";
 import { evalLearning, listEvals } from "@agencyos/modules/decide/service";
 import { BlockCard, Button, Card, EmptyState, PageHeader } from "@agencyos/ui";
 import { GraduationCap, Plus, Scale } from "lucide-react";
@@ -49,7 +49,7 @@ export default async function ConvienePage({ searchParams }: { searchParams: Pro
               <div className="grid gap-2 sm:grid-cols-2">
                 {DECISION_KINDS.map((k) => (
                   <Button key={k} asChild variant="secondary" size="sm">
-                    <Link href={`/conviene/nueva?tipo=${k}`}>{L.decisionKind[k]}</Link>
+                    <Link href={`/conviene/nueva?tipo=${k}`}>{LP.decisionKind[k]}</Link>
                   </Button>
                 ))}
               </div>
@@ -90,8 +90,8 @@ export default async function ConvienePage({ searchParams }: { searchParams: Pro
                           <span className={`rounded-full border px-2 py-0.5 text-[12px] font-semibold ${VERDICT_BADGE[lvl]}`}>{r.result.verdict.title}</span>
                         </span>
                         <span className="text-[13px] text-text-muted">
-                          {label(L.decisionKindShort, r.kind)} · {label(L.decisionChoice, r.choice)}
-                          {r.outcome ? ` · ${label(L.decisionOutcome, r.outcome).toLowerCase()}` : ""} · {formatDate(r.updatedAt.toISOString().slice(0, 10))}
+                          {label(LP.decisionKindShort, r.kind)} · {label(LP.decisionChoice, r.choice)}
+                          {r.outcome ? ` · ${label(LP.decisionOutcome, r.outcome).toLowerCase()}` : ""} · {formatDate(r.updatedAt.toISOString().slice(0, 10))}
                         </span>
                         <span className="line-clamp-2 text-[13px] text-text">{r.result.verdict.reasons[0]}</span>
                       </Link>

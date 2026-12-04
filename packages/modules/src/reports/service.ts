@@ -15,6 +15,7 @@ import {
   formatPct,
   formatQty,
   L,
+  LP,
   label,
   monthName,
   notFound,
@@ -384,7 +385,7 @@ async function inversiones(ctx: Ctx): Promise<Built> {
             ],
             rows: p.holdings.map((h) => [
               `${h.symbol}${h.name ? ` · ${h.name}` : ""}`,
-              label(L.investKind, h.kind),
+              label(LP.investKind, h.kind),
               formatQty(h.position.quantity),
               h.position.marketValue === null ? "Sin precio" : money(h.position.marketValue, h.currency),
               h.position.unrealized === null ? "—" : `${money(h.position.unrealized, h.currency)} (${formatPct(h.position.unrealizedPct, { sign: true })})`,
@@ -408,7 +409,7 @@ async function inversiones(ctx: Ctx): Promise<Built> {
               { label: "Para llegar", align: "r" },
             ],
             rows: p.allocation.map((a) => [
-              label(L.investKind, a.key),
+              label(LP.investKind, a.key),
               usd(a.value),
               formatPct(a.pct),
               a.target === null ? "—" : formatPct(a.target),
@@ -878,9 +879,9 @@ async function conviene(ctx: Ctx): Promise<Built> {
               title: r.title,
               mark: r.result.verdict.title,
               meta: [
-                label(L.decisionKindShort, r.kind),
-                label(L.decisionChoice, r.choice),
-                r.outcome ? label(L.decisionOutcome, r.outcome) : null,
+                label(LP.decisionKindShort, r.kind),
+                label(LP.decisionChoice, r.choice),
+                r.outcome ? label(LP.decisionOutcome, r.outcome) : null,
                 formatDate(r.updatedAt),
               ]
                 .filter(Boolean)
@@ -896,7 +897,7 @@ async function conviene(ctx: Ctx): Promise<Built> {
         blocks: [
           {
             type: "list",
-            items: learning.lessons.map((l) => ({ title: l.title, mark: label(L.decisionOutcome, l.outcome), body: l.learned })),
+            items: learning.lessons.map((l) => ({ title: l.title, mark: label(LP.decisionOutcome, l.outcome), body: l.learned })),
             empty: "Cuando revises cómo salieron tus decisiones, los aprendizajes aparecen acá.",
           },
         ],

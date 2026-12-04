@@ -1,4 +1,4 @@
-import { formatDate, formatPct, formatPrice, formatQty, L, label, todayAR } from "@agencyos/core";
+import { formatDate, formatPct, formatPrice, formatQty, LP, label, todayAR } from "@agencyos/core";
 import { getAssetDetail } from "@agencyos/modules/invest/queries";
 import { BlockCard, Card, EmptyState, PageHeader, PriceLine } from "@agencyos/ui";
 import { CalendarClock, ChartLine, ListOrdered, NotebookPen, Target } from "lucide-react";
@@ -92,7 +92,7 @@ export default async function AssetPage({
             <KindChip kind={a.kind} />
             {a.watch ? <span>En seguimiento</span> : null}
             {a.broker ? <span>{a.broker}</span> : null}
-            {a.strategy ? <span>· {label(L.investStrategy, a.strategy)}</span> : null}
+            {a.strategy ? <span>· {label(LP.investStrategy, a.strategy)}</span> : null}
           </span>
         }
         actions={
@@ -176,7 +176,7 @@ export default async function AssetPage({
         <BlockCard icon={<Target />} title="Tu plan">
           <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-[13px]">
             <dt className="text-text-muted">Estrategia</dt>
-            <dd>{a.strategy ? label(L.investStrategy, a.strategy) : "Sin definir"}</dd>
+            <dd>{a.strategy ? label(LP.investStrategy, a.strategy) : "Sin definir"}</dd>
             <dt className="text-text-muted">Objetivo</dt>
             <dd className="tabular-nums">{formatPrice(a.targetPrice, cur)}</dd>
             <dt className="text-text-muted">Revisar si baja a</dt>
@@ -213,7 +213,7 @@ export default async function AssetPage({
               <CalendarClock className="mt-0.5 size-4 shrink-0 text-text-muted" aria-hidden />
               <span>
                 {plan.active
-                  ? `Aporte ${label(L.planFrequency, plan.frequency).toLowerCase()} de ${money(plan.amount, cur)}. Próximo: ${formatDate(plan.nextDate)}.`
+                  ? `Aporte ${label(LP.planFrequency, plan.frequency).toLowerCase()} de ${money(plan.amount, cur)}. Próximo: ${formatDate(plan.nextDate)}.`
                   : `Aporte de ${money(plan.amount, cur)} en pausa.`}
               </span>
             </p>
@@ -228,7 +228,7 @@ export default async function AssetPage({
               <li key={t.id} className="flex items-center justify-between gap-3 py-2">
                 <div className="min-w-0">
                   <p>
-                    <span className="font-medium">{label(L.investTxKind, t.kind)}</span>
+                    <span className="font-medium">{label(LP.investTxKind, t.kind)}</span>
                     <span className="text-text-muted"> · {formatDate(t.date)}</span>
                   </p>
                   <p className="truncate text-[12px] text-text-muted tabular-nums">

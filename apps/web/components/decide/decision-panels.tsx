@@ -1,6 +1,6 @@
 "use client";
 
-import { addMonths, L, todayAR } from "@agencyos/core";
+import { addMonths, LP, todayAR } from "@agencyos/core";
 import { Button, Menu, MenuItem } from "@agencyos/ui";
 import { Download, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -31,7 +31,7 @@ export function ChoiceForm({ id, choice, reviewOn }: { id: string; choice: strin
   const today = todayAR();
   return (
     <ActionForm action={setChoiceAction.bind(null, id)} successMessage="Decisión guardada" className="gap-3">
-      <Chips name="choice" options={Object.entries(L.decisionChoice)} value={value} onChange={setValue} />
+      <Chips name="choice" options={Object.entries(LP.decisionChoice)} value={value} onChange={setValue} />
       {value !== "pending" ? (
         <TextField
           label="Revisar cómo salió el"
@@ -55,7 +55,7 @@ export function OutcomeForm({ id, outcome, learned }: { id: string; outcome: str
   const [value, setValue] = useState(outcome ?? "");
   return (
     <ActionForm action={recordOutcomeAction.bind(null, id)} successMessage="Aprendizaje guardado" className="gap-3">
-      <Chips name="outcome" options={Object.entries(L.decisionOutcome)} value={value} onChange={setValue} />
+      <Chips name="outcome" options={Object.entries(LP.decisionOutcome)} value={value} onChange={setValue} />
       <TextAreaField
         label="¿Qué aprendiste?"
         name="learnedMd"

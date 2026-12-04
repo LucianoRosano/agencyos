@@ -1,4 +1,4 @@
-import { formatDate, formatPrice, formatQty, L, label } from "@agencyos/core";
+import { formatDate, formatPrice, formatQty, LP, label } from "@agencyos/core";
 import { getPortfolio, investYears, listInvestTxs } from "@agencyos/modules/invest/queries";
 import { Button, Card, EmptyState, Select } from "@agencyos/ui";
 import { Download, ListOrdered } from "lucide-react";
@@ -85,7 +85,7 @@ export default async function OperacionesPage({ searchParams }: { searchParams: 
                     <Link href={`/inversiones/activos/${t.assetId}`} className="font-semibold hover:text-accent">
                       {symbol}
                     </Link>{" "}
-                    <span className="font-medium">{label(L.investTxKind, t.kind)}</span>
+                    <span className="font-medium">{label(LP.investTxKind, t.kind)}</span>
                     <span className="text-text-muted"> · {formatDate(t.date)}</span>
                   </p>
                   <p className="truncate text-[12px] text-text-muted tabular-nums">

@@ -137,9 +137,19 @@ const varsFor = (base: ReplyVars, c: Contact | undefined): ReplyVars => ({
  * Hoja de la ficha del cliente: elegir respuesta y contacto, ver el texto completo (editable) y mandarlo por WhatsApp o
  * email, o copiarlo. Si se marca, queda registrado en Conversaciones.
  */
-export function SendReplySheet({ clientId, clientName, openWith }: { clientId: string; clientName: string; openWith?: "pago" }) {
+export function SendReplySheet({
+  clientId,
+  clientName,
+  openWith,
+  initialOpen = false,
+}: {
+  clientId: string;
+  clientName: string;
+  openWith?: "pago";
+  initialOpen?: boolean;
+}) {
   // Desde la salud del cliente («Mandale un recordatorio de pago») la hoja se abre sola con esa respuesta elegida.
-  const [open, setOpenState] = useState(Boolean(openWith));
+  const [open, setOpenState] = useState(Boolean(openWith) || initialOpen);
   const setOpen = (v: boolean) => {
     setOpenState(v);
     if (!v && openWith) window.history.replaceState(null, "", window.location.pathname);

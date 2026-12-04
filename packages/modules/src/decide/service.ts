@@ -7,7 +7,7 @@ import {
   type DecisionKind,
   evaluateDecision,
   formatDate,
-  L,
+  LP,
   label,
   notFound,
   type ProCon,
@@ -117,7 +117,7 @@ export async function createEval(ctx: Ctx, raw: unknown) {
       type: "evaluacion.creada",
       entityType: "decision_eval",
       entityId: row.id,
-      summary: `Evaluó «${row.title}» (${label(L.decisionKindShort, row.kind)}): ${label(L.verdictLevel, verdict)}`,
+      summary: `Evaluó «${row.title}» (${label(LP.decisionKindShort, row.kind)}): ${label(LP.verdictLevel, verdict)}`,
     });
     return row;
   });
@@ -153,7 +153,7 @@ export async function updateEval(ctx: Ctx, id: string, raw: unknown) {
       type: "evaluacion.actualizada",
       entityType: "decision_eval",
       entityId: id,
-      summary: `Actualizó la evaluación «${row.title}»: ${label(L.verdictLevel, verdict)}`,
+      summary: `Actualizó la evaluación «${row.title}»: ${label(LP.verdictLevel, verdict)}`,
     });
     return row;
   });
@@ -189,7 +189,7 @@ export async function setChoice(ctx: Ctx, id: string, raw: unknown) {
       type: "evaluacion.decidida",
       entityType: "decision_eval",
       entityId: id,
-      summary: `«${row.title}»: ${label(L.decisionChoice, row.choice).toLowerCase()}`,
+      summary: `«${row.title}»: ${label(LP.decisionChoice, row.choice).toLowerCase()}`,
     });
     return row;
   });
@@ -217,7 +217,7 @@ export async function recordOutcome(ctx: Ctx, id: string, raw: unknown) {
       type: "evaluacion.aprendizaje",
       entityType: "decision_eval",
       entityId: id,
-      summary: `«${row.title}»: ${label(L.decisionOutcome, input.outcome).toLowerCase()}`,
+      summary: `«${row.title}»: ${label(LP.decisionOutcome, input.outcome).toLowerCase()}`,
     });
     return row;
   });
@@ -406,10 +406,10 @@ export async function evalReportDoc(ctx: Ctx, id: string): Promise<ReportDoc> {
     {
       type: "facts",
       items: [
-        { k: "Decisión", v: label(L.decisionChoice, e.choice), big: false },
+        { k: "Decisión", v: label(LP.decisionChoice, e.choice), big: false },
         { k: "Decidido el", v: e.decidedOn ? formatDate(e.decidedOn) : "—", big: false },
         { k: "Revisar el", v: e.reviewOn ? formatDate(e.reviewOn) : "—", big: false },
-        { k: "Cómo salió", v: e.outcome ? label(L.decisionOutcome, e.outcome) : "Sin anotar", big: false },
+        { k: "Cómo salió", v: e.outcome ? label(LP.decisionOutcome, e.outcome) : "Sin anotar", big: false },
       ],
     },
   ];
@@ -418,7 +418,7 @@ export async function evalReportDoc(ctx: Ctx, id: string): Promise<ReportDoc> {
   sections.push({ title: "Decisión y aprendizaje", blocks: decision });
   return {
     brand,
-    eyebrow: `¿Conviene? · ${label(L.decisionKind, e.kind)} · ${e.currency}`,
+    eyebrow: `¿Conviene? · ${label(LP.decisionKind, e.kind)} · ${e.currency}`,
     title: e.title,
     subtitle:
       [e.client?.name ? `Cliente: ${e.client.name}` : null, e.project?.name ? `Proyecto: ${e.project.name}` : null].filter(Boolean).join(" · ") || undefined,

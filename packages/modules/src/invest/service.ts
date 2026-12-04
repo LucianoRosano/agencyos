@@ -7,7 +7,7 @@ import {
   INVEST_KINDS,
   INVEST_TX_KINDS,
   type InvestKind,
-  L,
+  LP,
   label,
   notFound,
   parseDecimalInput,
@@ -125,7 +125,7 @@ export async function createAsset(ctx: Ctx, raw: unknown) {
       type: "inversion.activo_creado",
       entityType: "invest_asset",
       entityId: row.id,
-      summary: `${row.watch ? "Empezó a seguir" : "Agregó"} ${row.symbol} (${label(L.investKind, row.kind)})`,
+      summary: `${row.watch ? "Empezó a seguir" : "Agregó"} ${row.symbol} (${label(LP.investKind, row.kind)})`,
     });
     return row;
   });
@@ -236,7 +236,7 @@ const txValues = (input: z.infer<typeof txInput>) => {
 };
 
 function txSummary(asset: { symbol: string; currency: string }, v: ReturnType<typeof txValues>) {
-  const k = label(L.investTxKind, v.kind);
+  const k = label(LP.investTxKind, v.kind);
   if (v.kind === "buy" || v.kind === "sell") return `${k} de ${formatQty(v.quantity)} ${asset.symbol} a ${formatPrice(v.price, asset.currency)}`;
   if (v.kind === "reward") return `${k}: ${formatQty(v.quantity)} ${asset.symbol}`;
   if (v.kind === "split") return `Split ${formatQty(v.quantity)}:1 de ${asset.symbol}`;
@@ -394,7 +394,7 @@ export async function setTargets(ctx: Ctx, raw: unknown) {
       .update(schema.workspace)
       .set({ settings: { ...w.settings, investTargets: targets } as typeof w.settings })
       .where(eq(schema.workspace.id, ctx.workspaceId));
-    const parts = Object.entries(targets).map(([k, v]) => `${label(L.investKind, k)} ${v} %`);
+    const parts = Object.entries(targets).map(([k, v]) => `${label(LP.investKind, k)} ${v} %`);
     await recordEvent(t, ctx, {
       type: "inversion.objetivos",
       entityType: "workspace",
@@ -436,7 +436,7 @@ export async function savePlan(ctx: Ctx, assetId: string, raw: unknown) {
       type: "inversion.aporte",
       entityType: "invest_asset",
       entityId: assetId,
-      summary: `${input.active ? "Programó" : "Pausó"} el aporte ${label(L.planFrequency, input.frequency).toLowerCase()} de ${formatPrice(input.amount, asset.currency)} en ${asset.symbol}`,
+      summary: `${input.active ? "Programó" : "Pausó"} el aporte ${label(LP.planFrequency, input.frequency).toLowerCase()} de ${formatPrice(input.amount, asset.currency)} en ${asset.symbol}`,
     });
     return row;
   });

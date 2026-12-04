@@ -47,7 +47,7 @@ import { ContactLinks } from "@/components/crm/contact-links";
 import { HealthBadge, HealthCard } from "@/components/crm/health";
 import { NextStepDone } from "@/components/crm/interaction-form";
 import type { PipelineOpp } from "@/components/crm/pipeline";
-import { SendReplySheet } from "@/components/crm/quick-replies";
+import { SendReplyButton } from "@/components/crm/send-reply-lazy";
 import { CLIENT_STATUS_TONE, CRM_ACCENT, dueTone, OPEN_STAGES, stageColor, stageName } from "@/components/crm/shared";
 import { ClientRetainers } from "@/components/finance/client-retainers";
 import { ClientFilesTab } from "@/components/library/client-files";
@@ -188,7 +188,7 @@ export default async function ClientPage({
                 </Button>
               }
             />
-            <SendReplySheet clientId={id} clientName={c.name} openWith={responder === "pago" ? "pago" : undefined} />
+            <SendReplyButton clientId={id} clientName={c.name} openWith={responder === "pago" ? "pago" : undefined} />
             <EditClientSheet
               id={id}
               spaces={spaces}

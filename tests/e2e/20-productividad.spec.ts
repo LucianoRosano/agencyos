@@ -81,11 +81,15 @@ test("abonos mensuales: crear, ingreso recurrente y menú @visual", async ({ pag
   await page.getByRole("button", { name: /Crear cliente|Guardar/ }).click();
   await page.waitForURL(/\/crm\/clientes\/[0-9a-f-]{36}/);
   await page.goto("/finanzas/abonos");
-  await page
-    .getByRole("button", { name: /Nuevo abono|Crear el primero/ })
-    .first()
-    .click();
   const dlg = page.getByRole("dialog", { name: "Nuevo abono mensual" });
+  // Puede tocarse antes de que la página termine de hidratar: reintentar hasta que la hoja abra.
+  await expect(async () => {
+    await page
+      .getByRole("button", { name: /Nuevo abono|Crear el primero/ })
+      .first()
+      .click();
+    await expect(dlg).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
   await dlg.locator("#clientId").selectOption({ label: `Abonado ${tag}` });
   await dlg.locator("#concept").fill(`Mantenimiento ${tag}`);
   await dlg.locator("#amount").fill("45.000");

@@ -1,4 +1,4 @@
-import { formatDate, formatPrice, formatQty, L, label, todayAR } from "@agencyos/core";
+import { formatDate, formatPrice, formatQty, LP, label, todayAR } from "@agencyos/core";
 import { getYearReport, investYears } from "@agencyos/modules/invest/queries";
 import { Button, Card, EmptyState } from "@agencyos/ui";
 import { Download, FileText } from "lucide-react";
@@ -82,7 +82,7 @@ export default async function InformePage({ searchParams }: { searchParams: Prom
                     </span>
                   </span>
                   <span className="text-[12px] text-text-muted tabular-nums">
-                    {label(L.investKind, x.kind)} · al 31/12: {formatQty(x.quantityEnd)} u. · {money(x.valueEnd, x.currency)}
+                    {label(LP.investKind, x.kind)} · al 31/12: {formatQty(x.quantityEnd)} u. · {money(x.valueEnd, x.currency)}
                   </span>
                 </Link>
               ))}
@@ -108,7 +108,7 @@ export default async function InformePage({ searchParams }: { searchParams: Prom
                         {x.symbol}
                       </Link>
                       <span className="block text-[12px] text-text-muted">
-                        {label(L.investKind, x.kind)} · {x.currency === "USD" ? "US$" : "$"}
+                        {label(LP.investKind, x.kind)} · {x.currency === "USD" ? "US$" : "$"}
                       </span>
                     </td>
                     <td className="px-2 py-2 text-text-muted">{x.broker ?? "—"}</td>

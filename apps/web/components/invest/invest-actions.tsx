@@ -1,6 +1,6 @@
 "use client";
 
-import { INVEST_KINDS, type InvestKind, L, parseDecimalInput, todayAR } from "@agencyos/core";
+import { INVEST_KINDS, type InvestKind, LP, parseDecimalInput, todayAR } from "@agencyos/core";
 import { Button, Menu, MenuItem, MenuSeparator, Sheet } from "@agencyos/ui";
 import { CalendarClock, Pencil, RefreshCw, Tag, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -103,7 +103,7 @@ export function PlanSheet({
             label="Cada cuánto"
             name="frequency"
             defaultValue={plan?.frequency ?? "monthly"}
-            options={Object.entries(L.planFrequency).map(([value, label]) => ({ value, label }))}
+            options={Object.entries(LP.planFrequency).map(([value, label]) => ({ value, label }))}
           />
           <TextField
             label="Próximo aporte"
@@ -145,7 +145,7 @@ export function TargetsSheet({ targets, trigger }: { targets: Partial<Record<Inv
           {INVEST_KINDS.map((k) => (
             <TextField
               key={k}
-              label={`${L.investKind[k]} (%)`}
+              label={`${LP.investKind[k]} (%)`}
               name={`t_${k}`}
               inputMode="decimal"
               autoComplete="off"

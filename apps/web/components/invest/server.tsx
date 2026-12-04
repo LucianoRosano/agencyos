@@ -1,5 +1,5 @@
 import "server-only";
-import { can, formatPct, formatPrice, formatQty, L, label } from "@agencyos/core";
+import { can, formatPct, formatPrice, formatQty, LP, label } from "@agencyos/core";
 import type { AssetView } from "@agencyos/modules/invest/queries";
 import { Card, EntityChip } from "@agencyos/ui";
 import Link from "next/link";
@@ -39,7 +39,7 @@ export function Stat({ title, children, hint }: { title: string; children: React
 }
 
 export function KindChip({ kind }: { kind: string }) {
-  return <EntityChip color={KIND_COLORS[kind] ?? "#5F574D"}>{label(L.investKind, kind)}</EntityChip>;
+  return <EntityChip color={KIND_COLORS[kind] ?? "#5F574D"}>{label(LP.investKind, kind)}</EntityChip>;
 }
 
 /** Variación del día con signo (el color acompaña, no reemplaza). */
@@ -60,7 +60,7 @@ export function HoldingCard({ v }: { v: AssetView }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-semibold text-text">{v.symbol}</p>
-          <p className="truncate text-[12px] text-text-muted">{v.name || label(L.investKind, v.kind)}</p>
+          <p className="truncate text-[12px] text-text-muted">{v.name || label(LP.investKind, v.kind)}</p>
         </div>
         <div className="text-right">
           <p className="font-semibold tabular-nums">{p.marketValue === null ? "Sin precio" : money(p.marketValue, v.currency)}</p>

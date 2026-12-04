@@ -1,6 +1,6 @@
 "use client";
 
-import { INVEST_KINDS, type InvestKind, L } from "@agencyos/core";
+import { INVEST_KINDS, type InvestKind, LP } from "@agencyos/core";
 import { Sheet } from "@agencyos/ui";
 import { type ReactNode, useState } from "react";
 import { createAssetAction, updateAssetAction } from "@/app/(app)/inversiones/actions";
@@ -120,7 +120,7 @@ export function AssetSheet({
               setKind(k);
               if (!asset) setCurrency(DEFAULT_CURRENCY[k]);
             }}
-            options={INVEST_KINDS.map((k) => ({ value: k, label: L.investKind[k] }))}
+            options={INVEST_KINDS.map((k) => ({ value: k, label: LP.investKind[k] }))}
           />
           <TextField
             label="Símbolo"
@@ -195,7 +195,7 @@ export function AssetSheet({
               name="strategy"
               defaultValue={asset?.strategy ?? ""}
               placeholder="Sin definir"
-              options={Object.entries(L.investStrategy).map(([value, label]) => ({ value, label }))}
+              options={Object.entries(LP.investStrategy).map(([value, label]) => ({ value, label }))}
             />
             <TextField
               label="Revisar el plan el"

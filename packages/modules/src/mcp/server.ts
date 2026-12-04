@@ -7,6 +7,7 @@ import {
   evaluateDecision,
   fillVariables,
   L,
+  LP,
   label,
   notFound,
   parseNaturalDate,
@@ -234,7 +235,7 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
       const r = evaluateDecision(tipo, datos, moneda);
       return {
         veredicto: r.verdict.title,
-        nivel: label(L.verdictLevel, r.verdict.level),
+        nivel: label(LP.verdictLevel, r.verdict.level),
         motivos: r.verdict.reasons,
         cifras: r.metrics.map((m) => ({ dato: m.label, valor: m.value, ...(m.hint ? { nota: m.hint } : {}) })),
         ...(r.table ? { tabla: { columnas: r.table.head, filas: r.table.rows } } : {}),
@@ -263,7 +264,7 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
         variacion_hoy_usd: r2(p.totals.dayChangeUsd),
         posiciones: p.holdings.map((v) => ({
           simbolo: v.symbol,
-          tipo: label(L.investKind, v.kind),
+          tipo: label(LP.investKind, v.kind),
           moneda: v.currency,
           cantidad: v.position.quantity,
           precio: v.lastPrice,
@@ -271,12 +272,12 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
           valor: v.position.marketValue,
           resultado: v.position.unrealized,
           peso_pct: r2(v.weight),
-          estrategia: v.strategy ? label(L.investStrategy, v.strategy) : null,
+          estrategia: v.strategy ? label(LP.investStrategy, v.strategy) : null,
           objetivo: v.targetPrice,
           revisar_si_baja_a: v.stopPrice,
           enlace: `/inversiones/activos/${v.id}`,
         })),
-        reparto: p.allocation.map((a) => ({ tipo: label(L.investKind, a.key), pct: r2(a.pct), objetivo_pct: a.target })),
+        reparto: p.allocation.map((a) => ({ tipo: label(LP.investKind, a.key), pct: r2(a.pct), objetivo_pct: a.target })),
         para_revisar: p.alerts.map((a) => `${a.symbol}: ${a.text}`),
         seguimiento: p.watch.map((v) => ({ simbolo: v.symbol, precio: v.lastPrice, comprar_si_baja_a: v.buyBelow })),
       };
