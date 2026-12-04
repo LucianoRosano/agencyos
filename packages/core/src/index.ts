@@ -5,6 +5,8 @@ export * from "./decide";
 export * from "./device";
 export * from "./errors";
 export * from "./fill";
+export * from "./fx";
+export * from "./fx-impact";
 export * from "./holidays";
 export * from "./invest";
 export * from "./invest-study";

@@ -41,6 +41,17 @@ export const APP_MAP: Record<string, { what: string; inside: string[] }> = {
     what: "Tu cartera: cripto, acciones, ETFs, bonos y su plan.",
     inside: ["Cartera", "Operaciones", "Estudiar una cripto, acción o ETF (por qué sube o baja)", "Plan de cada activo", "Informe anual para el contador"],
   },
+  divisas: {
+    what: "Dólar oficial, MEP, blue, CCL, tarjeta y cripto, euro y otras monedas: qué pasa, qué conviene y cómo te afecta.",
+    inside: [
+      "Todos los dólares con brecha y variaciones",
+      "Qué está pasando y por qué (inflación, tasa, riesgo país)",
+      "Qué conviene hoy y dónde comprar más barato",
+      "Si el dólar sube o baja: qué productos y sectores se ven afectados",
+      "Calculadora de monedas",
+      "Alertas de precio",
+    ],
+  },
   vida: {
     what: "Tu vida personal organizada: hábitos, metas, tu gente, papeles que vencen y tu plata del mes.",
     inside: [

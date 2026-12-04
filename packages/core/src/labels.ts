@@ -147,6 +147,7 @@ export const L = {
     invest_asset: "Inversión",
     invest_tx: "Operación de inversión",
     decision_eval: "Evaluación",
+    fx_alert: "Alerta de divisas",
   },
   fileKind: { image: "Imagen", logo: "Logo", document: "Documento", pdf: "PDF", video: "Video", archive: "ZIP", font: "Tipografía", other: "Otro" },
   templateKind: { document: "Documento", snippet: "Snippet", prompt: "Prompt", checklist: "Checklist" },

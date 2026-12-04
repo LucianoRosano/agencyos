@@ -36,7 +36,9 @@ export type Resource =
   /** Vida (hábitos, metas, personas, rueda, papeles y presupuesto personal): solo el dueño. */
   | "life"
   /** «¿Conviene?»: evaluaciones de ventas, compras, cuotas y negocios (dueño y admin). */
-  | "evaluation";
+  | "evaluation"
+  /** Divisas: dólares, monedas, qué conviene y alertas (dueño y admin; datos públicos más tu exposición). */
+  | "fx";
 export type Action = "read" | "create" | "update" | "delete" | "manage";
 
 /** Mapa de alcances MCP → permisos (docs/14 §3). */
@@ -60,6 +62,7 @@ const SCOPE_GRANTS: Record<string, [Resource, Action[]][]> = {
     ["project_finance", ["read"]],
     ["project_crm", ["read"]],
     ["evaluation", ["read"]],
+    ["fx", ["read"]],
   ],
   "write:inbox": [["inbox", ["create"]]],
   "write:tasks": [["task", ["create", "update"]]],

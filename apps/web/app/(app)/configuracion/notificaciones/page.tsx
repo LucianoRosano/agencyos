@@ -1,3 +1,4 @@
+import { can } from "@agencyos/core";
 import { getDb, schema } from "@agencyos/db";
 import { NOTIFY_EVENTS } from "@agencyos/modules/notifications/catalog";
 import { getNotifySettings } from "@agencyos/modules/notifications/settings";
@@ -42,7 +43,9 @@ export default async function NotificationSettingsPage() {
           Qué te avisa y por dónde
         </SectionLabel>
         <PreferencesTable
-          events={NOTIFY_EVENTS.filter((e) => ctx.role === "owner" || (e.group !== "Vida" && e.group !== "Inversiones")).map((e) => ({
+          events={NOTIFY_EVENTS.filter(
+            (e) => (ctx.role === "owner" || (e.group !== "Vida" && e.group !== "Inversiones")) && (e.group !== "Divisas" || can(ctx, "read", "fx")),
+          ).map((e) => ({
             type: e.type,
             label: e.label,
             group: e.group,

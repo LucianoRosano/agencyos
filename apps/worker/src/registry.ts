@@ -2,6 +2,8 @@ import { processAgentRuns } from "@agencyos/modules/ai/jobs";
 import { automationsTick } from "@agencyos/modules/automations/jobs";
 import { indexPending } from "@agencyos/modules/brain/knowledge";
 import { decisionsDaily } from "@agencyos/modules/decide/service";
+import { refreshFxHistory } from "@agencyos/modules/fx/history";
+import { fxAfterRefresh } from "@agencyos/modules/fx/jobs";
 import { refreshFxRates } from "@agencyos/modules/fx/service";
 import { investDaily } from "@agencyos/modules/invest/alerts";
 import { refreshInvestPrices } from "@agencyos/modules/invest/prices";
@@ -44,7 +46,10 @@ export const JOBS: Job[] = [
   { name: "shop-weekly-reports", cron: "10 7 * * 1", run: () => generateWeeklyReports() },
   { name: "retainers-issue", cron: "5 6 * * *", run: () => issueDueRetainers() },
   // Cotización del dólar (DolarAPI, pública y gratis): durante el horario del mercado y una vez a la noche.
-  { name: "fx-rates", cron: "20 10,13,16,19,23 * * *", run: () => refreshFxRates() },
+  // Después de cada actualización: alertas de cada persona y aviso si un dólar se mueve 3 % o más en el día.
+  { name: "fx-rates", cron: "20 10,12,14,16,19,23 * * *", run: async () => ({ ...(await refreshFxRates()), ...(await fxAfterRefresh()) }) },
+  // Divisas: cierre de cada dólar, inflación, riesgo país, plazo fijo y monedas del mundo (argentinadatos y BCE, gratis).
+  { name: "fx-history", cron: "35 10 * * *", run: () => refreshFxHistory() },
   // Inversiones: precios automáticos (CoinGecko y data912, gratis) cada 30 minutos; alertas al guardar cada precio.
   { name: "invest-prices", cron: "7,37 * * * *", run: () => refreshInvestPrices(), quiet: true },
   // Aportes periódicos que tocan hoy y fechas de revisión de cada plan (9:10).

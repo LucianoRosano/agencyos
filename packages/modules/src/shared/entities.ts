@@ -55,6 +55,7 @@ export const ENTITIES = {
   life_goal: { table: schema.lifeGoal, title: "title", href: (_id: string) => `/vida/metas` },
   person: { table: schema.person, title: "name", href: (_id: string) => `/vida/personas` },
   budget: { table: schema.budget, title: "amount", href: (_id: string) => `/vida/presupuesto` },
+  fx_alert: { table: schema.fxAlert, title: "source", href: (_id: string) => `/divisas/alertas` },
 } as const;
 
 export type EntityType = keyof typeof ENTITIES;

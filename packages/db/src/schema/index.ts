@@ -6,6 +6,7 @@ export * from "./decide";
 export * from "./devos";
 export * from "./extras";
 export * from "./finance";
+export * from "./fx";
 export * from "./invest";
 export * from "./knowledge";
 export * from "./library";

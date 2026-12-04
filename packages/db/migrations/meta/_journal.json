@@ -183,6 +183,13 @@
       "when": 1796399459081,
       "tag": "0025_vida",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796411031606,
+      "tag": "0026_divisas",
+      "breakpoints": true
     }
   ]
 }

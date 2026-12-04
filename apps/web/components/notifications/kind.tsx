@@ -4,6 +4,7 @@ import {
   Bot,
   CalendarClock,
   ChartCandlestick,
+  DollarSign,
   FileText,
   FolderKanban,
   GitBranch,
@@ -30,6 +31,7 @@ export function notificationKind(type: string): { icon: ReactNode; tone: string;
   if (["sitio", "ssl", "dominio", "certificado", "hosting"].includes(p))
     return { icon: <Globe />, tone: "bg-[#7A4E7E]/12 text-[#7A4E7E] dark:text-[#c9a3cc]", label: "Sitios" };
   if (p === "inversion") return { icon: <ChartCandlestick />, tone: "bg-[#4F7A52]/12 text-[#3f6342] dark:text-[#a8c9aa]", label: "Inversiones" };
+  if (p === "divisas") return { icon: <DollarSign />, tone: "bg-[#2F7D6B]/12 text-[#276856] dark:text-[#9fd1c3]", label: "Divisas" };
   if (p === "vida") return { icon: <HeartPulse />, tone: "bg-[#B5566B]/12 text-[#97445a] dark:text-[#e3a4b6]", label: "Vida" };
   if (p === "evaluacion") return { icon: <Scale />, tone: "bg-[#2F6F6A]/12 text-[#2a5f5b] dark:text-[#9fcfca]", label: "¿Conviene?" };
   if (p === "meta") return { icon: <Target />, tone: "bg-accent-soft text-accent-text", label: "Metas" };
