@@ -1,9 +1,11 @@
 import { addDays, can, dowName, formatTime, greeting, holidayAR, monthShort, todayAR } from "@agencyos/core";
 import { getMonthGoals } from "@agencyos/modules/business/goals";
+import { todayLife } from "@agencyos/modules/life/queries";
 import { listTasks } from "@agencyos/modules/tasks/queries";
 import { getMemberToday, getToday } from "@agencyos/modules/today/queries";
 import { getTodayLayout, type TodayBlock } from "@agencyos/modules/today/service";
 import { Pill } from "@agencyos/ui";
+import { LifeTodayBlock } from "@/components/life/today-block";
 import { ContinueWhere } from "@/components/shell/continue-where";
 import { AgendaBlock, MoneyBlock, NotesBlock, ProjectsBlock, StudyBlock } from "@/components/today/blocks";
 import { CatchUpBlock } from "@/components/today/catchup-block";
@@ -47,11 +49,12 @@ export default async function HoyPage() {
   }
   const spaceId = await getSelectedSpace();
   const today = todayAR(now);
-  const [data, layout, candidates, goals] = await Promise.all([
+  const [data, layout, candidates, goals, life] = await Promise.all([
     getToday(ctx, { spaceId, userId: ctx.user.id, now }),
     getTodayLayout(ctx.user.id),
     listTasks(ctx, { view: "hoy", spaceId, limit: 40 }),
     can(ctx, "read", "finance") || can(ctx, "read", "crm") ? getMonthGoals(ctx, { today }) : Promise.resolve(null),
+    can(ctx, "read", "life") ? todayLife(ctx, today) : Promise.resolve(null),
   ]);
   // Meta principal del mes (la primera cargada) y feriados de hoy o mañana.
   const goal = goals?.items[0];
@@ -65,6 +68,7 @@ export default async function HoyPage() {
     foco: <FocusBlock items={data.focus} candidates={candidates.map((r) => ({ ...r.t, projectName: r.projectName, clientName: r.clientName }))} />,
     ponerse: <CatchUpBlock items={data.catchUp} />,
     proximos: <AgendaBlock items={data.agenda} today={today} />,
+    vida: life ? <LifeTodayBlock life={life} /> : null,
     dinero: <MoneyBlock m={data.money} />,
     facultad: data.study ? <StudyBlock s={data.study} today={today} /> : null,
     notas: ctx.workspace.enabledModules.includes("notes") ? <NotesBlock notes={data.recentNotes} /> : null,

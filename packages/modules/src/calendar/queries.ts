@@ -1,4 +1,4 @@
-import { type Ctx, can, formatMoney, L, label, PERSONAL_REMINDER_KINDS, subMoney, zDate } from "@agencyos/core";
+import { type Ctx, can, formatMoney, L, label, nextBirthday, PERSONAL_REMINDER_KINDS, subMoney, zDate } from "@agencyos/core";
 import { schema } from "@agencyos/db";
 import { and, asc, eq, gte, inArray, isNotNull, isNull, lte, notInArray, type SQL } from "drizzle-orm";
 import { assetDueDates, assetKindLabel } from "../assets/queries";
@@ -29,7 +29,7 @@ export async function getCalendarItems(ctx: Ctx, q: CalendarQuery): Promise<Cale
   const skip = <T>(s: CalendarSource, fn: () => Promise<T[]>): Promise<T[]> => (want.has(s) ? fn() : Promise.resolve([]));
   const inRange = (col: Parameters<typeof gte>[0]): SQL => and(gte(col, from), lte(col, to)) as SQL;
 
-  const [tasks, phases, deliverables, assessments, receivables, payables, subs, reminders, opps, interactions, assets] = await Promise.all([
+  const [tasks, phases, deliverables, assessments, receivables, payables, subs, reminders, opps, interactions, assets, people] = await Promise.all([
     skip("task", () =>
       db
         .select({ t: schema.task, projectName: schema.project.name })
@@ -129,6 +129,13 @@ export async function getCalendarItems(ctx: Ctx, q: CalendarQuery): Promise<Cale
         .leftJoin(schema.client, eq(schema.client.id, schema.interaction.clientId))
         .where(and(scoped(schema.interaction, ctx), isNotNull(schema.interaction.nextStep), inRange(schema.interaction.nextStepDue)))),
     skip("asset", () => assetDueDates(ctx, { from, to })),
+    skip("birthday", () =>
+      can(ctx, "read", "life")
+        ? db
+            .select({ id: schema.person.id, name: schema.person.name, d: schema.person.birthDay, m: schema.person.birthMonth, y: schema.person.birthYear })
+            .from(schema.person)
+            .where(and(scoped(schema.person, ctx), isNotNull(schema.person.birthDay), isNotNull(schema.person.birthMonth)))
+        : Promise.resolve([])),
   ]);
 
   const c = (s: CalendarSource) => sourceMeta(s).color;
@@ -210,7 +217,7 @@ export async function getCalendarItems(ctx: Ctx, q: CalendarQuery): Promise<Cale
       time: null,
       title: r.title,
       subtitle: label(L.reminderKind, r.kind),
-      href: "/hoy",
+      href: (PERSONAL_REMINDER_KINDS as readonly string[]).includes(r.kind) ? "/vida/papeles" : "/hoy",
       color: c("reminder"),
     })),
     ...opps.map(({ o, clientName }) => ({
@@ -244,5 +251,22 @@ export async function getCalendarItems(ctx: Ctx, q: CalendarQuery): Promise<Cale
       color: c("asset"),
     })),
   ];
+  // Cumpleaños: una entrada por cada año que cae en el rango (el 29/2 va el 28/2 los años no bisiestos).
+  for (const p of people) {
+    for (let y = Number(from.slice(0, 4)); y <= Number(to.slice(0, 4)); y++) {
+      const b = nextBirthday({ birthDay: p.d, birthMonth: p.m, birthYear: p.y }, `${y}-01-01`);
+      if (!b || b.date < from || b.date > to) continue;
+      items.push({
+        key: `birthday-${p.id}-${y}`,
+        source: "birthday",
+        date: b.date,
+        time: null,
+        title: `Cumple ${p.name}`,
+        subtitle: b.turning ? `${b.turning} años` : null,
+        href: "/vida/personas",
+        color: c("birthday"),
+      });
+    }
+  }
   return items.sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? "99:99").localeCompare(b.time ?? "99:99") || a.title.localeCompare(b.title, "es"));
 }

@@ -1,4 +1,4 @@
-import { todayAR } from "@agencyos/core";
+import { can, todayAR } from "@agencyos/core";
 import { CALENDAR_SOURCES, type CalendarSource, getCalendarItems, isCalendarSource } from "@agencyos/modules/calendar/queries";
 import { getIcalStatus } from "@agencyos/modules/calendar/service";
 import { Button, cn, PageHeader } from "@agencyos/ui";
@@ -91,7 +91,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         </div>
 
         <ul aria-label="Fuentes" className="mb-5 flex flex-wrap gap-1.5">
-          {CALENDAR_SOURCES.map((s) => {
+          {CALENDAR_SOURCES.filter((s) => s.key !== "birthday" || can(ctx, "read", "life")).map((s) => {
             const on = !hidden.has(s.key);
             return (
               <li key={s.key}>

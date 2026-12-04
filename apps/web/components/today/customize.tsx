@@ -10,12 +10,13 @@ const NAMES: Record<string, string> = {
   foco: "Foco de hoy",
   ponerse: "Ponerse al día",
   proximos: "Próximos 7 días",
+  vida: "Vida (hábitos y cumpleaños)",
   dinero: "Dinero del mes",
   facultad: "Facultad",
   notas: "Notas recientes",
   proyectos: "Proyectos activos",
 };
-type Block = "foco" | "ponerse" | "proximos" | "dinero" | "facultad" | "notas" | "proyectos";
+type Block = "foco" | "ponerse" | "proximos" | "vida" | "dinero" | "facultad" | "notas" | "proyectos";
 
 export function CustomizeToday({ layout }: { layout: { order: Block[]; hidden: Block[] } }) {
   const [order, setOrder] = useState(layout.order);

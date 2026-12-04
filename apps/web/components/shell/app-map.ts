@@ -41,6 +41,17 @@ export const APP_MAP: Record<string, { what: string; inside: string[] }> = {
     what: "Tu cartera: cripto, acciones, ETFs, bonos y su plan.",
     inside: ["Cartera", "Operaciones", "Estudiar una cripto, acción o ETF (por qué sube o baja)", "Plan de cada activo", "Informe anual para el contador"],
   },
+  vida: {
+    what: "Tu vida personal organizada: hábitos, metas, tu gente, papeles que vencen y tu plata del mes.",
+    inside: [
+      "Hábitos con racha (rutinas de mañana, tarde y noche)",
+      "Metas con avance",
+      "Cumpleaños y a quién llamar",
+      "Papeles (DNI, VTV, seguros)",
+      "Presupuesto por categoría",
+      "Rueda de la vida mensual",
+    ],
+  },
   notas: { what: "Tus anotaciones, con carpetas, enlaces entre notas y diarias.", inside: ["Carpetas", "Notas diarias", "Plantillas de nota"] },
   cerebro: {
     what: "Preguntale a todo lo que guardaste (notas, documentos, decisiones).",

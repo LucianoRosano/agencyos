@@ -10,6 +10,7 @@ export const CALENDAR_SOURCES = [
   { key: "reminder", label: "Vencimientos", color: "#B4637A" },
   { key: "asset", label: "Activos técnicos", color: "#C2703D" },
   { key: "crm", label: "CRM", color: "#7A4E7E" },
+  { key: "birthday", label: "Cumpleaños", color: "#B5566B" },
 ] as const;
 
 export type CalendarSource = (typeof CALENDAR_SOURCES)[number]["key"];

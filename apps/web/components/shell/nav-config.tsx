@@ -12,6 +12,7 @@ import {
   Gauge,
   GitBranch,
   GraduationCap,
+  HeartPulse,
   Inbox,
   LayoutTemplate,
   Library,
@@ -70,6 +71,7 @@ export const NAV: NavItem[] = [
   { key: "comercios", href: "/comercios", label: "Comercios (SaaS)", icon: <Store />, group: "agencia", go: "Q" },
   { key: "biblioteca", href: "/biblioteca", label: "Biblioteca", icon: <Library />, module: "library", group: "agencia", go: "L" },
   { key: "inversiones", href: "/inversiones", label: "Inversiones", icon: <ChartCandlestick />, group: "personal", go: "W" },
+  { key: "vida", href: "/vida", label: "Vida", icon: <HeartPulse />, group: "personal" },
   { key: "notas", href: "/notas", label: "Notas", icon: <FileText />, module: "notes", group: "conocimiento", go: "N" },
   { key: "cerebro", href: "/cerebro", label: "Cerebro", icon: <Brain />, module: "brain", group: "conocimiento", go: "B" },
   { key: "calendario", href: "/calendario", label: "Calendario", icon: <Calendar />, module: "calendar", group: "conocimiento", go: "K" },
@@ -83,7 +85,7 @@ export const NAV: NavItem[] = [
 /** Lo que ve un colaborador (M15): solo trabajo de proyectos. */
 const MEMBER_NAV = ["hoy", "proyectos", "tareas", "sitios"];
 /** Solo para el dueño (información personal). */
-const OWNER_NAV = ["inversiones"];
+const OWNER_NAV = ["inversiones", "vida"];
 
 export function navFor(enabled: string[], role?: string) {
   return NAV.filter(
@@ -113,6 +115,12 @@ export const ROUTE_TITLES: [string, string][] = [
   ["/inversiones/estudiar", "Estudiar un activo"],
   ["/inversiones/informe", "Informe anual"],
   ["/inversiones", "Inversiones"],
+  ["/vida/habitos", "Hábitos"],
+  ["/vida/metas", "Metas"],
+  ["/vida/personas", "Personas"],
+  ["/vida/papeles", "Papeles"],
+  ["/vida/presupuesto", "Presupuesto"],
+  ["/vida", "Vida"],
   ["/notas", "Notas"],
   ["/cerebro/documentos", "Documentos"],
   ["/crm/respuestas", "Respuestas rápidas"],

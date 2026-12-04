@@ -122,7 +122,7 @@ export async function listReminders(ctx: Ctx) {
 }
 
 // --- Preferencias de bloques de Hoy ---
-export const TODAY_BLOCKS = ["foco", "ponerse", "proximos", "dinero", "facultad", "notas", "proyectos"] as const;
+export const TODAY_BLOCKS = ["foco", "ponerse", "proximos", "vida", "dinero", "facultad", "notas", "proyectos"] as const;
 export type TodayBlock = (typeof TODAY_BLOCKS)[number];
 export type TodayLayout = { order: TodayBlock[]; hidden: TodayBlock[] };
 
