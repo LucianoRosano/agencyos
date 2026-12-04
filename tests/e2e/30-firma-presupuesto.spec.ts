@@ -87,7 +87,10 @@ test("presupuesto: el cliente firma y acepta desde el enlace; constancia en la f
   const tag = info.project.name.replace(/[^a-z]/gi, "");
   await login(page); // asegura que exista el dueño (y su espacio) antes de cargar el presupuesto
   const { token, number, quoteId } = await seedSentQuote(tag);
+  // Sin sesión (como el cliente), conservando el tema del proyecto
+  const keep = (await page.context().cookies()).filter((c) => c.name === "ag-theme");
   await page.context().clearCookies();
+  await page.context().addCookies(keep);
 
   // Cliente (sin sesión): ve el presupuesto, firma y acepta
   await page.goto(`/p/${token}`);
