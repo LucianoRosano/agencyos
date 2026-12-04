@@ -8,6 +8,7 @@ export * from "./holidays";
 export * from "./labels";
 export * from "./money";
 export * from "./natural-date";
+export * from "./pace";
 export * from "./permissions";
 export * from "./recurrence";
 export * from "./validation";

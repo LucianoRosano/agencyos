@@ -1,4 +1,5 @@
 import { can, cmpMoney, formatDate, formatMoney, L, label, subMoney } from "@agencyos/core";
+import { getMonthGoals } from "@agencyos/modules/business/goals";
 import { businessKpis, type Range, resolveRange } from "@agencyos/modules/business/queries";
 import { healthOverview } from "@agencyos/modules/crm/health";
 import { npsSummary } from "@agencyos/modules/crm/satisfaction";
@@ -11,6 +12,7 @@ import { BarPairs, BlockCard, Card, EmptyState, HBars, PageHeader, Tabs } from "
 import { Activity, CalendarClock, ChartNoAxesCombined, Gauge, Target, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { ActivityList } from "@/components/activity-list";
+import { GoalsBlock } from "@/components/business/goals";
 import { HealthOverviewBlock } from "@/components/crm/health";
 import { CapacityAhead } from "@/components/tasks/capacity-ahead";
 import { requireCtx } from "@/lib/session";
@@ -73,13 +75,14 @@ export default async function BusinessPage({ searchParams }: { searchParams: Pro
   const range = (["mes", "trimestre", "anio", "personalizado"].includes(sp.rango ?? "") ? sp.rango : "mes") as Range;
   const r = resolveRange(range, undefined, sp.desde, sp.hasta);
   const k = await businessKpis(ctx, r);
-  const [hoursOf, pipelineStages, mrr, ahead, nps, health] = await Promise.all([
+  const [hoursOf, pipelineStages, mrr, ahead, nps, health, goals] = await Promise.all([
     minutesByClient(ctx, [...new Set(k.profit.map((p) => p.id))], r.start, r.end),
     listPipelineStages(ctx),
     can(ctx, "read", "finance") ? retainerMrr(ctx) : Promise.resolve(null),
     can(ctx, "read", "task") ? capacityAhead(ctx, { weeks: 6 }) : Promise.resolve([]),
     can(ctx, "read", "crm") ? npsSummary(ctx, r) : Promise.resolve(null),
     can(ctx, "read", "crm") ? healthOverview(ctx) : Promise.resolve(null),
+    range === "mes" && (can(ctx, "read", "finance") || can(ctx, "read", "crm")) ? getMonthGoals(ctx) : Promise.resolve(null),
   ]);
   const hasLoad = ahead.some((w) => w.taskMinutes || w.retainerMinutes || w.tasks);
   const target = targetRate(ctx);
@@ -135,6 +138,11 @@ export default async function BusinessPage({ searchParams }: { searchParams: Pro
         </form>
       ) : null}
 
+      {goals ? (
+        <div className="mb-4">
+          <GoalsBlock goals={goals} />
+        </div>
+      ) : null}
       <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
         <Kpi
           title="Clientes activos"

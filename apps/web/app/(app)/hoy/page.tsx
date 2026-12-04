@@ -1,4 +1,5 @@
-import { dowName, formatTime, greeting, monthShort, todayAR } from "@agencyos/core";
+import { addDays, can, dowName, formatTime, greeting, holidayAR, monthShort, todayAR } from "@agencyos/core";
+import { getMonthGoals } from "@agencyos/modules/business/goals";
 import { listTasks } from "@agencyos/modules/tasks/queries";
 import { getMemberToday, getToday } from "@agencyos/modules/today/queries";
 import { getTodayLayout, type TodayBlock } from "@agencyos/modules/today/service";
@@ -44,12 +45,17 @@ export default async function HoyPage() {
     );
   }
   const spaceId = await getSelectedSpace();
-  const [data, layout, candidates] = await Promise.all([
+  const today = todayAR(now);
+  const [data, layout, candidates, goals] = await Promise.all([
     getToday(ctx, { spaceId, userId: ctx.user.id, now }),
     getTodayLayout(ctx.user.id),
     listTasks(ctx, { view: "hoy", spaceId, limit: 40 }),
+    can(ctx, "read", "finance") || can(ctx, "read", "crm") ? getMonthGoals(ctx, { today }) : Promise.resolve(null),
   ]);
-  const today = todayAR(now);
+  // Meta principal del mes (la primera cargada) y feriados de hoy o mañana.
+  const goal = goals?.items[0];
+  const holiday = holidayAR(today);
+  const holidayTomorrow = holiday ? null : holidayAR(addDays(today, 1));
   const [y, m, d] = today.split("-");
   const { counts, week } = data;
   const pct = week.total ? Math.round((week.done / week.total) * 100) : 0;
@@ -71,6 +77,8 @@ export default async function HoyPage() {
         <div>
           <p className="font-mono text-[12px] uppercase tracking-[0.04em] text-text-muted">
             {dowName(today)} · {Number(d)} {monthShort(Number(m))} {y} <span className="hidden md:inline">· {formatTime(now)}</span>
+            {holiday ? <span className="text-accent-text"> · Feriado: {holiday}</span> : null}
+            {holidayTomorrow ? <span> · Mañana es feriado ({holidayTomorrow})</span> : null}
           </p>
           <h1 className="mt-2 font-serif text-[32px] leading-tight font-semibold md:text-[42px]">
             {greeting(now)}, {firstName(ctx.user.name)}
@@ -92,6 +100,11 @@ export default async function HoyPage() {
             {counts.inbox ? (
               <Pill color="#7A4E7E" href="/bandeja">
                 {counts.inbox} en la bandeja
+              </Pill>
+            ) : null}
+            {goal ? (
+              <Pill color={goal.status === "behind" ? "#B7791F" : "#3F7D4E"} href="/negocio">
+                {goal.label}: {goal.pct}%{goal.status === "behind" ? " · atrasada" : ""}
               </Pill>
             ) : null}
           </div>

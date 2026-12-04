@@ -3,9 +3,10 @@
 import type { Result } from "@agencyos/core";
 import { Button, type ButtonProps, cn } from "@agencyos/ui";
 import { useRouter } from "next/navigation";
-import { createContext, type ReactNode, useActionState, useContext, useEffect, useRef } from "react";
+import { createContext, type ReactNode, useContext, useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import { toast } from "@/lib/toast";
+import { useKeptActionState } from "./kept-action-state";
 
 type FieldErrors = Record<string, string> | undefined;
 const ErrorsCtx = createContext<FieldErrors>(undefined);
@@ -34,9 +35,10 @@ export function ActionForm<T>({
   resetOnSuccess?: boolean;
   id?: string;
 }) {
-  const [state, formAction] = useActionState(action, null);
-  const router = useRouter();
   const ref = useRef<HTMLFormElement>(null);
+  // Con error, lo escrito vuelve al formulario (React 19 lo vacía después de cada envío).
+  const [state, formAction] = useKeptActionState(action, ref);
+  const router = useRouter();
   const last = useRef<unknown>(null);
 
   useEffect(() => {

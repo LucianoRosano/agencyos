@@ -70,6 +70,25 @@ export const quickReply = pgTable(
   (t) => [index("quick_reply_ws").on(t.workspaceId), check("quick_reply_channel", sql`${t.channel} in ('any','whatsapp','email')`)],
 );
 
+/** Metas del mes (Negocio): una fila por mes y espacio de trabajo. Una meta vacía no se muestra. */
+export const monthGoal = pgTable(
+  "month_goal",
+  {
+    ...baseColumns(),
+    /** «AAAA-MM» */
+    month: text("month").notNull(),
+    cashArs: numeric("cash_ars", { precision: 14, scale: 2 }),
+    cashUsd: numeric("cash_usd", { precision: 14, scale: 2 }),
+    newClients: integer("new_clients"),
+    deliveredProjects: integer("delivered_projects"),
+  },
+  (t) => [
+    uniqueIndex("month_goal_ws_month").on(t.workspaceId, t.month),
+    check("month_goal_month", sql`${t.month} ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'`),
+    check("month_goal_values", sql`coalesce(${t.cashArs}, 0) >= 0 and coalesce(${t.cashUsd}, 0) >= 0 and coalesce(${t.newClients}, 0) >= 0 and coalesce(${t.deliveredProjects}, 0) >= 0`),
+  ],
+);
+
 /** Servicios de interés de una oportunidad (N–N). */
 export const opportunityService = pgTable(
   "opportunity_service",

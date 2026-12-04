@@ -29,7 +29,7 @@ describe("servidor MCP", () => {
 
     const tools = await client.listTools();
     expect(tools.tools.map((t) => t.name)).toEqual(
-      expect.arrayContaining(["ver_hoy", "crear_tarea", "registrar_decision", "proponer_cambio", "leer_documento", "salud_clientes", "redactar_respuesta"]),
+      expect.arrayContaining(["ver_hoy", "crear_tarea", "registrar_decision", "proponer_cambio", "leer_documento", "salud_clientes", "redactar_respuesta", "metas_del_mes"]),
     );
 
     const hoy = await client.callTool({ name: "ver_hoy", arguments: {} });

@@ -148,6 +148,13 @@
       "when": 1796326054983,
       "tag": "0020_respuestas_rapidas",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796326931058,
+      "tag": "0021_metas_del_mes",
+      "breakpoints": true
     }
   ]
 }

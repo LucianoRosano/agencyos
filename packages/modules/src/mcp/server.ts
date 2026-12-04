@@ -6,6 +6,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { DOC_STATUS_LABEL, getDocument, listDocuments } from "../brain/documents";
 import { askBrain, type SourceType } from "../brain/knowledge";
+import { getMonthGoals } from "../business/goals";
 import { clientsHealth } from "../crm/health";
 import { listQuickReplies, replyContext, varsFor } from "../crm/replies";
 import {
@@ -169,6 +170,34 @@ export function buildMcpServer(ctx: Ctx) {
           bien: r.health.good,
           enlace: `/crm/clientes/${r.clientId}`,
         }));
+    }),
+  );
+
+  server.registerTool(
+    "metas_del_mes",
+    {
+      title: "Metas del mes",
+      description:
+        "Metas del mes en curso (cobros en ARS/USD, clientes nuevos, proyectos entregados) con el avance real, el porcentaje esperado según los días hábiles que pasaron (feriados nacionales incluidos) y lo que falta por día hábil.",
+      inputSchema: {},
+    },
+    wrap("metas_del_mes", async () => {
+      const g = await getMonthGoals(ctx);
+      return {
+        mes: g.month,
+        dias_habiles: g.pace.workdays,
+        dia_habil_actual: g.pace.elapsed,
+        quedan_dias_habiles: g.pace.left,
+        esperado_pct: g.pace.expectedPct,
+        metas: g.items.map((i) => ({
+          meta: i.label,
+          objetivo: i.targetText,
+          logrado: i.actualText,
+          avance_pct: i.pct,
+          estado: label(L.goalStatus, i.status),
+          falta: i.missingText,
+        })),
+      };
     }),
   );
 
