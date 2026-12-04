@@ -184,5 +184,19 @@ describe("servidor MCP · fechas escritas y abonos", () => {
     expect(out.posiciones).toHaveLength(1);
     expect(out.posiciones[0]).toMatchObject({ simbolo: "BTC", tipo: "Cripto", moneda: "USD", enlace: `/inversiones/activos/${a.id}` });
     expect(Number(out.posiciones[0].cantidad)).toBe(0.5);
+
+    // Estudiar: mismo alcance; sin internet usa los precios guardados
+    process.env.INVEST_PRICES_DISABLED = "1";
+    try {
+      const deniedStudy = await (await connect(plain)).client.callTool({ name: "estudiar_activo", arguments: { activo_id: a.id } });
+      expect(deniedStudy.isError).toBe(true);
+      const st = JSON.parse(textOf(await (await connect(token)).client.callTool({ name: "estudiar_activo", arguments: { activo_id: a.id } })));
+      expect(st.activo).toMatchObject({ simbolo: "BTC", tipo: "Cripto", lo_tiene: true });
+      expect(st.titular).toMatch(/BTC/);
+      expect(st.enlace).toBe(`/inversiones/estudiar?activo=${a.id}`);
+      expect(st.aviso).toMatch(/no es una recomendación/);
+    } finally {
+      delete process.env.INVEST_PRICES_DISABLED;
+    }
   });
 });

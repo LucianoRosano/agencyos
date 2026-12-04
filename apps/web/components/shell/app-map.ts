@@ -39,7 +39,7 @@ export const APP_MAP: Record<string, { what: string; inside: string[] }> = {
   biblioteca: { what: "Archivos, logos, kits de marca y plantillas reutilizables.", inside: ["Carpetas", "Versiones", "Kits de marca"] },
   inversiones: {
     what: "Tu cartera: cripto, acciones, ETFs, bonos y su plan.",
-    inside: ["Cartera", "Operaciones", "Plan de cada activo", "Informe anual para el contador"],
+    inside: ["Cartera", "Operaciones", "Estudiar una cripto, acción o ETF (por qué sube o baja)", "Plan de cada activo", "Informe anual para el contador"],
   },
   notas: { what: "Tus anotaciones, con carpetas, enlaces entre notas y diarias.", inside: ["Carpetas", "Notas diarias", "Plantillas de nota"] },
   cerebro: {

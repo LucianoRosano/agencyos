@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 export const INVEST_TABS = [
   { key: "resumen", label: "Cartera", href: "/inversiones" },
   { key: "operaciones", label: "Operaciones", href: "/inversiones/operaciones" },
+  { key: "estudiar", label: "Estudiar", href: "/inversiones/estudiar" },
   { key: "informe", label: "Informe anual", href: "/inversiones/informe" },
 ] as const;
 

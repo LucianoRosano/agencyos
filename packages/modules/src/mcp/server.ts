@@ -39,6 +39,7 @@ import {
 } from "../devos/service";
 import { capture } from "../inbox/service";
 import { getPortfolio } from "../invest/queries";
+import { STUDYABLE_KINDS, studyAsset } from "../invest/study";
 import { getProject, listProjects } from "../projects/queries";
 import { addDecision } from "../projects/service";
 import { getRepo, listRepos } from "../repos/queries";
@@ -280,6 +281,47 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
         reparto: p.allocation.map((a) => ({ tipo: label(LP.investKind, a.key), pct: r2(a.pct), objetivo_pct: a.target })),
         para_revisar: p.alerts.map((a) => `${a.symbol}: ${a.text}`),
         seguimiento: p.watch.map((v) => ({ simbolo: v.symbol, precio: v.lastPrice, comprar_si_baja_a: v.buyBelow })),
+      };
+    }),
+  );
+
+  server.registerTool(
+    "estudiar_activo",
+    {
+      title: "Estudiar una cripto, acción, CEDEAR, ETF o bono",
+      description:
+        "Estudia un activo (lo tenga el dueño o no) con datos públicos: cómo viene el precio, por qué se movió (mercado, dólar, noticias de los días fuertes), números explicados, a favor y en contra, precios para mirar y qué conviene según su plan. Pasá `activo_id` (de ver_inversiones) o `tipo` + `simbolo`. Solo lectura y solo con el alcance read:investments. No es una recomendación de inversión.",
+      inputSchema: {
+        activo_id: z.string().uuid().optional(),
+        tipo: z.enum(STUDYABLE_KINDS as [string, ...string[]]).optional(),
+        simbolo: z.string().max(20).optional(),
+        moneda: z.enum(["ARS", "USD"]).optional(),
+      },
+    },
+    wrap("estudiar_activo", async (a: { activo_id?: string; tipo?: string; simbolo?: string; moneda?: string }) => {
+      const v = await studyAsset(ctx, { activo: a.activo_id, tipo: a.tipo, simbolo: a.simbolo, moneda: a.moneda });
+      const s = v.study;
+      const r2 = (n: number | null) => (n === null ? null : Math.round(n * 100) / 100);
+      return {
+        activo: { simbolo: v.asset.symbol, nombre: v.asset.name, tipo: label(LP.investKind, v.asset.kind), moneda: v.asset.currency, lo_tiene: v.asset.owned },
+        titular: s.headline,
+        tendencia: s.mood.label,
+        ultimo_precio: r2(s.last),
+        variaciones_pct: Object.fromEntries(s.changes.map((c) => [c.label, c.pct === null ? null : r2(c.pct * 100)])),
+        que_esta_pasando: s.happening,
+        por_que_se_mueve: s.why,
+        dias_fuertes: s.moves.map((m) => ({ dia: m.day, variacion_pct: r2(m.pct * 100), explicacion: m.note, noticias: m.news.map((n) => n.title) })),
+        numeros: s.facts.map((f) => ({ dato: f.label, valor: f.value, que_significa: f.meaning })),
+        a_favor: s.pros,
+        en_contra: s.cons,
+        precios_para_mirar: s.levels.map((l) => ({ nivel: l.label, precio: r2(l.value), explicacion: l.text })),
+        que_conviene: s.advice.map((x) => ({ caso: x.title, texto: x.text })),
+        su_posicion: s.position,
+        noticias: v.news.slice(0, 8).map((n) => ({ titulo: n.title, medio: n.source, dia: n.day, url: n.url })),
+        fuente: v.source.label,
+        datos_faltantes: v.missing,
+        enlace: v.asset.id ? `/inversiones/estudiar?activo=${v.asset.id}` : `/inversiones/estudiar?tipo=${v.asset.kind}&simbolo=${v.asset.symbol}`,
+        aviso: "Explicación con datos públicos; no es una recomendación de inversión.",
       };
     }),
   );

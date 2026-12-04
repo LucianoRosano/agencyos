@@ -110,6 +110,7 @@ export const ROUTE_TITLES: [string, string][] = [
   ["/conviene/nueva", "Nueva evaluación"],
   ["/conviene", "¿Conviene?"],
   ["/inversiones/operaciones", "Operaciones"],
+  ["/inversiones/estudiar", "Estudiar un activo"],
   ["/inversiones/informe", "Informe anual"],
   ["/inversiones", "Inversiones"],
   ["/notas", "Notas"],

@@ -33,6 +33,7 @@ export const MENU_ROUTES = [
   "/ia",
   "/inversiones",
   "/inversiones/operaciones",
+  "/inversiones/estudiar",
   "/inversiones/informe",
   "/conviene",
   "/conviene/nueva",

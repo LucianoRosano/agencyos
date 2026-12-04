@@ -1,7 +1,8 @@
 import { formatDate, formatPct, formatPrice, formatQty, LP, label, todayAR } from "@agencyos/core";
 import { getAssetDetail } from "@agencyos/modules/invest/queries";
-import { BlockCard, Card, EmptyState, PageHeader, PriceLine } from "@agencyos/ui";
-import { CalendarClock, ChartLine, ListOrdered, NotebookPen, Target } from "lucide-react";
+import { STUDYABLE_KINDS } from "@agencyos/modules/invest/study";
+import { BlockCard, Button, Card, EmptyState, PageHeader, PriceLine } from "@agencyos/ui";
+import { CalendarClock, ChartLine, Compass, ListOrdered, NotebookPen, Target } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { money, signed, tone, typed } from "@/components/invest/format";
@@ -106,6 +107,14 @@ export default async function AssetPage({
                 label={hasPosition ? "Registrar operación" : "Registrar compra"}
               />
             )}
+            {STUDYABLE_KINDS.includes(a.kind as never) ? (
+              <Button asChild variant="ghost">
+                <Link href={`/inversiones/estudiar?activo=${a.id}`}>
+                  <Compass className="size-4" aria-hidden />
+                  Estudiar
+                </Link>
+              </Button>
+            ) : null}
             <AssetMenu asset={formValues} brokers={d.brokers} autoAvailable={autoPricesAvailable()} pricePer={a.pricePer} lastPrice={a.lastPrice} plan={plan} />
           </>
         }

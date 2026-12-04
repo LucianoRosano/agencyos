@@ -85,18 +85,22 @@ export function HBars({
 export function PriceLine({
   points,
   refs = [],
+  lines = [],
   format,
   label,
   className,
 }: {
   points: { day: string; value: number }[];
   refs?: { label: string; value: number; tone: "muted" | "success" | "danger" }[];
+  /** Líneas extra alineadas con `points` (por ejemplo medias móviles); null = sin dato ese día. */
+  lines?: { label: string; values: (number | null)[]; color: string; dashed?: boolean }[];
   format: (v: number) => string;
   label: string;
   className?: string;
 }) {
   if (points.length < 2) return null;
-  const vals = [...points.map((p) => p.value), ...refs.map((r) => r.value)];
+  const extra = lines.flatMap((l) => l.values.filter((v): v is number => v !== null && Number.isFinite(v)));
+  const vals = [...points.map((p) => p.value), ...refs.map((r) => r.value), ...extra];
   const max = Math.max(...vals);
   const min = Math.min(...vals);
   const pad = (max - min || Math.abs(max) || 1) * 0.08;
@@ -113,6 +117,19 @@ export function PriceLine({
   const up = (last?.value ?? 0) >= (first?.value ?? 0);
   const stroke = up ? "var(--success)" : "var(--danger)";
   const toneColor = { muted: "var(--text-muted)", success: "var(--success)", danger: "var(--danger)" };
+  const linePath = (values: (number | null)[]) => {
+    let d = "";
+    let pen = false;
+    values.forEach((v, i) => {
+      if (v === null || !Number.isFinite(v) || i >= points.length) {
+        pen = false;
+        return;
+      }
+      d += `${pen ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`;
+      pen = true;
+    });
+    return d;
+  };
   return (
     <figure className={cn("w-full", className)}>
       <div className="relative h-44 w-full md:h-52">
@@ -137,6 +154,18 @@ export function PriceLine({
             />
           ))}
           <path d={area} fill="url(#pl-fill)" />
+          {lines.map((l) => (
+            <path
+              key={l.label}
+              d={linePath(l.values)}
+              fill="none"
+              stroke={l.color}
+              strokeWidth={1.5}
+              strokeDasharray={l.dashed ? "6 4" : undefined}
+              vectorEffect="non-scaling-stroke"
+              strokeLinejoin="round"
+            />
+          ))}
           <path d={path} fill="none" stroke={stroke} strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
         </svg>
         {refs.map((r) => (
@@ -153,6 +182,20 @@ export function PriceLine({
         <span>{first?.day.split("-").reverse().join("/")}</span>
         <span>{last?.day.split("-").reverse().join("/")}</span>
       </div>
+      {lines.length ? (
+        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-text-muted">
+          <li className="flex items-center gap-1.5">
+            <span aria-hidden className="inline-block h-0.5 w-4 rounded" style={{ background: stroke }} />
+            Precio
+          </li>
+          {lines.map((l) => (
+            <li key={l.label} className="flex items-center gap-1.5">
+              <span aria-hidden className="inline-block h-0 w-4 border-t-2" style={{ borderColor: l.color, borderTopStyle: l.dashed ? "dashed" : "solid" }} />
+              {l.label}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <figcaption className="sr-only">
         {label}: de {format(first?.value ?? 0)} a {format(last?.value ?? 0)}. Máximo {format(Math.max(...points.map((p) => p.value)))}, mínimo{" "}
         {format(Math.min(...points.map((p) => p.value)))}.

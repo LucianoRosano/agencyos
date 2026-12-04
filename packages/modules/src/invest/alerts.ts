@@ -77,8 +77,8 @@ export async function checkPriceAlerts(a: Asset, now = new Date()) {
       userIds: users,
       type: "inversion.movimiento",
       title: `${a.symbol} ${ch > 0 ? "subió" : "bajó"} ${Math.abs(ch).toLocaleString("es-AR", { maximumFractionDigits: 1 })} % hoy`,
-      body: `Precio: ${p(a.lastPrice)}.`,
-      url: href(a),
+      body: `Precio: ${p(a.lastPrice)}. Mirá por qué se movió: noticias del día, comparación con el mercado y qué conviene.`,
+      url: `/inversiones/estudiar?activo=${a.id}`,
       dedupeKey: `inv:move:${a.id}:${todayAR(now)}`,
       priority: "low",
     });
