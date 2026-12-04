@@ -28,6 +28,13 @@
 - **Passkeys**: después del primer ingreso, agregá la huella o Face ID de tu celular y de tu PC en Configuración → Seguridad.
 - **Instalá AGENCYOS en el celular** (Chrome → "Agregar a pantalla principal"): así aparece en el menú **Compartir** de cualquier app (WhatsApp, Chrome, Instagram) y lo que compartís cae en la Bandeja. El ícono muestra cuántas notificaciones tenés sin leer.
 
+### Para probar (decimocuarta vuelta: estudiar una cripto, acción o ETF)
+- Entrá a **Inversiones → Estudiar** y tocá **Bitcoin**. Leé el titular, «Por qué se mueve» y «Los días que más se movió» (con las noticias de ese día). Abrí un par de «¿Qué significa?».
+- Probá un **CEDEAR** (por ejemplo AAPL, tipo CEDEAR): fijate cómo separa lo que hizo la empresa de lo que hizo el dólar CCL. Y una **acción argentina** (GGAL) para ver cuánto ganó medida en dólares MEP.
+- Desde la ficha de uno de tus activos, tocá **Estudiar**: ahí aparece tu resultado, tu tesis y qué conviene según tu plan. Bajá el **PDF**.
+- Estudiá uno que no tengas y, si te interesa, tocá **«Seguir este activo»**.
+- Avisame si alguna explicación no se entiende o si querés que mire algo más (por ejemplo, dividendos o balances de las empresas).
+
 ### Para probar (decimotercera vuelta: decidir, imprimir, avisos y no perderte)
 - **¿Conviene?** (menú Agencia, o `G` `D`): probá «Contado o cuotas» con algo que estés por comprar (precio contado, cuotas y la inflación mensual que esperás). Después una venta tuya real: precio, costo, comisión de Mercado Pago y cuántas vendés por mes. Poné una **fecha de revisión** y, ese día, anotá cómo salió.
 - **Informes** (menú Agencia, o `G` `Z`): elegí «Este mes» y bajá Ventas, Compras y Tareas; el lunes bajá «Agenda · Esta semana» y pegala en la heladera. Avisame qué informe te falta o qué dato querés de más.

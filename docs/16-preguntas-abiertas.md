@@ -36,6 +36,14 @@ Claude Code debe presentarle a Luciano **solo las preguntas de la fase que va a 
 - Exportar los diseños de LibreríaOS desde Claude Design **antes del 14/12/2026**.
 - Certificado de producción de ARCA (Librería Uno): **27/10/2028**.
 
+## Preguntas y dudas abiertas (decimocuarta vuelta: estudiar activos, 04/12/2026)
+Todo funciona con el valor por defecto. Respondé cuando quieras.
+
+1. **Explicación con IA.** *Por defecto:* la explicación sale de reglas fijas con los números reales (sin costo y siempre igual). Si cargás la API key de Anthropic (Configuración → IA), se puede sumar un resumen redactado por Claude que lea las noticias completas y te cuente el contexto. ¿Lo querés? (Tiene un costo chico por estudio.)
+2. **Noticias en inglés.** *Por defecto:* busca en castellano y, si hay pocas, suma titulares en inglés (pasa mucho con acciones de EE. UU. y cripto chicas). ¿Preferís solo en castellano?
+3. **Con qué lo compara.** *Por defecto:* cripto contra Bitcoin (y Bitcoin contra el Nasdaq), acciones y ETFs de EE. UU. contra el S&P 500, CEDEARs contra el CEDEAR de SPY. Las acciones argentinas todavía no se comparan con el Merval (no hay una fuente gratis confiable del índice). ¿Querés que lo compare contra otra cosa (por ejemplo, el dólar o el plazo fijo)?
+4. **Datos de empresas** (ganancias, deuda, dividendos, valuación P/E). Las fuentes gratis son pocas e inestables; con una clave gratuita de un proveedor (por ejemplo, Financial Modeling Prep) se pueden sumar. ¿Te interesa?
+
 ## Preguntas y dudas abiertas (decimotercera vuelta: decidir, imprimir y avisos, 04/12/2026)
 Todo funciona con el valor por defecto. Respondé cuando quieras.
 
