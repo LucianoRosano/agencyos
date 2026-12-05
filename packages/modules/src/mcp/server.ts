@@ -12,6 +12,8 @@ import {
   label,
   notFound,
   parseNaturalDate,
+  SIGNAL_LABEL,
+  THERMO_LABEL,
 } from "@agencyos/core";
 import { audit, recordEvent } from "@agencyos/core/events";
 import { schema } from "@agencyos/db";
@@ -44,6 +46,7 @@ import { getPortfolio } from "../invest/queries";
 import { STUDYABLE_KINDS, studyAsset } from "../invest/study";
 import { lifeOverview } from "../life/queries";
 import { logHabit } from "../life/service";
+import { marketOverview, marketSymbolDetail, portfolioAnalysis } from "../market/queries";
 import { getProject, listProjects } from "../projects/queries";
 import { addDecision } from "../projects/service";
 import { getRepo, listRepos } from "../repos/queries";
@@ -327,6 +330,129 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
         datos_faltantes: v.missing,
         enlace: v.asset.id ? `/inversiones/estudiar?activo=${v.asset.id}` : `/inversiones/estudiar?tipo=${v.asset.kind}&simbolo=${v.asset.symbol}`,
         aviso: "Explicación con datos públicos; no es una recomendación de inversión.",
+      };
+    }),
+  );
+
+  server.registerTool(
+    "ver_mercado",
+    {
+      title: "Ver el mercado y el indicador de acciones",
+      description:
+        "Termómetro de miedo y codicia (Argentina, EE. UU. y cripto), cómo vienen los índices (S&P 500, Nasdaq, panel líder argentino en dólares, Bitcoin, oro, VIX) y el indicador técnico de 0 a 100 de cada acción (panel líder, las más seguidas de EE. UU. y las del dueño). Con `simbolo` (por ejemplo `us:AAPL`, `ar:GGAL`, `cg:BTC`) devuelve el detalle del indicador con el porqué. Solo lectura y solo con el alcance read:investments. Es análisis técnico, no una recomendación.",
+      inputSchema: {
+        simbolo: z.string().max(60).optional(),
+        mercado: z.enum(["todas", "ar", "us", "cripto", "mio"]).optional(),
+      },
+    },
+    wrap("ver_mercado", async (a: { simbolo?: string; mercado?: string }) => {
+      const r1 = (n: number | null | undefined) => (n === null || n === undefined ? null : Math.round(n * 10) / 10);
+      const pc = (f: number | null | undefined) => (f === null || f === undefined ? null : Math.round(f * 1000) / 10);
+      if (a.simbolo) {
+        const d = await marketSymbolDetail(ctx, a.simbolo);
+        if (!d) return { error: "No encontré ese símbolo. Usá el formato us:AAPL, ar:GGAL o cg:BTC." };
+        const s = d.signal;
+        return {
+          simbolo: d.key,
+          nombre: d.name,
+          sector: d.sectorLabel,
+          medido_en: d.unit,
+          puntaje: s.score,
+          senal: SIGNAL_LABEL[s.level],
+          resumen: s.summary,
+          por_que: s.parts.map((p) => ({ parte: p.label, puntos: p.points, de: p.max, explicacion: p.text })),
+          precio: r1(s.price),
+          variaciones_pct: { hoy: pc(s.d1), mes: pc(s.m1), tres_meses: pc(s.m3), anio: pc(s.ytd), doce_meses: pc(s.y1) },
+          rsi: r1(s.rsi),
+          desde_el_maximo_pct: pc(s.fromHigh),
+          volatilidad_pct: pc(s.vol),
+          contra_su_mercado_3m_pct: pc(s.relative3m),
+          cruce: s.cross,
+          lo_tiene: d.mine.map((m) => m.mine),
+          enlace: `/inversiones/mercado/${encodeURIComponent(d.key)}`,
+          aviso: "Análisis técnico con precios pasados; no es una recomendación.",
+        };
+      }
+      const o = await marketOverview(ctx);
+      const f = a.mercado ?? "todas";
+      const t = (x: { score: number | null; level: string; reading: string }) => ({
+        valor: x.score,
+        nivel: THERMO_LABEL[x.level as keyof typeof THERMO_LABEL],
+        lectura: x.reading,
+      });
+      return {
+        datos_al: o.dataDay,
+        termometro: {
+          argentina: t(o.thermo.ar),
+          eeuu: t(o.thermo.us),
+          cripto: o.thermo.crypto ? { valor: o.thermo.crypto.value, nivel: o.thermo.crypto.label, fuente: "alternative.me" } : null,
+        },
+        referencias: o.refs.map((r) => ({
+          nombre: r.label,
+          precio: r1(r.price),
+          hoy_pct: pc(r.d1),
+          mes_pct: pc(r.m1),
+          anio_pct: pc(r.ytd),
+          doce_meses_pct: pc(r.y1),
+        })),
+        amplitud: o.breadth,
+        acciones: o.rows
+          .filter((r) => r.signal.score !== null && (f === "todas" ? true : f === "mio" ? r.mine !== null : r.market === f))
+          .sort((x, y) => (y.signal.score ?? 0) - (x.signal.score ?? 0))
+          .map((r) => ({
+            simbolo: r.key,
+            ticker: r.ticker,
+            nombre: r.name,
+            puntaje: r.signal.score,
+            senal: SIGNAL_LABEL[r.signal.level],
+            resumen: r.signal.summary,
+            hoy_pct: pc(r.signal.d1),
+            doce_meses_pct: pc(r.signal.y1),
+            lo_tiene: r.mine,
+          })),
+        enlace: "/inversiones/mercado",
+        aviso: "Análisis técnico con precios pasados; no es una recomendación.",
+      };
+    }),
+  );
+
+  server.registerTool(
+    "analizar_cartera",
+    {
+      title: "Analizar la cartera de inversiones",
+      description:
+        "Análisis profundo de la cartera del dueño: rendimiento ponderado por tiempo contra el S&P 500, el panel líder, Bitcoin y el oro; en pesos contra la inflación y el dólar MEP; riesgo (volatilidad, peor caída, Sharpe, beta), exposición real (moneda, región, sector), concentración, chequeo de salud y dividendos. `periodo`: 1m, 3m, ytd, 1a (por defecto) o todo. Solo lectura y solo con el alcance read:investments.",
+      inputSchema: { periodo: z.enum(["1m", "3m", "ytd", "1a", "todo"]).optional() },
+    },
+    wrap("analizar_cartera", async (a: { periodo?: "1m" | "3m" | "ytd" | "1a" | "todo" }) => {
+      const x = await portfolioAnalysis(ctx, { period: a.periodo ?? "1a" });
+      if (x.empty) return { vacia: true, texto: "Todavía no hay operaciones cargadas." };
+      const pc = (f: number | null | undefined) => (f === null || f === undefined ? null : Math.round(f * 1000) / 10);
+      const r2 = (n: number | null | undefined) => (n === null || n === undefined ? null : Math.round(n * 100) / 100);
+      return {
+        periodo: x.periods.find((p) => p.key === x.period)?.label,
+        desde: x.start,
+        valor_usd: r2(x.valueUsd),
+        rendimiento_pct: pc(x.ret),
+        contra: x.vsBenches.map((b) => ({ referencia: b.label, rendimiento_pct: pc(b.ret) })),
+        en_pesos: { cartera_pct: pc(x.ars.ret), inflacion_pct: pc(x.ars.inflation), dolar_mep_pct: pc(x.ars.mep) },
+        riesgo: {
+          rendimiento_anual_pct: pc(x.risk.annualReturn),
+          volatilidad_pct: pc(x.risk.vol),
+          peor_caida_pct: pc(x.risk.maxDrawdown),
+          sharpe: r2(x.risk.sharpe),
+          beta_sp500: r2(x.risk.beta),
+        },
+        salud: { puntaje: x.health.score, estado: x.health.label, hallazgos: x.health.findings.map((h) => `${h.title}: ${h.text}`) },
+        exposicion: {
+          moneda: x.exposure.moneda.map((e) => ({ clave: e.key, pct: r2(e.pct) })),
+          region: x.exposure.region.map((e) => ({ clave: e.key, pct: r2(e.pct) })),
+          sector: x.exposure.sector.map((e) => ({ clave: e.key, pct: r2(e.pct) })),
+        },
+        posiciones_equivalentes: r2(x.concentration.effectiveN),
+        dividendos: { cobrados_12m_usd: r2(x.dividends.receivedUsd), estimado_anual_usd: r2(x.dividends.estimatedUsd) },
+        enlace: "/inversiones/analisis",
+        aviso: "Análisis con datos públicos y tus operaciones; no es una recomendación.",
       };
     }),
   );

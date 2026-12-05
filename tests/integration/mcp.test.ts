@@ -195,6 +195,20 @@ describe("servidor MCP · fechas escritas y abonos", () => {
       expect(st.titular).toMatch(/BTC/);
       expect(st.enlace).toBe(`/inversiones/estudiar?activo=${a.id}`);
       expect(st.aviso).toMatch(/no es una recomendación/);
+
+      // Mercado y análisis de la cartera: mismo alcance
+      expect((await (await connect(plain)).client.callTool({ name: "ver_mercado", arguments: {} })).isError).toBe(true);
+      expect((await (await connect(plain)).client.callTool({ name: "analizar_cartera", arguments: {} })).isError).toBe(true);
+      const mk = JSON.parse(textOf(await (await connect(token)).client.callTool({ name: "ver_mercado", arguments: { mercado: "us" } })));
+      expect(mk.termometro).toHaveProperty("eeuu");
+      expect(mk.enlace).toBe("/inversiones/mercado");
+      expect(Array.isArray(mk.acciones)).toBe(true);
+      const bad = JSON.parse(textOf(await (await connect(token)).client.callTool({ name: "ver_mercado", arguments: { simbolo: "xx:<b>" } })));
+      expect(bad.error).toMatch(/No encontré/);
+      const an = JSON.parse(textOf(await (await connect(token)).client.callTool({ name: "analizar_cartera", arguments: { periodo: "todo" } })));
+      expect(an.periodo).toBe("Desde el inicio");
+      expect(an.salud.puntaje).toBeGreaterThan(0);
+      expect(an.exposicion.moneda[0].clave).toBe("Dólar");
     } finally {
       delete process.env.INVEST_PRICES_DISABLED;
     }
