@@ -164,4 +164,10 @@ test("mercado: termómetro, indicador de acciones, ficha, análisis de la carter
   await expect(main.getByText(/La chance de llegar a tu meta de US\$\s?100\.000 es de \d+ %/)).toBeVisible();
   await expect(main.getByText("Tu meta: US$ 100.000")).toBeVisible();
   await check(page, "inversiones-simulador", info.project.name);
+
+  // Informe PDF del mercado y la cartera (con datos)
+  const pdf = await page.request.get("/informes/mercado/pdf");
+  expect(pdf.status()).toBe(200);
+  expect(pdf.headers()["content-type"]).toBe("application/pdf");
+  expect((await pdf.body()).byteLength).toBeGreaterThan(20_000);
 });

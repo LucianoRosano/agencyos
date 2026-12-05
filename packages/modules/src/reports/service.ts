@@ -29,6 +29,9 @@ import {
   type ReportBlock,
   type ReportDoc,
   type ReportSection,
+  SECTOR_LABEL,
+  SIGNAL_LABEL,
+  THERMO_LABEL,
   todayAR,
   wheelSummary,
 } from "@agencyos/core";
@@ -40,6 +43,7 @@ import { evalLearning, listEvals } from "../decide/service";
 import { fxExposure, fxOverview } from "../fx/queries";
 import { getPortfolio, getYearReport } from "../invest/queries";
 import { budgetMonth, lifeOverview } from "../life/queries";
+import { marketOverview, portfolioAnalysis } from "../market/queries";
 import { isRepoScope, SCOPE_LABEL } from "../repos/standard";
 import { getDb, scoped } from "../shared/db";
 import { reportBrand } from "../shared/report";
@@ -1341,6 +1345,235 @@ async function divisas(ctx: Ctx): Promise<Built> {
   };
 }
 
+/** Mercado y tu cartera: termómetros, referencias, el indicador de acciones y el análisis de la cartera. */
+async function mercado(ctx: Ctx): Promise<Built> {
+  const today = todayAR();
+  const [o, a] = await Promise.all([marketOverview(ctx, { today }), portfolioAnalysis(ctx, { period: "1a", today })]);
+  const pc = (f: number | null | undefined, d = 1) =>
+    f === null || f === undefined || !Number.isFinite(f) ? "—" : `${f > 0 ? "+" : ""}${(f * 100).toLocaleString("es-AR", { maximumFractionDigits: d })} %`;
+  const num = (v: number | null | undefined, unit: string) => {
+    if (v === null || v === undefined || !Number.isFinite(v)) return "—";
+    const n = v.toLocaleString("es-AR", { maximumFractionDigits: Math.abs(v) >= 10_000 ? 0 : 2, minimumFractionDigits: Math.abs(v) >= 10_000 ? 0 : 2 });
+    return unit === "USD" || unit === "USD CCL" ? `US$ ${n}` : unit === "ARS" ? `$ ${n}` : unit === "%" ? `${n} %` : `${n} pts`;
+  };
+  const score = (s: number | null) => (s === null ? "—" : String(Math.round(s)));
+  const closing =
+    "Datos públicos y gratuitos: data912, Yahoo Finance, CoinGecko y alternative.me. El indicador y el termómetro son análisis técnico: miran el precio pasado y no son una recomendación de compra o venta.";
+  if (o.empty)
+    return {
+      title: "Mercado y tu cartera",
+      eyebrow: "Informe de mercado",
+      subtitle: `Al ${formatDate(today)}`,
+      sections: [
+        {
+          title: "Mercado",
+          blocks: [{ type: "note", text: "Todavía no hay datos del mercado: se traen solos cada mañana y cada media hora en horario de bolsa." }],
+        },
+      ],
+      closing,
+    };
+  const withData = o.rows.filter((r) => r.signal.score !== null && r.market !== "otro");
+  const ranked = [...withData].sort((x, y) => (y.signal.score ?? 0) - (x.signal.score ?? 0));
+  const sigRow = (r: (typeof o.rows)[number]) => [
+    `${r.ticker} · ${r.name}${r.mine === "tengo" ? " (lo tenés)" : r.mine === "sigo" ? " (lo seguís)" : ""}`,
+    `${SIGNAL_LABEL[r.signal.level]} ${score(r.signal.score)}`,
+    num(r.signal.price, r.unit),
+    pc(r.signal.m1),
+    pc(r.signal.y1),
+    r.signal.rsi === null ? "—" : String(Math.round(r.signal.rsi)),
+  ];
+  const sigCols = [
+    { label: "Acción" },
+    { label: "Señal" },
+    { label: "Precio", align: "r" as const },
+    { label: "1 mes", align: "r" as const },
+    { label: "1 año", align: "r" as const },
+    { label: "RSI", align: "r" as const },
+  ];
+  const mine = o.rows.filter((r) => r.mine);
+  const cr = o.thermo.crypto;
+  const thermoV = (t: { score: number | null; level: keyof typeof THERMO_LABEL } | null) =>
+    !t || t.score === null ? "—" : `${Math.round(t.score)} · ${THERMO_LABEL[t.level]}`;
+  const crV = thermoV(cr ? { score: cr.value, level: cr.level } : null);
+  const crReading = cr ? `Miedo y codicia cripto (alternative.me): ${Math.round(cr.value)} de 100, ${cr.label.toLowerCase()}.` : "Sin datos.";
+  const sections: ReportSection[] = [
+    {
+      title: "Termómetro: ¿miedo o codicia?",
+      blocks: [
+        {
+          type: "facts",
+          items: [
+            { k: "Argentina", v: thermoV(o.thermo.ar) },
+            { k: "EE. UU.", v: thermoV(o.thermo.us) },
+            { k: "Cripto", v: crV },
+          ],
+        },
+        {
+          type: "list",
+          items: [
+            { title: "Argentina (panel líder)", body: o.thermo.ar.reading },
+            { title: "EE. UU. (S&P 500)", body: o.thermo.us.reading },
+            { title: "Cripto", body: crReading },
+          ],
+        },
+      ],
+    },
+    {
+      title: "Referencias",
+      blocks: [
+        {
+          type: "table",
+          columns: [
+            { label: "Referencia" },
+            { label: "Último", align: "r" },
+            { label: "Día", align: "r" },
+            { label: "1 mes", align: "r" },
+            { label: "En el año", align: "r" },
+            { label: "1 año", align: "r" },
+          ],
+          rows: o.refs.map((r) => [r.label, num(r.price, r.unit), pc(r.d1), pc(r.m1), pc(r.ytd), pc(r.y1)]),
+        },
+        ...(o.sectorsUs.length
+          ? [
+              {
+                type: "bars",
+                rows: [...o.sectorsUs]
+                  .sort((x, y) => (y.perf?.m3 ?? 0) - (x.perf?.m3 ?? 0))
+                  .map((s) => ({ label: `${s.name} (3 meses)`, value: Math.abs(s.perf?.m3 ?? 0), display: pc(s.perf?.m3) })),
+              } as ReportBlock,
+            ]
+          : []),
+      ],
+    },
+    {
+      title: "Indicador de acciones",
+      pageBreak: true,
+      blocks: [
+        {
+          type: "facts",
+          items: [
+            { k: "Con datos", v: String(o.breadth.total) },
+            { k: "Alcistas", v: String(o.breadth.up), hl: true },
+            { k: "Neutrales", v: String(o.breadth.neutral) },
+            { k: "Bajistas", v: String(o.breadth.down) },
+          ],
+        },
+        { type: "subtitle", text: "Las más fuertes" },
+        { type: "table", columns: sigCols, rows: ranked.slice(0, 12).map(sigRow), empty: "Sin datos." },
+        { type: "subtitle", text: "Las más débiles" },
+        { type: "table", columns: sigCols, rows: ranked.slice(-8).reverse().map(sigRow), empty: "Sin datos." },
+        {
+          type: "note",
+          text: "Puntaje de 0 a 100 que suma tendencia (medias de 50 y 200 días), impulso (1, 3 y 6 meses), fuerza contra su mercado, RSI y distancia al máximo del año. Las argentinas se miden en dólares (contado con liqui).",
+        },
+      ],
+    },
+    {
+      title: "Lo tuyo en el indicador",
+      blocks: [
+        {
+          type: "list",
+          items: mine.map((r) => ({
+            title: `${r.ticker} · ${r.name}`,
+            meta: `${r.mine === "tengo" ? "Lo tenés" : "Lo seguís"} · ${SECTOR_LABEL[r.sector]} · ${SIGNAL_LABEL[r.signal.level]} ${score(r.signal.score)}`,
+            body: r.signal.summary,
+          })),
+          empty: "No tenés activos ni seguimientos que tengan precio de mercado.",
+        },
+      ],
+    },
+  ];
+  if (!a.empty) {
+    const r1 = a.risk1y;
+    sections.push(
+      {
+        title: "Tu cartera en el último año",
+        pageBreak: true,
+        blocks: [
+          {
+            type: "facts",
+            items: [
+              { k: "Valor", v: usd(a.valueUsd), hl: true },
+              { k: "Rendimiento (en US$)", v: pc(a.ret) },
+              ...a.vsBenches.map((b) => ({ k: b.label, v: pc(b.ret) })),
+            ],
+          },
+          {
+            type: "facts",
+            items: [
+              { k: "En pesos", v: pc(a.ars.ret) },
+              { k: "Inflación", v: pc(a.ars.inflation) },
+              { k: "Dólar MEP", v: pc(a.ars.mep) },
+              { k: "Volatilidad", v: pc(r1.vol, 0).replace("+", "") },
+              { k: "Peor caída", v: pc(r1.maxDrawdown) },
+              { k: "Sharpe", v: r1.sharpe === null ? "—" : r1.sharpe.toLocaleString("es-AR", { maximumFractionDigits: 2 }) },
+            ],
+          },
+          {
+            type: "table",
+            columns: [{ label: "Posición" }, { label: "Peso", align: "r" }, { label: "Valor", align: "r" }],
+            rows: a.holdings.slice(0, 20).map((h) => [h.symbol, `${h.weight.toLocaleString("es-AR", { maximumFractionDigits: 1 })} %`, usd(h.valueUsd)]),
+          },
+        ],
+      },
+      {
+        title: `Chequeo de salud: ${a.health.score} de 100 (${a.health.label.toLowerCase()})`,
+        blocks: [
+          {
+            type: "list",
+            items: a.health.findings.map((f) => ({ title: f.title, mark: f.tone === "good" ? "✓" : f.tone === "warn" ? "!" : "✗", body: f.text })),
+            empty: "Sin observaciones.",
+          },
+          {
+            type: "bars",
+            rows: a.exposure.moneda.map((x) => ({ label: x.key, value: x.pct, display: `${x.pct.toLocaleString("es-AR", { maximumFractionDigits: 0 })} %` })),
+          },
+        ],
+      },
+      ...(a.dividends.estimates.length || a.dividends.received.length
+        ? [
+            {
+              title: "Dividendos",
+              blocks: [
+                {
+                  type: "facts",
+                  items: [
+                    { k: "Cobrados (12 meses)", v: usd(a.dividends.receivedUsd) },
+                    { k: "Estimado por año", v: usd(a.dividends.estimatedUsd), hl: true },
+                  ],
+                },
+                {
+                  type: "table",
+                  columns: [{ label: "Acción" }, { label: "Rinde", align: "r" }, { label: "Por año", align: "r" }, { label: "Próximo (estimado)" }],
+                  rows: a.dividends.estimates.map((e) => [
+                    e.symbol,
+                    `${e.yieldPct.toLocaleString("es-AR", { maximumFractionDigits: 1 })} %`,
+                    usd(e.annualUsd),
+                    e.next ? formatDate(e.next) : "—",
+                  ]),
+                  empty: "Sin estimaciones.",
+                },
+              ],
+            } as ReportSection,
+          ]
+        : []),
+    );
+  }
+  return {
+    title: "Mercado y tu cartera",
+    eyebrow: "Informe de mercado",
+    subtitle: `Datos al ${formatDate(o.dataDay ?? today)}`,
+    facts: [
+      { k: "Argentina", v: thermoV(o.thermo.ar) },
+      { k: "EE. UU.", v: thermoV(o.thermo.us) },
+      { k: "Cripto", v: crV },
+      { k: "Alcistas", v: `${o.breadth.up} de ${o.breadth.total}`, hl: true },
+    ],
+    sections,
+    closing,
+  };
+}
+
 const BUILDERS: Record<ReportKey, (ctx: Ctx, p: Period) => Promise<Built>> = {
   ventas,
   compras,
@@ -1348,6 +1581,7 @@ const BUILDERS: Record<ReportKey, (ctx: Ctx, p: Period) => Promise<Built>> = {
   inversiones: (ctx) => inversiones(ctx),
   vida: (ctx) => vida(ctx),
   divisas: (ctx) => divisas(ctx),
+  mercado: (ctx) => mercado(ctx),
   clientes: (ctx) => clientes(ctx),
   proyectos,
   tareas,

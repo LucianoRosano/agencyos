@@ -147,7 +147,7 @@ describe("divisas · dónde conviene", () => {
 describe("divisas · qué está pasando y qué conviene", () => {
   const board = (over: Partial<Record<string, { d7?: number; gap?: number; gap30?: number }>> = {}): FxContext["board"] =>
     (["oficial", "bolsa", "blue", "contadoconliqui"] as const).map((k) => {
-      const q = QUOTES.find((x) => x.key === k)!;
+      const q = QUOTES.find((x) => x.key === k) as (typeof QUOTES)[number];
       const o = over[k] ?? {};
       return {
         key: k,

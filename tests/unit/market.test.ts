@@ -34,7 +34,9 @@ function series(days: number, f: (i: number) => number, end = "2026-12-04"): Bar
     if (wd !== 0 && wd !== 6) raw.unshift(d);
     d = addDays(d, -1);
   }
-  raw.forEach((day, i) => out.push({ day, close: f(i) }));
+  raw.forEach((day, i) => {
+    out.push({ day, close: f(i) });
+  });
   return out;
 }
 

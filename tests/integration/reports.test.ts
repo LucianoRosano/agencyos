@@ -86,6 +86,9 @@ describe("Informes para imprimir", () => {
     expect(divisas.facts?.[1]).toMatchObject({ k: "MEP", v: "$ 1.200" });
     expect(JSON.stringify(divisas.sections)).toContain("Si el dólar sube");
     expect(renderReportHtml(divisas)).toContain("No es una recomendación");
+    const mercado = await buildReport(ws, "mercado", period);
+    expect(mercado.title).toBe("Mercado y tu cartera");
+    expect(renderReportHtml(mercado)).toContain("no son una recomendación");
     const proyectos = await buildReport(ws, "proyectos", period);
     expect(JSON.stringify(proyectos.sections)).toContain("(atrasado)");
   });
@@ -97,6 +100,7 @@ describe("Informes para imprimir", () => {
     await expect(buildReport({ ...ws, role: "member" }, "ventas", p)).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(buildReport({ ...ws, role: "admin" }, "inversiones", p)).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(buildReport({ ...ws, role: "admin" }, "vida", p)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(buildReport({ ...ws, role: "admin" }, "mercado", p)).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(buildReport({ ...ws, role: "member" }, "divisas", p)).rejects.toMatchObject({ code: "FORBIDDEN" });
     expect((await buildReport({ ...ws, role: "admin" }, "ventas", p)).title).toBe("Ventas y cobros");
     await expect(buildReport(ws, "no-existe", p)).rejects.toMatchObject({ code: "NOT_FOUND" });

@@ -21,6 +21,7 @@ export type ReportKey =
   | "facultad"
   | "repositorios"
   | "inversiones"
+  | "mercado"
   | "vida"
   | "divisas"
   | "conviene";
@@ -65,6 +66,15 @@ export const REPORTS: ReportDef[] = [
     key: "inversiones",
     title: "Inversiones",
     description: "Tu cartera hoy: cuánto vale cada activo, ganancia, distribución y el resultado del año.",
+    group: "Dinero",
+    period: "none",
+    allowed: (c) => can(c, "read", "investment"),
+  },
+  {
+    key: "mercado",
+    title: "Mercado y tu cartera (hoy)",
+    description:
+      "Termómetro de miedo y codicia, referencias, el indicador de acciones (las más fuertes, las más débiles y las tuyas) y el análisis de tu cartera con salud y dividendos.",
     group: "Dinero",
     period: "none",
     allowed: (c) => can(c, "read", "investment"),
