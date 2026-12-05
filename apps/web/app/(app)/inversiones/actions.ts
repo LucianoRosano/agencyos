@@ -3,6 +3,7 @@
 import { assertCan, type Result, validation } from "@agencyos/core";
 import { refreshInvestPrices } from "@agencyos/modules/invest/prices";
 import { addTx, createAsset, savePlan, setManualPrice, setTargets, updateAsset, updateTx } from "@agencyos/modules/invest/service";
+import { refreshMarketHistory } from "@agencyos/modules/market/jobs";
 import { hitRateLimit } from "@agencyos/modules/shared/rate-limit";
 import { moveToTrash, restoreFromTrash } from "@agencyos/modules/trash/service";
 import { run } from "@/lib/action";
@@ -33,4 +34,15 @@ export const refreshPricesAction = async () =>
     const r = await refreshInvestPrices({ workspaceId: ctx.workspaceId });
     if (r.skipped) throw validation("Los precios automáticos están desactivados en este servidor.");
     return r;
+  });
+
+/** Baja ahora el historial del mercado (normalmente lo hace el worker cada mañana). */
+export const refreshMarketAction = async () =>
+  run(async (ctx) => {
+    assertCan(ctx, "update", "investment");
+    const { ok } = await hitRateLimit(`market-refresh:${ctx.workspaceId}`, { name: "market-refresh", max: 1, windowSec: 300 });
+    if (!ok) throw validation("El mercado se actualizó hace un momento. Probá en unos minutos.");
+    const r = await refreshMarketHistory();
+    if (r.skipped) throw validation("Los datos automáticos del mercado están desactivados en este servidor.");
+    return { symbols: r.symbols, errors: r.errors.length };
   });

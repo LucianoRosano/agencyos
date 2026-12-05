@@ -25,7 +25,6 @@ import {
   unarchiveProjectAction,
 } from "../../actions";
 
-
 export function ProjectMenu({ id, name, status, archived }: { id: string; name: string; status: string; archived: boolean }) {
   const { exec } = useAction();
   const router = useRouter();

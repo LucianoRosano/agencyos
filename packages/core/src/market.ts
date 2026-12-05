@@ -374,6 +374,7 @@ export function stockSignal(series: Bar[], bench?: Bar[] | null): StockSignal {
       text: `Se mueve ${fmtPct(vol, false)} al año: ${vol < 0.25 ? "tranquila" : vol < 0.4 ? "normal para una acción" : vol < 0.6 ? "movida" : "muy movida"}.`,
     });
   }
+  for (const p of parts) p.points = Math.round(p.points * 10) / 10;
   const got = parts.reduce((a, p) => a + p.points, 0);
   const max = parts.reduce((a, p) => a + p.max, 0);
   const score = max >= 40 ? Math.round((got / max) * 100) : null;
@@ -381,10 +382,12 @@ export function stockSignal(series: Bar[], bench?: Bar[] | null): StockSignal {
   const why = [...parts].sort((a, b) => b.points / b.max - a.points / a.max);
   const best = why[0];
   const worst = why.at(-1);
+  // «RSI» queda en mayúsculas; el resto de las etiquetas va en minúscula dentro de la frase.
+  const low = (t: string) => t.replace(/^\p{Lu}(?!\p{Lu})/u, (c) => c.toLowerCase());
   const summary =
     score === null
       ? empty.summary
-      : `${SIGNAL_LABEL[level]}: ${best ? `${best.label.toLowerCase()} a favor` : ""}${worst && worst !== best && worst.points / worst.max < 0.5 ? `, ${worst.label.toLowerCase()} en contra` : ""}${cross === "dorado" ? ". Cruce dorado reciente" : cross === "muerte" ? ". Cruce de la muerte reciente" : ""}.`;
+      : `${SIGNAL_LABEL[level]}: ${best ? `${low(best.label)} a favor` : ""}${worst && worst !== best && worst.points / worst.max < 0.5 ? `, ${low(worst.label)} en contra` : ""}${cross === "dorado" ? ". Cruce dorado reciente" : cross === "muerte" ? ". Cruce de la muerte reciente" : ""}.`;
 
   return {
     score,

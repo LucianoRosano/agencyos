@@ -3,8 +3,11 @@ import type { ReactNode } from "react";
 
 export const INVEST_TABS = [
   { key: "resumen", label: "Cartera", href: "/inversiones" },
+  { key: "mercado", label: "Mercado", href: "/inversiones/mercado" },
+  { key: "analisis", label: "Análisis", href: "/inversiones/analisis" },
   { key: "operaciones", label: "Operaciones", href: "/inversiones/operaciones" },
   { key: "estudiar", label: "Estudiar", href: "/inversiones/estudiar" },
+  { key: "simulador", label: "Simulador", href: "/inversiones/simulador" },
   { key: "informe", label: "Informe anual", href: "/inversiones/informe" },
 ] as const;
 

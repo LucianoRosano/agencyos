@@ -1,4 +1,5 @@
 /** Gráficos SVG propios, sin dependencias (docs/03). Siempre con alternativa textual. */
+import { useId } from "react";
 import { cn } from "./lib/cn";
 
 /**
@@ -88,6 +89,7 @@ export function PriceLine({
   lines = [],
   format,
   label,
+  mainLabel = "Precio",
   className,
 }: {
   points: { day: string; value: number }[];
@@ -96,8 +98,11 @@ export function PriceLine({
   lines?: { label: string; values: (number | null)[]; color: string; dashed?: boolean }[];
   format: (v: number) => string;
   label: string;
+  /** Nombre de la línea principal en la leyenda (por defecto «Precio»). */
+  mainLabel?: string;
   className?: string;
 }) {
+  const gid = `pl-fill-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   if (points.length < 2) return null;
   const extra = lines.flatMap((l) => l.values.filter((v): v is number => v !== null && Number.isFinite(v)));
   const vals = [...points.map((p) => p.value), ...refs.map((r) => r.value), ...extra];
@@ -135,7 +140,7 @@ export function PriceLine({
       <div className="relative h-44 w-full md:h-52">
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible" role="img" aria-label={label}>
           <defs>
-            <linearGradient id="pl-fill" x1="0" x2="0" y1="0" y2="1">
+            <linearGradient id={gid} x1="0" x2="0" y1="0" y2="1">
               <stop offset="0" stopColor={stroke} stopOpacity="0.16" />
               <stop offset="1" stopColor={stroke} stopOpacity="0" />
             </linearGradient>
@@ -153,7 +158,7 @@ export function PriceLine({
               vectorEffect="non-scaling-stroke"
             />
           ))}
-          <path d={area} fill="url(#pl-fill)" />
+          <path d={area} fill={`url(#${gid})`} />
           {lines.map((l) => (
             <path
               key={l.label}
@@ -186,7 +191,7 @@ export function PriceLine({
         <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-text-muted">
           <li className="flex items-center gap-1.5">
             <span aria-hidden className="inline-block h-0.5 w-4 rounded" style={{ background: stroke }} />
-            Precio
+            {mainLabel}
           </li>
           {lines.map((l) => (
             <li key={l.label} className="flex items-center gap-1.5">
@@ -232,5 +237,51 @@ export function AllocationBars({
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * Medidor de media luna de 0 a 100 (por ejemplo, miedo y codicia): cinco tramos de color, una marca en el valor y
+ * el número grande al centro. El texto (`caption`) siempre acompaña al color.
+ */
+export function Gauge({ value, caption, label, className }: { value: number | null; caption: string; label: string; className?: string }) {
+  const R = 80;
+  const cx = 100;
+  const cy = 92;
+  const pt = (v: number) => {
+    const a = Math.PI * (1 - v / 100);
+    return [cx + R * Math.cos(a), cy - R * Math.sin(a)] as const;
+  };
+  const arc = (from: number, to: number) => {
+    const [x1, y1] = pt(from);
+    const [x2, y2] = pt(to);
+    return `M${x1.toFixed(2)} ${y1.toFixed(2)}A${R} ${R} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+  };
+  const segments: [number, number, string][] = [
+    [0, 24, "var(--danger)"],
+    [25, 44, "var(--warning)"],
+    [45, 55, "var(--text-faint)"],
+    [56, 75, "color-mix(in oklab, var(--success) 65%, transparent)"],
+    [76, 100, "var(--success)"],
+  ];
+  const marker = value === null ? null : pt(Math.max(0, Math.min(100, value)));
+  return (
+    <figure className={cn("flex flex-col items-center", className)}>
+      <svg
+        viewBox="0 0 200 108"
+        className="w-full max-w-[220px]"
+        role="img"
+        aria-label={`${label}: ${value === null ? "sin datos" : `${Math.round(value)} de 100`}, ${caption}`}
+      >
+        {segments.map(([a, b, c]) => (
+          <path key={a} d={arc(a, b)} fill="none" stroke={c} strokeWidth={12} strokeLinecap="butt" opacity={0.9} />
+        ))}
+        {marker ? <circle cx={marker[0]} cy={marker[1]} r={9} fill="var(--surface)" stroke="var(--text)" strokeWidth={3} /> : null}
+        <text x={cx} y={cy - 8} textAnchor="middle" className="fill-[var(--text)] font-semibold" style={{ fontSize: 34, fontVariantNumeric: "tabular-nums" }}>
+          {value === null ? "—" : Math.round(value)}
+        </text>
+      </svg>
+      <figcaption className="-mt-1 text-center text-[14px] font-medium text-text">{caption}</figcaption>
+    </figure>
   );
 }
