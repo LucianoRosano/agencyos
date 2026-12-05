@@ -28,6 +28,14 @@
 - **Passkeys**: después del primer ingreso, agregá la huella o Face ID de tu celular y de tu PC en Configuración → Seguridad.
 - **Instalá AGENCYOS en el celular** (Chrome → "Agregar a pantalla principal"): así aparece en el menú **Compartir** de cualquier app (WhatsApp, Chrome, Instagram) y lo que compartís cae en la Bandeja. El ícono muestra cuántas notificaciones tenés sin leer.
 
+### Para probar (decimoséptima vuelta: inversiones a fondo e indicador de acciones)
+- Entrá a **Inversiones → Mercado**: mirá el **termómetro** (¿miedo o codicia?) y abrí «De qué está hecho».
+- En el **Indicador de acciones**, tocá **Lo mío** y abrí la ficha de algo que tengas: leé **Por qué tiene este puntaje**.
+- En **Análisis**, cambiá el período y fijate **¿Le ganaste a la inflación y al dólar?** y el **chequeo de salud**.
+- En **Simulador**, poné una meta en dólares y los años: te dice la chance de llegar.
+- Para que el análisis sea fiel, cargá **todas tus operaciones con su fecha** (compras, ventas, dividendos) y el **broker** de cada activo.
+- La primera vez, el worker baja unos 2 años de historia (unos segundos). Si querés ya, tocá «Actualizar» en Mercado.
+
 ### Para probar (decimosexta vuelta: dólar y monedas)
 - Entrá a **Divisas** (menú Personal). Mirá **Qué conviene hoy** y **Dónde comprar USD 1.000**.
 - Si todavía no lo hiciste, cargá tus **cuentas en dólares** en Finanzas (y tus inversiones): así **Cómo te afecta a vos** y «Te toca» usan tus números.
@@ -175,6 +183,8 @@ Revisé qué ofrecen las herramientas de agencias más usadas (Teamwork, Product
 - **Cerebro:** búsqueda semántica con embeddings (modelo local o API) y OCR para PDFs escaneados (hoy se leen los que tienen texto).
 - **Sin conexión:** sumar Calendario y Facultad a la copia local; editar el título y la fecha de las tareas desde `/local`.
 - **App de escritorio con instalador** (.exe/.dmg con Tauri): gratis de armar, pero firmarla cuesta (certificado de Windows / cuenta de Apple); sin firma funciona con un aviso. La PWA instalada ya se comporta como app.
+
+- **Inversiones (próximos pasos propuestos, no hechos):** datos fundamentales (P/E, márgenes, deuda) de una fuente gratuita estable; **bonos argentinos** (TIR y paridad de AL30/GD30 con data912) y **ONs**; **fondos comunes** con el valor cuota de la CAFCI; importar operaciones desde el **resumen del broker** (CSV de IOL, Balanz, Cocos); **backtest** del indicador (qué hubiera pasado siguiéndolo); alertas por RSI o por cruce de medias de una acción que no tenés.
 
 ### Mejoras técnicas y de UX propuestas
 - **Next.js Cache Components / PPR** en Hoy y Negocio (cache por workspace con invalidación por etiqueta): baja el tiempo de servidor de cada pantalla. Pide una migración cuidadosa por la autenticación.

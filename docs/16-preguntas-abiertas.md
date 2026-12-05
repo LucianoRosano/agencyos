@@ -36,6 +36,16 @@ Claude Code debe presentarle a Luciano **solo las preguntas de la fase que va a 
 - Exportar los diseños de LibreríaOS desde Claude Design **antes del 14/12/2026**.
 - Certificado de producción de ARCA (Librería Uno): **27/10/2028**.
 
+## Preguntas y dudas abiertas (decimoséptima vuelta: inversiones a fondo, 05/12/2026)
+Todo funciona con el valor por defecto. Respondé cuando quieras.
+
+1. **Qué acciones entran en el indicador.** *Por defecto:* las 22 del panel líder, 25 de las más seguidas de EE. UU. (Apple, Microsoft, Nvidia, Mercado Libre, Vista, Globant…), Bitcoin, Ether y todo lo que tenés o seguís. ¿Querés sumar alguna (por ejemplo, del panel general o más CEDEARs)?
+2. **Cómo se miden las argentinas.** *Por defecto:* en **dólares** (precio ÷ contado con liqui) para que la inflación no las haga parecer alcistas. ¿Preferís verlas en pesos?
+3. **Aviso de cambio de tendencia.** *Por defecto:* solo cuando lo que tenés o seguís pasa de alcista a neutral/bajista o al revés, una vez por día. ¿Lo querés más sensible (cada cambio de nivel) o solo para lo que tenés?
+4. **Contra qué compararte.** *Por defecto:* S&P 500, panel líder en dólares, Bitcoin y oro. ¿Te sirve otro (Nasdaq, un plazo fijo en dólares, el MERVAL en pesos)?
+5. **Tasa sin riesgo para el Sharpe.** *Por defecto:* 4 % anual en dólares (parecido al bono del Tesoro de EE. UU.). ¿Otra?
+6. **Simulador.** *Por defecto:* perfil **moderado** (7 % anual en dólares, volatilidad 11 %), con tu cartera de hoy y tu aporte promedio del último año. ¿Preferís que arranque en otro perfil?
+
 ## Preguntas y dudas abiertas (decimosexta vuelta: Divisas, 04/12/2026)
 Todo funciona con el valor por defecto. Respondé cuando quieras.
 
