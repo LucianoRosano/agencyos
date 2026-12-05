@@ -9,6 +9,7 @@ import { investDaily } from "@agencyos/modules/invest/alerts";
 import { refreshInvestPrices } from "@agencyos/modules/invest/prices";
 import { cleanupOrphanFiles } from "@agencyos/modules/library/jobs";
 import { lifeEvening, lifeMorning } from "@agencyos/modules/life/jobs";
+import { refreshMarketHistory, refreshMarketLive } from "@agencyos/modules/market/jobs";
 import { purgeUptimeChecks, runDailyMonitoring, runUptimeChecks } from "@agencyos/modules/monitoring/jobs";
 import { awarenessDaily } from "@agencyos/modules/notifications/awareness";
 import { digests, reminderAlerts, taskTimeReminders } from "@agencyos/modules/notifications/jobs";
@@ -53,6 +54,11 @@ export const JOBS: Job[] = [
   // Inversiones: precios automáticos (CoinGecko y data912, gratis) cada 30 minutos; alertas al guardar cada precio.
   { name: "invest-prices", cron: "7,37 * * * *", run: () => refreshInvestPrices(), quiet: true },
   // Aportes periódicos que tocan hoy y fechas de revisión de cada plan (9:10).
+  // Mercado: historial de ≈ 2 años del panel líder, las acciones más seguidas de EE. UU., sectores, VIX, tasa a 10 años,
+  // Bitcoin y Ether, miedo y codicia cripto (data912, Yahoo, CoinGecko y alternative.me, gratis); completa el historial de
+  // cada activo y calcula el indicador (avisa si algo que tenés o seguís cambia de tendencia). Precio en vivo en la rueda.
+  { name: "market-history", cron: "25 8 * * *", run: () => refreshMarketHistory(), leaseMs: 15 * 60_000 },
+  { name: "market-live", cron: "12,42 12-18 * * 1-5", run: () => refreshMarketLive(), quiet: true },
   { name: "invest-daily", cron: "10 9 * * *", run: () => investDaily() },
   // Vida: cumpleaños, a quién llamar (lunes), metas para revisar y presupuesto (9:15); hábitos que faltan (20:30).
   { name: "life-morning", cron: "15 9 * * *", run: () => lifeMorning() },

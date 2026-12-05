@@ -7,7 +7,7 @@ import { getDb } from "../shared/db";
 type Asset = typeof schema.investAsset.$inferSelect;
 
 /** Las inversiones son personales: los avisos van solo a los dueños del workspace (no a los administradores). */
-async function ownerIds(workspaceId: string) {
+export async function ownerIds(workspaceId: string) {
   const rows = await getDb()
     .select({ userId: schema.membership.userId })
     .from(schema.membership)

@@ -59,7 +59,7 @@ export type AssetView = Asset & {
   plan: typeof schema.investPlan.$inferSelect | null;
 };
 
-const asTx = (t: TxRow): InvestTx => ({ id: t.id, date: t.date, kind: t.kind, quantity: t.quantity, price: t.price, fee: t.fee, amount: t.amount });
+export const asTx = (t: TxRow): InvestTx => ({ id: t.id, date: t.date, kind: t.kind, quantity: t.quantity, price: t.price, fee: t.fee, amount: t.amount });
 
 function viewOf(a: Asset, txs: TxRow[], fx: Fx, today: string, plan: AssetView["plan"]): AssetView {
   const position = computePosition(txs.map(asTx), { pricePer: a.pricePer, lastPrice: a.lastPrice });
@@ -80,7 +80,7 @@ function viewOf(a: Asset, txs: TxRow[], fx: Fx, today: string, plan: AssetView["
   };
 }
 
-async function load(ctx: Ctx, assetIds?: string[]) {
+export async function loadInvest(ctx: Ctx, assetIds?: string[]) {
   const db = getDb();
   const assets = await db
     .select()
@@ -114,7 +114,7 @@ export type PortfolioAlert = { assetId: string; symbol: string; kind: "target" |
 export async function getPortfolio(ctx: Ctx, opts: { today?: string } = {}) {
   assertCan(ctx, "read", "investment");
   const today = opts.today ?? todayAR();
-  const [{ assets, byAsset, plans }, fx, targets] = await Promise.all([load(ctx), investFx(), getTargets(ctx)]);
+  const [{ assets, byAsset, plans }, fx, targets] = await Promise.all([loadInvest(ctx), investFx(), getTargets(ctx)]);
   const views = assets.map((a) => viewOf(a, byAsset.get(a.id) ?? [], fx, today, plans.get(a.id) ?? null));
   const holdings = views.filter((v) => !v.watch && (Number(v.position.quantity) > 0 || v.txCount === 0));
   const closed = views.filter((v) => !v.watch && Number(v.position.quantity) === 0 && v.txCount > 0);
@@ -201,7 +201,7 @@ export type Portfolio = Awaited<ReturnType<typeof getPortfolio>>;
 export async function getAssetDetail(ctx: Ctx, id: string, opts: { today?: string } = {}) {
   assertCan(ctx, "read", "investment");
   const today = opts.today ?? todayAR();
-  const [{ assets, byAsset, plans }, fx] = await Promise.all([load(ctx, [id]), investFx()]);
+  const [{ assets, byAsset, plans }, fx] = await Promise.all([loadInvest(ctx, [id]), investFx()]);
   const a = assets[0];
   if (!a) return null;
   const txs = (byAsset.get(id) ?? []).sort((x, y) => y.date.localeCompare(x.date) || y.createdAt.getTime() - x.createdAt.getTime());
@@ -271,7 +271,7 @@ export async function investYears(ctx: Ctx) {
 export async function getYearReport(ctx: Ctx, year: string) {
   assertCan(ctx, "read", "investment");
   const end = `${year}-12-31`;
-  const { assets, byAsset } = await load(ctx);
+  const { assets, byAsset } = await loadInvest(ctx);
   const ids = assets.map((a) => a.id);
   const lastPrices = ids.length
     ? await getDb()
