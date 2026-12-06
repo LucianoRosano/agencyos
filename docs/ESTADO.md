@@ -1,6 +1,6 @@
 # Estado de AGENCYOS
 
-**Actualizado:** 06/12/2026 (decimonovena vuelta) · versión propuesta **v1.0.0-rc.1** · rama `claude/peaceful-faraday-j13pjv`
+**Actualizado:** 06/12/2026 (vigésima vuelta) · versión propuesta **v1.0.0-rc.1** · rama `claude/peaceful-faraday-j13pjv`
 
 Leyenda: ✅ funcionando y probado · 🟡 parcial · ⏳ falta una credencial o compra externa · ⬜ no hecho (fase posterior)
 
@@ -220,6 +220,21 @@ Tu pedido: mejorar todo lo de inversiones con lo mejor que hay en internet, para
 - ✅ **Excel completo de inversiones** (Cartera y Operaciones): cartera, operaciones con el diario, cerradas, fotos diarias, cobros y tus reglas.
 - ✅ **Resumen de la semana** los sábados 10:20 (cómo te fue sin contar aportes, ventas, cobros y ventas sin anotar).
 - ✅ MCP **`ver_diario`**, **`vivir_de_rentas`** y **`probar_cartera`** (alcance `read:investments`). Migración 0029.
+
+### Vigésima vuelta · sistema operativo de IA: Central, departamentos, comité, negocios e inteligencia (06/12/2026)
+Tu pedido («expansión integral de mi agencia de IA»), hecho sobre lo que ya existía, sin duplicar agentes ni inventar integraciones. Diseño y auditoría en `docs/20-sistema-operativo-ia.md`.
+- ✅ **Central** (`/central`, solo dueño y admin): le pedís algo en lenguaje natural y arma una **misión**: elige los agentes según el pedido (o te muestra el plan para que elijas vos), los ejecuta, junta los resultados ordenados por señal (alerta, para mirar, bien) y marca **dónde no coinciden**. Lo que necesita a una persona queda como tarea; lo que es de una sección te lleva ahí.
+- ✅ **Registro de agentes**: 8 departamentos y 45 agentes (los módulos que ya existían, motores propios sin IA ni costo y los agentes de IA), cada uno con especialidad, **nivel de autonomía 1–4**, herramientas, integraciones que necesita, estado calculado e historial. Ningún agente compra, vende, transfiere, publica ni escribe a clientes; ninguno puede cambiar sus propios permisos.
+- ✅ **Memoria compartida**: recuerdos del negocio, de un departamento, de un proyecto o temporales (con vencimiento), fijados, buscables; la Central y los agentes la consultan. Sin duplicados (mismo título y alcance → se actualiza).
+- ✅ **Oportunidades**: escáner sobre tus datos reales (clientes sin contacto, abonos, negocios con margen bajo, noticias que te afectan…) sin repetidos, más las que cargás vos; estados, potencial, riesgos y próximos pasos.
+- ✅ **Investigaciones**: reúne fuentes públicas por tema y tipo, con fecha y **confiabilidad** de cada una, contraste entre fuentes, tus conclusiones y **PDF**. La síntesis con IA aparece solo con la clave cargada.
+- ✅ **Informes diario, semanal ejecutivo y mensual** guardados (uno por período, sin duplicar), con **PDF** y aviso; los arma el worker solo.
+- ✅ **Integraciones** (qué está conectado y qué está «pendiente de configuración») y **Observabilidad** (trabajos del worker, subtareas, ejecuciones y costo de IA).
+- ✅ **Comité de inversión** (Inversiones → Comité): seis miradas (fundamental, técnica, cuantitativa, macro, riesgo y tu cartera) votan sobre un activo; coincidencias y desacuerdos, a favor y en contra, riesgos, escenarios a un año y **tamaño según tus reglas**. Historial, papelera con deshacer y PDF. Nunca opera.
+- ✅ **Mis negocios** (`/negocios`): tus emprendimientos (librería, tienda online…) con mes a mes (ventas, costo, gastos, pedidos), margen, comparación con el año anterior, competencia, proveedores, relevamiento de precios, **viabilidad** y **WooCommerce** (claves de solo lectura, guardadas cifradas, nunca vuelven al navegador; sincroniza ventas por mes).
+- ✅ **Inteligencia** (`/inteligencia`): noticias y alertas de fuentes públicas por canal (tecnología, seguridad con CVE «te afecta» según tus sitios, IA, negocios, mercados con tus temas), puntuadas por tus temas, con confiabilidad; guardar, descartar y **pasar a oportunidad**. Todo lo externo se trata como dato no confiable (sin enlaces `javascript:`, sin seguir instrucciones del texto).
+- ✅ MCP: `ver_central`, `pedir_a_la_central` (nunca dispara IA), `buscar_memoria`, `recordar`, `ver_negocios`, `ver_inteligencia`, `ver_oportunidades`, `comite_inversion`. Agentes de IA nuevos: Strategic Advisor, Growth y Tutor. Migración 0030.
+- ✅ Navegación: Central, Mis negocios e Inteligencia en el menú, el mapa, la paleta y las migas; Comité dentro de Inversiones.
 
 ### Infraestructura (lista, falta el VPS)
 - ✅ Docker Compose (producción + staging), Caddy con HTTPS automático, imágenes web/worker sin root, CI (lint, typecheck, tests, e2e, gitleaks, auditoría de dependencias), deploy a staging por push y a producción por tag con aprobación, rollback, backups cifrados con rclone + prueba de restauración, hardening del VPS, runbooks. Probado localmente con Docker; ⏳ falta ejecutarlo en el VPS real.

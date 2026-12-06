@@ -60,6 +60,8 @@ export default defineConfig({
           GITHUB_FAKE: "1",
           // Inversiones: sin precios de internet (CoinGecko/data912) en las pruebas.
           INVEST_PRICES_DISABLED: "1",
+          // Inteligencia: sin RSS/APIs públicas en las pruebas.
+          INTEL_FETCH_DISABLED: "1",
         },
       },
 });

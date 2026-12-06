@@ -1,6 +1,6 @@
 # Pendientes de Luciano
 
-**Actualizado:** 04/12/2026. Dos listas: lo que tenés que hacer vos (cuentas, compras, datos) y lo que falta del programa para una próxima pasada.
+**Actualizado:** 06/12/2026. Dos listas: lo que tenés que hacer vos (cuentas, compras, datos) y lo que falta del programa para una próxima pasada.
 
 ## A. Lo que tenés que hacer vos
 
@@ -27,6 +27,15 @@
 - **Portal de clientes**: con Brevo configurado, las invitaciones se mandan solas y los clientes pueden entrar con "Recibir enlace por email". Sin Brevo, copiá el enlace de invitación (Configuración → Usuarios) y mandalo por WhatsApp. Para compartir archivos con un cliente, en la ficha del archivo activá "Compartir con el cliente" (el archivo tiene que estar vinculado al cliente o a un proyecto suyo).
 - **Passkeys**: después del primer ingreso, agregá la huella o Face ID de tu celular y de tu PC en Configuración → Seguridad.
 - **Instalá AGENCYOS en el celular** (Chrome → "Agregar a pantalla principal"): así aparece en el menú **Compartir** de cualquier app (WhatsApp, Chrome, Instagram) y lo que compartís cae en la Bandeja. El ícono muestra cuántas notificaciones tenés sin leer.
+
+### Para probar (vigésima vuelta: Central, negocios, inteligencia y comité)
+- Entrá a **Central** y pedile algo como «¿Cómo vienen las finanzas este mes y qué conviene priorizar?». Mirá quién intervino, dónde no coinciden y las tareas que dejó.
+- En **Central → Memoria**, cargá 3 o 4 reglas tuyas (márgenes mínimos, clientes con trato especial, cosas que no querés hacer): las misiones las tienen en cuenta.
+- En **Mis negocios**, cargá la librería y la tienda con los últimos meses (o conectá WooCommerce con claves de **solo lectura**). Completá la viabilidad.
+- En **Inteligencia**, cargá tus temas y palabras y tocá «Actualizar». Lo que te sirva, pasalo a oportunidad.
+- En **Inversiones → Comité**, convocalo sobre un activo tuyo y leé dónde no coinciden.
+- En **Central → Informes**, generá el diario y descargá el PDF. Desde mañana se generan solos.
+- Para que participen los **agentes de IA**, cargá la API key de Anthropic en `/ia` con un tope mensual (sin clave, todo funciona con motores propios y sin costo).
 
 ### Para probar (decimonovena vuelta: vivir de las inversiones y copias de seguridad)
 - **Configuración → Datos → Copias de seguridad**: tocá «Hacer una copia ahora» y descargala con tu contraseña. Guardá una en tu PC de vez en cuando (además de las automáticas de cada noche).

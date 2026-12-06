@@ -36,6 +36,15 @@ Claude Code debe presentarle a Luciano **solo las preguntas de la fase que va a 
 - Exportar los diseños de LibreríaOS desde Claude Design **antes del 14/12/2026**.
 - Certificado de producción de ARCA (Librería Uno): **27/10/2028**.
 
+## Preguntas y dudas abiertas (vigésima vuelta: Central, departamentos e inteligencia, 06/12/2026)
+Todo funciona con el valor por defecto. Respondé cuando quieras.
+
+1. **Clave de IA.** *Por defecto:* la Central usa solo motores propios (sin costo). Con la API key de Anthropic cargada (en `/ia`), los agentes de IA participan en las misiones y aparece la síntesis de investigaciones, siempre con tu tope mensual. ¿Querés cargarla y con qué tope?
+2. **Tus negocios.** ¿Qué emprendimientos cargo como «Mis negocios» (por ejemplo, la librería y la tienda online)? Si tienen WooCommerce, hacen falta claves **de solo lectura** (WooCommerce → Ajustes → Avanzado → REST API).
+3. **Temas de Inteligencia.** *Por defecto:* sin temas propios (mercados vacío; tecnología, seguridad, IA y negocios con fuentes generales). ¿Qué palabras y temas querés seguir (rubros, competidores, tecnologías, activos)?
+4. **Hora de los informes.** *Por defecto:* diario 8:20, semanal el lunes 8:30 y mensual el día 1 a las 8:40. ¿Otro horario?
+5. **OpenAI, Gemini, ARCA y otras integraciones** quedan «pendientes de configuración» y no se muestran como activas. ¿Cuáles querés de verdad (y para qué)? Así no se suma nada que no vayas a usar.
+
 ## Preguntas y dudas abiertas (decimonovena vuelta: inversiones para vivir de rentas y copias, 06/12/2026)
 Todo funciona con el valor por defecto. Respondé cuando quieras.
 
