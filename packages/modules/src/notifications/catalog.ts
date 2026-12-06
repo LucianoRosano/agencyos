@@ -15,6 +15,7 @@ export type NotifyGroup =
   | "Vida"
   | "Facultad"
   | "Repositorios"
+  | "Central"
   | "Agente y Claude"
   | "Seguridad";
 
@@ -74,6 +75,8 @@ export const NOTIFY_EVENTS: { type: string; label: string; group: NotifyGroup; p
   { type: "objetivo.pregunta", label: "El agente te hace una pregunta", group: "Agente y Claude", priority: "normal" },
   { type: "objetivo.plan_propuesto", label: "El agente propuso un plan", group: "Agente y Claude", priority: "normal" },
   { type: "objetivo.aprobacion_pedida", label: "El agente pide aprobación para un paso", group: "Agente y Claude", priority: "normal" },
+  { type: "central.informe", label: "Informe diario, semanal ejecutivo o mensual de la Central", group: "Central", priority: "low" },
+  { type: "central.alerta", label: "Algo te afecta: vulnerabilidad en tu stack u oportunidad nueva", group: "Central", priority: "normal" },
   { type: "objetivo.para_revisar", label: "Un objetivo terminó y espera tu revisión", group: "Agente y Claude", priority: "normal" },
   { type: "aprobacion.solicitada", label: "Claude propone un cambio", group: "Agente y Claude", priority: "normal" },
   { type: "agente.actividad", label: "Todo lo que hace Claude por MCP", group: "Agente y Claude", priority: "low" },
