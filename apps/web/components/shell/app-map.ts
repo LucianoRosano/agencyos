@@ -8,6 +8,27 @@ export const APP_MAP: Record<string, { what: string; inside: string[] }> = {
     inside: ["Tareas de hoy y vencidas", "Agenda", "Plata por cobrar y pagar", "Metas del mes", "Seguir donde estabas"],
   },
   bandeja: { what: "Todo lo que capturaste al pasar, para ordenar después.", inside: ["Ideas", "Gastos rápidos", "Links", "Notas sueltas"] },
+  central: {
+    what: "Tu agencia de IA: le pedís algo y reparte el trabajo entre los agentes, junta los resultados y marca contradicciones.",
+    inside: [
+      "Misiones",
+      "Agentes por departamento",
+      "Memoria compartida y personal",
+      "Oportunidades",
+      "Investigaciones",
+      "Informes diario, semanal y mensual",
+      "Integraciones",
+      "Observabilidad",
+    ],
+  },
+  negocios: {
+    what: "Tus negocios propios e ideas: resultados por mes, competencia, proveedores y viabilidad.",
+    inside: ["Ventas, costos y margen", "Precios de la competencia", "Proveedores más baratos", "Estudio de viabilidad", "WooCommerce"],
+  },
+  inteligencia: {
+    what: "Noticias y alertas con fuente y fecha, ordenadas por lo que te importa.",
+    inside: ["Mundo", "Argentina", "Tecnología e IA", "Startups", "Ciberseguridad", "Importación", "Tus temas"],
+  },
   negocio: { what: "Cómo va el negocio en números.", inside: ["Ingresos y gastos del mes", "Metas del mes", "Clientes nuevos", "Embudo de ventas"] },
   clientes: {
     what: "Tus clientes, contactos y oportunidades de venta.",
@@ -39,7 +60,14 @@ export const APP_MAP: Record<string, { what: string; inside: string[] }> = {
   biblioteca: { what: "Archivos, logos, kits de marca y plantillas reutilizables.", inside: ["Carpetas", "Versiones", "Kits de marca"] },
   inversiones: {
     what: "Tu cartera: cripto, acciones, ETFs, bonos y su plan.",
-    inside: ["Cartera", "Operaciones", "Estudiar una cripto, acción o ETF (por qué sube o baja)", "Plan de cada activo", "Informe anual para el contador"],
+    inside: [
+      "Cartera",
+      "Operaciones",
+      "Estudiar una cripto, acción o ETF (por qué sube o baja)",
+      "Comité de inversión",
+      "Plan de cada activo",
+      "Informe anual para el contador",
+    ],
   },
   divisas: {
     what: "Dólar oficial, MEP, blue, CCL, tarjeta y cripto, euro y otras monedas: qué pasa, qué conviene y cómo te afecta.",
@@ -78,6 +106,13 @@ export const APP_MAP: Record<string, { what: string; inside: string[] }> = {
 
 /** Otras pantallas que no están en el menú pero conviene encontrar. */
 export const EXTRA_PAGES = [
+  { href: "/central/misiones", label: "Misiones de la Central", what: "Lo que le pediste a la Central y qué respondió cada agente." },
+  { href: "/central/memoria", label: "Memoria de la Central", what: "Reglas, preferencias y datos que los agentes tienen que recordar." },
+  { href: "/central/oportunidades", label: "Oportunidades", what: "Ideas de negocio, producto o inversión para evaluar, detectadas en tus datos." },
+  { href: "/central/investigaciones", label: "Investigaciones", what: "Un tema investigado con fuentes públicas por área, contrastadas." },
+  { href: "/central/informes", label: "Informes de la Central", what: "Informe diario, semanal ejecutivo y mensual, con PDF." },
+  { href: "/central/observabilidad", label: "Observabilidad", what: "Trabajos programados, errores y costo de la IA." },
+  { href: "/inversiones/comite", label: "Comité de inversión", what: "Seis miradas votan sobre un activo. Nunca opera." },
   { href: "/notificaciones", label: "Notificaciones", what: "Todos tus avisos, para leer y archivar." },
   { href: "/configuracion/notificaciones", label: "Qué avisos me llegan", what: "Elegí por tipo: campana, celular o email, y horario de silencio." },
   { href: "/configuracion", label: "Configuración", what: "Tu cuenta, la marca, seguridad y el espacio de trabajo." },
