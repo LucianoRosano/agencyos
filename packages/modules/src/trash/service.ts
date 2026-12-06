@@ -47,6 +47,7 @@ const RESOURCE: Partial<Record<EntityType, Resource>> = {
   person: "life",
   budget: "life",
   fx_alert: "fx",
+  strategy: "investment",
 };
 
 // biome-ignore lint/suspicious/noExplicitAny: acceso genérico a columnas comunes

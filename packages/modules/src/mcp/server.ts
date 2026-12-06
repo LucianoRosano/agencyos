@@ -16,6 +16,8 @@ import {
   THERMO_LABEL,
 } from "@agencyos/core";
 import { audit, recordEvent } from "@agencyos/core/events";
+import { ACTION_LABEL, nameOf, type Rules, rulesProblem, TEMPLATES } from "@agencyos/core/strategy";
+import { VERDICT_LABEL } from "@agencyos/core/strategy-lab";
 import { schema } from "@agencyos/db";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { and, desc, eq } from "drizzle-orm";
@@ -54,6 +56,8 @@ import { generatePlan } from "../repos/service";
 import { listRetainers, retainerMrr } from "../retainers/service";
 import { globalSearch } from "../search/service";
 import { getDb, scoped } from "../shared/db";
+import { defaultCostPct, normalizeSymbol, SYMBOL_RE, symbolLabel } from "../strategy/data";
+import { analyzeRules, strategyHome } from "../strategy/queries";
 import { capacityAhead } from "../tasks/capacity";
 import { listTasks } from "../tasks/queries";
 import { createTask, setTaskStatus, updateTask } from "../tasks/service";
@@ -453,6 +457,98 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
         dividendos: { cobrados_12m_usd: r2(x.dividends.receivedUsd), estimado_anual_usd: r2(x.dividends.estimatedUsd) },
         enlace: "/inversiones/analisis",
         aviso: "Análisis con datos públicos y tus operaciones; no es una recomendación.",
+      };
+    }),
+  );
+
+  server.registerTool(
+    "ver_estrategias",
+    {
+      title: "Ver las estrategias del laboratorio",
+      description:
+        "Estrategias de compra y venta guardadas por el dueño en el Laboratorio de estrategias: activo, reglas en palabras, nota de confianza (0 a 100) y veredicto, métricas de la prueba y qué dicen con el último cierre (comprar, vender, mantener o esperar). Solo lectura y solo con el alcance read:investments. Son reglas probadas con el pasado, no recomendaciones.",
+      inputSchema: {},
+    },
+    wrap("ver_estrategias", async () => {
+      const h = await strategyHome(ctx);
+      const pc = (f: number | null | undefined) => (f === null || f === undefined ? null : Math.round(f * 1000) / 10);
+      return {
+        estrategias: h.strategies.map((s) => ({
+          nombre: s.name,
+          activo: s.symbolLabel,
+          la_seguis: s.following,
+          nota: s.snapshot?.score ?? null,
+          veredicto: s.snapshot?.verdict ? VERDICT_LABEL[s.snapshot.verdict] : null,
+          rendimiento_anual_pct: pc(s.snapshot?.cagr),
+          peor_caida_pct: pc(s.snapshot?.maxDrawdown),
+          comprar_y_quedarse_anual_pct: pc(s.snapshot?.buyHold.cagr),
+          hoy: s.signal ? { dia: s.signal.day, dice: ACTION_LABEL[s.signal.action] } : null,
+          enlace: `/inversiones/estrategias/${s.id}`,
+        })),
+        plantillas: TEMPLATES.map((t) => ({ clave: t.key, nombre: t.name, idea: t.text })),
+        aviso: "Reglas probadas con precios pasados; no son recomendaciones.",
+      };
+    }),
+  );
+
+  server.registerTool(
+    "probar_estrategia",
+    {
+      title: "Probar una estrategia con el pasado",
+      description:
+        "Prueba unas reglas de compra y venta sobre un activo (`simbolo`: us:SPY, ar:GGAL, cg:BTC…) con los cierres guardados: rendimiento, peor caída, operaciones, contra comprar y quedarse, y las pruebas de robustez (datos que no vio, walk-forward, parámetros vecinos, Monte Carlo, contra el azar, doble de costos, otros activos) con una nota de 0 a 100. Usá `plantilla` (clave de ver_estrategias) o `reglas` (JSON con entry, exit, stop, target, trail, maxDays). No guarda nada. Solo con el alcance read:investments.",
+      inputSchema: {
+        simbolo: z.string().max(20),
+        plantilla: z.string().max(40).optional(),
+        reglas: z.string().max(4000).optional(),
+        costo_pct: z.number().min(0).max(5).optional(),
+        en_pesos: z.boolean().optional(),
+      },
+    },
+    wrap("probar_estrategia", async (a: { simbolo: string; plantilla?: string; reglas?: string; costo_pct?: number; en_pesos?: boolean }) => {
+      const symbol = normalizeSymbol(a.simbolo);
+      if (!SYMBOL_RE.test(symbol)) return { error: "Símbolo inválido: usá us:SPY, ar:GGAL o cg:BTC." };
+      let rules: unknown = a.plantilla ? TEMPLATES.find((t) => t.key === a.plantilla)?.rules : undefined;
+      if (!rules && a.reglas) {
+        try {
+          rules = JSON.parse(a.reglas);
+        } catch {
+          return { error: "Las reglas no son un JSON válido." };
+        }
+      }
+      if (!rules) return { error: "Pasá una plantilla o unas reglas." };
+      const problem = rulesProblem(rules);
+      if (problem) return { error: problem };
+      const r = rules as Rules;
+      const x = await analyzeRules(ctx, {
+        symbol,
+        unit: a.en_pesos ? "ARS" : "USD",
+        rules: r,
+        costPct: a.costo_pct ?? defaultCostPct(symbol),
+        name: nameOf(r),
+      });
+      if (!x.ok) return { error: x.reason };
+      const pc = (f: number | null | undefined) => (f === null || f === undefined ? null : Math.round(f * 1000) / 10);
+      return {
+        nombre: nameOf(r),
+        activo: symbolLabel(symbol),
+        medido_en: x.unit,
+        reglas: x.words,
+        desde: x.metrics.from,
+        hasta: x.metrics.to,
+        rendimiento_total_pct: pc(x.metrics.totalReturn),
+        rendimiento_anual_pct: pc(x.metrics.cagr),
+        peor_caida_pct: pc(x.metrics.maxDrawdown),
+        operaciones: x.metrics.trades,
+        ganadoras_pct: pc(x.metrics.winRate),
+        tiempo_comprado_pct: pc(x.metrics.exposure),
+        comprar_y_quedarse: { anual_pct: pc(x.metrics.buyHold.cagr), peor_caida_pct: pc(x.metrics.buyHold.maxDrawdown) },
+        nota: x.robustness.score,
+        veredicto: VERDICT_LABEL[x.robustness.verdict],
+        pruebas: x.robustness.tests.map((t) => ({ prueba: t.label, resultado: t.status, detalle: t.text })),
+        advertencias: x.robustness.warnings,
+        hoy: { dia: x.today.day, dice: ACTION_LABEL[x.today.action] },
+        aviso: "Probado con precios pasados; no es una recomendación.",
       };
     }),
   );

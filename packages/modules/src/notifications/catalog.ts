@@ -56,6 +56,7 @@ export const NOTIFY_EVENTS: { type: string; label: string; group: NotifyGroup; p
   { type: "inversion.oportunidad", label: "Algo que seguís bajó al precio que esperabas", group: "Inversiones", priority: "normal" },
   { type: "inversion.movimiento", label: "Movimiento fuerte del día (cripto ±10 %, resto ±7 %)", group: "Inversiones", priority: "low" },
   { type: "inversion.senal", label: "El indicador de algo que tenés o seguís cambia de tendencia", group: "Inversiones", priority: "normal" },
+  { type: "estrategia.senal", label: "Una estrategia que seguís dice comprar o vender", group: "Inversiones", priority: "normal" },
   { type: "inversion.aporte", label: "Toca un aporte periódico", group: "Inversiones", priority: "normal" },
   { type: "inversion.revision_plan", label: "Fecha de revisión de un plan", group: "Inversiones", priority: "normal" },
   { type: "divisas.alerta", label: "Tus alertas de dólar y monedas (cuando se cumplen)", group: "Divisas", priority: "normal" },

@@ -209,6 +209,37 @@ describe("servidor MCP · fechas escritas y abonos", () => {
       expect(an.periodo).toBe("Desde el inicio");
       expect(an.salud.puntaje).toBeGreaterThan(0);
       expect(an.exposicion.moneda[0].clave).toBe("Dólar");
+
+      // Laboratorio de estrategias: mismo alcance
+      const { addDays, todayAR } = await import("@agencyos/core");
+      const bars: { symbol: string; day: string; close: string }[] = [];
+      let p = 100;
+      for (let i = 1100; i >= 0; i--) {
+        const day = addDays(todayAR(), -i);
+        if ([0, 6].includes(new Date(`${day}T12:00:00Z`).getUTCDay())) continue;
+        p *= 1 + Math.sin(i / 40) * 0.01 + 0.0004;
+        bars.push({ symbol: "us:ZZMCP", day, close: p.toFixed(6) });
+      }
+      await getDb().delete(schema.marketBar).where(eq(schema.marketBar.symbol, "us:ZZMCP"));
+      await getDb().insert(schema.marketBar).values(bars);
+      expect((await (await connect(plain)).client.callTool({ name: "ver_estrategias", arguments: {} })).isError).toBe(true);
+      expect(
+        (await (await connect(plain)).client.callTool({ name: "probar_estrategia", arguments: { simbolo: "us:ZZMCP", plantilla: "media-200" } })).isError,
+      ).toBe(true);
+      const ve = JSON.parse(textOf(await (await connect(token)).client.callTool({ name: "ver_estrategias", arguments: {} })));
+      expect(ve.estrategias).toEqual([]);
+      expect(ve.plantillas.map((t: { clave: string }) => t.clave)).toContain("rsi-2");
+      const pr = JSON.parse(
+        textOf(await (await connect(token)).client.callTool({ name: "probar_estrategia", arguments: { simbolo: "us:ZZMCP", plantilla: "media-200" } })),
+      );
+      expect(pr.nombre).toBe("Tendencia sobre la media de 200");
+      expect(pr.nota).toBeGreaterThanOrEqual(0);
+      expect(pr.pruebas.length).toBeGreaterThan(3);
+      expect(pr.aviso).toMatch(/no es una recomendación/);
+      const prBad = JSON.parse(
+        textOf(await (await connect(token)).client.callTool({ name: "probar_estrategia", arguments: { simbolo: "us:ZZMCP", reglas: '{"entry":[]}' } })),
+      );
+      expect(prBad.error).toMatch(/al menos una condición/);
     } finally {
       delete process.env.INVEST_PRICES_DISABLED;
     }

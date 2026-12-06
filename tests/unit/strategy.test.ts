@@ -22,7 +22,7 @@ import { describe, expect, it } from "vitest";
 function series(n: number, f: (i: number) => number): Bar[] {
   const out: Bar[] = [];
   let d = Date.parse("2015-01-05T12:00:00Z");
-  for (let i = 0; out.length < n; i++) {
+  while (out.length < n) {
     const day = new Date(d);
     if (day.getUTCDay() !== 0 && day.getUTCDay() !== 6) out.push({ day: day.toISOString().slice(0, 10), close: f(out.length) });
     d += 86_400_000;

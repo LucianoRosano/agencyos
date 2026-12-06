@@ -19,6 +19,7 @@ import { issueDueRetainers } from "@agencyos/modules/retainers/service";
 import { dailySeoSchedules, processQueuedAudits } from "@agencyos/modules/seo/jobs";
 import { purgeRateLimits } from "@agencyos/modules/shared/rate-limit";
 import { generateWeeklyReports } from "@agencyos/modules/shop/report";
+import { refreshStrategySignals } from "@agencyos/modules/strategy/jobs";
 import { dailyDueDates, dispatchOutbox, purge } from "./jobs";
 
 /**
@@ -60,6 +61,9 @@ export const JOBS: Job[] = [
   { name: "market-history", cron: "25 8 * * *", run: () => refreshMarketHistory(), leaseMs: 15 * 60_000 },
   { name: "market-live", cron: "12,42 12-18 * * 1-5", run: () => refreshMarketLive(), quiet: true },
   { name: "invest-daily", cron: "10 9 * * *", run: () => investDaily() },
+  // Estrategias que seguís: qué dicen con el último cierre (después de la bolsa y a la mañana, para cripto).
+  { name: "strategy-signals", cron: "55 18 * * 1-5", run: () => refreshStrategySignals() },
+  { name: "strategy-signals-morning", cron: "50 8 * * *", run: () => refreshStrategySignals() },
   // Vida: cumpleaños, a quién llamar (lunes), metas para revisar y presupuesto (9:15); hábitos que faltan (20:30).
   { name: "life-morning", cron: "15 9 * * *", run: () => lifeMorning() },
   { name: "life-evening", cron: "30 20 * * *", run: () => lifeEvening() },
