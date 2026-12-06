@@ -38,7 +38,9 @@ export type Resource =
   /** «¿Conviene?»: evaluaciones de ventas, compras, cuotas y negocios (dueño y admin). */
   | "evaluation"
   /** Divisas: dólares, monedas, qué conviene y alertas (dueño y admin; datos públicos más tu exposición). */
-  | "fx";
+  | "fx"
+  /** Central de inteligencia: misiones, memoria, oportunidades, informes, negocios propios, inteligencia e investigaciones (dueño y admin). */
+  | "agency";
 export type Action = "read" | "create" | "update" | "delete" | "manage";
 
 /** Mapa de alcances MCP → permisos (docs/14 §3). */
@@ -83,6 +85,10 @@ const SCOPE_GRANTS: Record<string, [Resource, Action[]][]> = {
   "read:life": [["life", ["read"]]],
   /** Registrar hábitos y avances de metas desde Claude. */
   "write:life": [["life", ["update"]]],
+  /** Ver la Central: departamentos, misiones, memoria (no personal), oportunidades, negocios, inteligencia e informes. */
+  "read:agency": [["agency", ["read"]]],
+  /** Pedirle cosas a la Central (misiones con motores, sin gastar en IA), guardar memoria y oportunidades. */
+  "write:agency": [["agency", ["create", "update"]]],
 };
 
 /**
@@ -121,7 +127,7 @@ function memberCan(ctx: Ctx, action: Action, resource: Resource): boolean {
 }
 
 export const MCP_SCOPES = Object.keys(SCOPE_GRANTS);
-export const DEFAULT_MCP_SCOPES = ["read:all", "write:inbox", "write:tasks", "write:notes", "write:decisions", "propose:*", "work:goals"];
+export const DEFAULT_MCP_SCOPES = ["read:all", "write:inbox", "write:tasks", "write:notes", "write:decisions", "propose:*", "work:goals", "read:agency"];
 
 export function can(ctx: Ctx, action: Action, resource: Resource): boolean {
   if (ctx.actor.type === "agent") {

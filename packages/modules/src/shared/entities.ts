@@ -57,6 +57,14 @@ export const ENTITIES = {
   budget: { table: schema.budget, title: "amount", href: (_id: string) => `/vida/presupuesto` },
   fx_alert: { table: schema.fxAlert, title: "source", href: (_id: string) => `/divisas/alertas` },
   strategy: { table: schema.strategy, title: "name", href: (id: string) => `/inversiones/estrategias/${id}` },
+  venture: { table: schema.venture, title: "name", href: (id: string) => `/negocios/${id}` },
+  venture_contact: { table: schema.ventureContact, title: "name", href: (_id: string) => `/negocios` },
+  venture_price: { table: schema.venturePrice, title: "product", href: (_id: string) => `/negocios` },
+  agency_memory: { table: schema.agencyMemory, title: "title", href: (_id: string) => `/central/memoria` },
+  agency_opportunity: { table: schema.agencyOpportunity, title: "title", href: (id: string) => `/central/oportunidades/${id}` },
+  agency_mission: { table: schema.agencyMission, title: "title", href: (id: string) => `/central/misiones/${id}` },
+  research: { table: schema.research, title: "topic", href: (id: string) => `/central/investigaciones/${id}` },
+  invest_committee: { table: schema.investCommittee, title: "symbol", href: (id: string) => `/inversiones/comite/${id}` },
 } as const;
 
 export type EntityType = keyof typeof ENTITIES;

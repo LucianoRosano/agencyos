@@ -35,7 +35,7 @@ export const decisionEval = pgTable(
   },
   (t) => [
     index("decision_eval_ws").on(t.workspaceId),
-    check("decision_eval_kind", sql`${t.kind} in ('sale', 'purchase', 'installments', 'business')`),
+    check("decision_eval_kind", sql`${t.kind} in ('sale', 'purchase', 'installments', 'business', 'compare', 'import')`),
     check("decision_eval_currency", sql`${t.currency} in ('ARS', 'USD')`),
     check("decision_eval_choice", sql`${t.choice} in ('pending', 'yes', 'no')`),
   ],

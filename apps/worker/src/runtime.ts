@@ -6,6 +6,23 @@ import { releaseAllLeases, withLease } from "@agencyos/modules/shared/job-lease"
 import { log } from "./log";
 import type { Job } from "./registry";
 
+/** Historial consultable de cada trabajo (Central → Observabilidad). Nunca rompe el job si falla el registro. */
+async function recordJobRun(name: string, started: number, ok: boolean, error: string | null, result: unknown) {
+  try {
+    const text = result === undefined || result === null ? null : JSON.stringify(result).slice(0, 500);
+    await getPool().query("insert into job_run (id, name, started_at, ms, ok, error, result) values (gen_random_uuid(), $1, $2, $3, $4, $5, $6)", [
+      name,
+      new Date(started),
+      Date.now() - started,
+      ok,
+      error?.slice(0, 1000) ?? null,
+      text,
+    ]);
+  } catch (e) {
+    log.warn({ err: String(e) }, "no se pudo registrar la ejecución del job");
+  }
+}
+
 /**
  * Ejecución de jobs de un proceso worker (docs/SCALING.md §Worker):
  * - Jobs `exclusive` (por defecto todos los programados): lease en `job_lease` → nunca dos workers a la vez.
@@ -46,9 +63,11 @@ export class WorkerRuntime {
         return { skipped: "otro worker" };
       }
       if (!job.quiet) log.info({ job: job.name, ms: Date.now() - started, result: JSON.stringify(r.result) }, "job ok");
+      if (!job.quiet) await recordJobRun(job.name, started, true, null, r.result);
       return r.result;
     } catch (e) {
       log.error({ job: job.name, ms: Date.now() - started, err: e instanceof Error ? e.message : String(e) }, "job falló");
+      await recordJobRun(job.name, started, false, e instanceof Error ? e.message : String(e), null);
       throw e;
     }
   }

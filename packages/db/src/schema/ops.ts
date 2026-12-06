@@ -1,5 +1,5 @@
-import { integer, pgTable, primaryKey, text } from "drizzle-orm/pg-core";
-import { tz } from "./_common";
+import { boolean, index, integer, pgTable, primaryKey, text } from "drizzle-orm/pg-core";
+import { pk, tz } from "./_common";
 
 /**
  * Tablas de operación de la plataforma (no de negocio): sin workspace_id. Migración 0005 (docs/SCALING.md).
@@ -23,6 +23,21 @@ export const jobLease = pgTable("job_lease", {
   acquiredAt: tz("acquired_at").notNull().defaultNow(),
   expiresAt: tz("expires_at").notNull(),
 });
+
+/** Cada ejecución de un trabajo del worker (observabilidad; se purga a los 30 días). Migración 0030. */
+export const jobRun = pgTable(
+  "job_run",
+  {
+    id: pk(),
+    name: text("name").notNull(),
+    startedAt: tz("started_at").notNull().defaultNow(),
+    ms: integer("ms").notNull().default(0),
+    ok: boolean("ok").notNull(),
+    error: text("error"),
+    result: text("result"),
+  },
+  (t) => [index("job_run_name").on(t.name, t.startedAt), index("job_run_started").on(t.startedAt)],
+);
 
 /** Latido de cada proceso worker (para /api/health y /api/metrics). */
 export const workerHeartbeat = pgTable("worker_heartbeat", {

@@ -48,6 +48,14 @@ const RESOURCE: Partial<Record<EntityType, Resource>> = {
   budget: "life",
   fx_alert: "fx",
   strategy: "investment",
+  venture: "agency",
+  venture_contact: "agency",
+  venture_price: "agency",
+  agency_memory: "agency",
+  agency_opportunity: "agency",
+  agency_mission: "agency",
+  research: "agency",
+  invest_committee: "investment",
 };
 
 // biome-ignore lint/suspicious/noExplicitAny: acceso genérico a columnas comunes

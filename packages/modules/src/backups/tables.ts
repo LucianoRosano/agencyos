@@ -42,6 +42,9 @@ const PERSONAL: Record<string, Resource> = {
   strategy_signal: "investment",
   fx_alert: "fx",
   decision_eval: "evaluation",
+  invest_committee: "investment",
+  // La memoria puede tener notas personales: solo la exporta el dueño.
+  agency_memory: "life",
 };
 
 export type BackupTable = { name: string; table: PgTable; scope: "workspace" | "shop" };
