@@ -15,6 +15,7 @@ type SP = Record<string, string | undefined>;
 
 const pct = (v: number | null | undefined, d = 1) =>
   v === null || v === undefined ? "—" : `${(v * 100).toLocaleString("es-AR", { maximumFractionDigits: d })} %`;
+const spct = (v: number | null | undefined, d = 0) => (v === null || v === undefined ? "—" : `${v > 0 ? "+" : ""}${pct(v, d)}`);
 const num = (v: string | undefined, def: number, min: number, max: number) => {
   if (v === undefined || v.trim() === "") return def;
   const n = Number(normalizeArNumber(v));
@@ -22,7 +23,7 @@ const num = (v: string | undefined, def: number, min: number, max: number) => {
 };
 const show = (n: number) => n.toLocaleString("es-AR", { maximumFractionDigits: 2 });
 const YEARS = [
-  { key: "", label: "Toda la historia en común" },
+  { key: "", label: "Toda la historia" },
   { key: "3", label: "Últimos 3 años" },
   { key: "5", label: "Últimos 5 años" },
   { key: "10", label: "Últimos 10 años" },
@@ -205,13 +206,9 @@ function Result({ r }: { r: PortfolioTest }) {
     ["Rendimiento por año", pct(s.cagr), pct(b?.cagr)],
     ["Cuánto se mueve (volatilidad)", pct(s.vol, 0), pct(b?.vol, 0)],
     ["Peor caída desde un máximo", pct(s.maxDrawdown, 0), pct(b?.maxDrawdown, 0)],
-    [
-      "Peor año",
-      s.worstYear ? `${pct(s.worstYear.pct, 0)} (${s.worstYear.year})` : "—",
-      b?.worstYear ? `${pct(b.worstYear.pct, 0)} (${b.worstYear.year})` : "—",
-    ],
-    ["Mejor año", s.bestYear ? `${pct(s.bestYear.pct, 0)} (${s.bestYear.year})` : "—", b?.bestYear ? `${pct(b.bestYear.pct, 0)} (${b.bestYear.year})` : "—"],
-    ["Peores 12 meses seguidos", pct(s.worst12m, 0), pct(b?.worst12m, 0)],
+    ["Peor año", s.worstYear ? `${spct(s.worstYear.pct)} (${s.worstYear.year})` : "—", b?.worstYear ? `${spct(b.worstYear.pct)} (${b.worstYear.year})` : "—"],
+    ["Mejor año", s.bestYear ? `${spct(s.bestYear.pct)} (${s.bestYear.year})` : "—", b?.bestYear ? `${spct(b.bestYear.pct)} (${b.bestYear.year})` : "—"],
+    ["Peores 12 meses seguidos", spct(s.worst12m), spct(b?.worst12m)],
     [
       "Rendimiento por riesgo (Sharpe)",
       s.sharpe === null ? "—" : s.sharpe.toFixed(2).replace(".", ","),
@@ -279,11 +276,12 @@ function Result({ r }: { r: PortfolioTest }) {
         </BlockCard>
         <BlockCard icon={<Layers />} title="Quién pone el riesgo">
           <p className="mb-3 text-[13px] text-text-muted">
-            Lo que pesa cada activo en la plata no es lo mismo que en el riesgo: uno volátil con poco peso puede mover toda la cartera.
+            Al lado de cada activo, cuánto pesa en la plata; la barra, cuánto pesa en el riesgo. No es lo mismo: uno volátil con poco peso puede mover toda la
+            cartera.
           </p>
           <HBars
             data={r.labels.map((l, i) => ({
-              label: `${l} (${pct(r.weights[i], 0)} de la plata)`,
+              label: `${l} · ${pct(r.weights[i], 0)}`,
               value: (r.riskShare[i] ?? 0) * 100,
               display: `${pct(r.riskShare[i], 0)} del riesgo`,
             }))}
@@ -331,7 +329,7 @@ function Result({ r }: { r: PortfolioTest }) {
       ) : null}
 
       <BlockCard icon={<CalendarRange />} title="Año por año" className="mt-5">
-        <HBars data={r.stats.byYear.map((y) => ({ label: y.year, value: Math.abs(y.pct) * 100, display: pct(y.pct, 1) }))} color="var(--accent)" />
+        <HBars data={r.stats.byYear.map((y) => ({ label: y.year, value: Math.abs(y.pct) * 100, display: spct(y.pct, 1) }))} color="var(--accent)" />
         <p className="mt-2 text-[12px] text-text-muted">
           El largo de la barra es el tamaño del movimiento; el signo dice si subió o bajó. El primer y el último año pueden estar incompletos.
         </p>
