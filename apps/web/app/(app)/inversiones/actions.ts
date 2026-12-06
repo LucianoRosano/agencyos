@@ -1,6 +1,7 @@
 "use server";
 
 import { assertCan, type Result, validation } from "@agencyos/core";
+import { convokeCommittee } from "@agencyos/modules/invest/committee";
 import { setPlanning } from "@agencyos/modules/invest/planning";
 import { refreshInvestPrices } from "@agencyos/modules/invest/prices";
 import { addTx, createAsset, savePlan, setManualPrice, setTargets, updateAsset, updateTx } from "@agencyos/modules/invest/service";
@@ -50,3 +51,15 @@ export const refreshMarketAction = async () =>
     if (r.skipped) throw validation("Los datos automáticos del mercado están desactivados en este servidor.");
     return { symbols: r.symbols, errors: r.errors.length };
   });
+
+/** Comité de inversión: junta las seis miradas y guarda el informe. Nunca opera. */
+export const convokeCommitteeAction = async (_: S, fd: FormData) =>
+  run(async (ctx) => {
+    assertCan(ctx, "create", "investment");
+    const { ok } = await hitRateLimit(`committee:${ctx.workspaceId}`, { name: "committee", max: 6, windowSec: 60 });
+    if (!ok) throw validation("Demasiadas reuniones seguidas. Probá en un minuto.");
+    const r = await convokeCommittee(ctx, obj(fd));
+    return { id: r.id as string };
+  });
+export const deleteCommitteeAction = async (id: string) => run((ctx) => moveToTrash(ctx, "invest_committee", id));
+export const restoreCommitteeAction = async (id: string) => run((ctx) => restoreFromTrash(ctx, "invest_committee", id));

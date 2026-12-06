@@ -8,6 +8,7 @@ export const INVEST_TABS = [
   { key: "operaciones", label: "Operaciones", href: "/inversiones/operaciones" },
   { key: "diario", label: "Diario y riesgo", href: "/inversiones/diario" },
   { key: "estudiar", label: "Estudiar", href: "/inversiones/estudiar" },
+  { key: "comite", label: "Comité", href: "/inversiones/comite" },
   { key: "estrategias", label: "Estrategias", href: "/inversiones/estrategias" },
   { key: "simulador", label: "Simulador", href: "/inversiones/simulador" },
   { key: "rentas", label: "Vivir de rentas", href: "/inversiones/rentas" },
