@@ -41,7 +41,7 @@ export default async function InvestigacionPage({ params }: { params: Promise<{ 
         {!ai.configured && d.total ? (
           <p className="text-[12px] text-text-faint">
             La síntesis automática necesita la clave de IA (
-            <Link href="/ia/configuracion" className="text-accent hover:underline">
+            <Link href="/ia/configuracion" className="text-accent underline underline-offset-2">
               configurar
             </Link>
             ). Mientras tanto, escribí tus conclusiones abajo.
@@ -68,7 +68,7 @@ export default async function InvestigacionPage({ params }: { params: Promise<{ 
             ) : (
               <p className="text-[14px] text-text-muted">
                 {d.run.status === "queued" || d.run.status === "running" ? "En curso: recargá en un rato." : "No se pudo completar."}{" "}
-                <Link href={`/ia/ejecuciones/${d.run.id}`} className="text-accent hover:underline">
+                <Link href={`/ia/ejecuciones/${d.run.id}`} className="text-accent underline underline-offset-2">
                   Ver la ejecución
                 </Link>
               </p>

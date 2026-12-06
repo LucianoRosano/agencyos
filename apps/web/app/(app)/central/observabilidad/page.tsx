@@ -78,7 +78,7 @@ export default async function ObservabilidadPage() {
           </BlockCard>
         ) : null}
 
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
           <BlockCard icon={<Bot />} title="Agentes de IA">
             {o.runs.length ? (
               <ul className="flex flex-col divide-y divide-border">

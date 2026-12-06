@@ -56,7 +56,7 @@ export default async function OportunidadPage({ params }: { params: Promise<{ id
         <div className="flex flex-wrap items-center gap-2 text-[13px] text-text-muted">
           <Badge tone={o.potential >= 4 ? "success" : "info"}>Potencial {o.potential}/5</Badge>
           {o.ventureName ? (
-            <Link href={`/negocios/${o.ventureId}`} className="text-accent hover:underline">
+            <Link href={`/negocios/${o.ventureId}`} className="text-accent underline underline-offset-2">
               {o.ventureName}
             </Link>
           ) : null}
@@ -86,7 +86,7 @@ export default async function OportunidadPage({ params }: { params: Promise<{ id
       <div className="flex flex-col gap-3">
         <Block title="Qué es" text={o.description} />
         <Block title="Por qué podría funcionar" text={o.rationale} />
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-2 [&>*]:min-w-0">
           <Block title="Riesgos" text={o.risks} />
           <Block title="Costo estimado" text={o.costEstimate} />
         </div>

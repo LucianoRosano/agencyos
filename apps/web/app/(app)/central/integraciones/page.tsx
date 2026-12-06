@@ -37,7 +37,7 @@ export default async function IntegracionesPage() {
             <h2 id={`cat-${c}`} className="text-[17px] font-semibold">
               {CATEGORY[c]}
             </h2>
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid gap-3 md:grid-cols-2 [&>*]:min-w-0">
               {list
                 .filter((i) => i.category === c)
                 .map((i) => (
@@ -54,7 +54,7 @@ export default async function IntegracionesPage() {
                       <span>Costo: {i.cost}</span>
                       {i.lastOkAt ? <span>Último uso bien: {dateTime(i.lastOkAt)}</span> : null}
                       {i.href ? (
-                        <Link href={i.href} className="text-accent hover:underline">
+                        <Link href={i.href} className="text-accent underline underline-offset-2">
                           Abrir
                         </Link>
                       ) : null}

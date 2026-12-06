@@ -45,12 +45,12 @@ export default async function NegocioPage({ params }: { params: Promise<{ id: st
         {v.description ? <p className="text-[14px] text-text-muted">{v.description}</p> : null}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
           {v.website ? (
-            <a href={v.website} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+            <a href={v.website} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2">
               {v.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
             </a>
           ) : null}
           {d.shop ? (
-            <Link href="/comercios" className="text-accent hover:underline">
+            <Link href="/comercios" className="text-accent underline underline-offset-2">
               Comercio: {d.shop.name}
             </Link>
           ) : null}
@@ -239,7 +239,7 @@ export default async function NegocioPage({ params }: { params: Promise<{ id: st
               {v.wooError ? <p className="text-[13px] text-danger">Último error: {v.wooError}</p> : null}
               <WooActions ventureId={v.id} />
               {d.woo ? (
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
                   <div className="flex flex-col gap-2">
                     <SectionLabel>Más vendidos (30 días)</SectionLabel>
                     {d.woo.top.length ? (
@@ -286,7 +286,7 @@ export default async function NegocioPage({ params }: { params: Promise<{ id: st
           )}
         </BlockCard>
 
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
           <BlockCard icon={<Swords />} title="Competencia" action={<ContactSheet ventureId={v.id} kind="competitor" />}>
             {d.gaps.length ? (
               <ul className="flex flex-col divide-y divide-border">
@@ -343,7 +343,7 @@ export default async function NegocioPage({ params }: { params: Promise<{ id: st
           action={contactOpts.length ? <PriceSheet ventureId={v.id} contacts={contactOpts} /> : null}
         >
           {d.contacts.length ? (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
               <ul className="flex flex-col divide-y divide-border">
                 {d.contacts.map((c) => (
                   <li key={c.id} className="flex items-center justify-between gap-2 py-1.5 text-[13px]">

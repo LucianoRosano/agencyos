@@ -58,7 +58,7 @@ export default async function OportunidadesPage({ searchParams }: { searchParams
         ))}
       </nav>
       {rows.length ? (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-2 [&>*]:min-w-0">
           {rows.map((o) => (
             <Card key={o.id} className="flex flex-col gap-2 p-4">
               <div className="flex flex-wrap items-center gap-2">

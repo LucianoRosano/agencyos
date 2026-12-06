@@ -77,7 +77,7 @@ export default async function MemoriaPage({ searchParams }: { searchParams: Prom
       </div>
 
       {mem.rows.length ? (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-2 [&>*]:min-w-0">
           {mem.rows.map((m) => (
             <Card key={m.id} id={m.id} className={`flex flex-col gap-2 p-4 ${sp.id === m.id ? "ring-2 ring-accent" : ""}`}>
               <div className="flex flex-wrap items-center gap-2">

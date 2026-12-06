@@ -46,7 +46,7 @@ export default async function AgentePage({ params }: { params: Promise<{ key: st
           {a.reuses ? <p className="text-[13px] text-text-muted">Reutiliza: {a.reuses}</p> : null}
         </Card>
 
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-5 md:grid-cols-2 [&>*]:min-w-0">
           <BlockCard icon={<ShieldCheck />} title="Autonomía y permisos">
             <p className="text-[14px] font-medium">
               Nivel {a.autonomy}: {AUTONOMY_LABEL[a.autonomy]}

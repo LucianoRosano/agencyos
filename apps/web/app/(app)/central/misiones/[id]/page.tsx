@@ -68,12 +68,12 @@ export default async function MisionPage({ params }: { params: Promise<{ id: str
                   <span className="flex shrink-0 flex-wrap items-center gap-2 text-[12px]">
                     <span className="text-text-muted">{STATUS_TEXT[t.status] ?? t.status}</span>
                     {t.runId ? (
-                      <Link href={`/ia/ejecuciones/${t.runId}`} className="text-accent hover:underline">
+                      <Link href={`/ia/ejecuciones/${t.runId}`} className="text-accent underline underline-offset-2">
                         Ver ejecución
                       </Link>
                     ) : null}
                     {t.taskId ? (
-                      <Link href={`/tareas/${t.taskId}`} className="text-accent hover:underline">
+                      <Link href={`/tareas/${t.taskId}`} className="text-accent underline underline-offset-2">
                         Ver tarea
                       </Link>
                     ) : null}

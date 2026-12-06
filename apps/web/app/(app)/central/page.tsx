@@ -58,7 +58,7 @@ export default async function CentralPage() {
           </Stat>
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
           <BlockCard
             icon={<FileText />}
             title="Informe de hoy"
@@ -182,7 +182,7 @@ export default async function CentralPage() {
         <p className="text-[12px] text-text-faint">
           Memoria compartida: {memoryTotal} recuerdo{memoryTotal === 1 ? "" : "s"} · {o.daily ? `último informe ${formatDate(o.daily.period)}` : "sin informes"}{" "}
           ·{" "}
-          <Link href="/central/memoria" className="text-accent hover:underline">
+          <Link href="/central/memoria" className="text-accent underline underline-offset-2">
             ver memoria
           </Link>
         </p>
