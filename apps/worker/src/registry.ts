@@ -1,3 +1,8 @@
+import { purgeExpiredMemory } from "@agencyos/modules/agency/memory";
+import { refreshQueuedMissions } from "@agencyos/modules/agency/missions";
+import { scanAllOpportunities } from "@agencyos/modules/agency/opportunities";
+import { purgeJobRuns } from "@agencyos/modules/agency/queries";
+import { generateAllReports } from "@agencyos/modules/agency/reports";
 import { processAgentRuns } from "@agencyos/modules/ai/jobs";
 import { automationsTick } from "@agencyos/modules/automations/jobs";
 import { dailyBackups } from "@agencyos/modules/backups/service";
@@ -11,6 +16,7 @@ import { refreshInvestPrices } from "@agencyos/modules/invest/prices";
 import { dailySnapshots } from "@agencyos/modules/invest/snapshots";
 import { weeklyInvestSummaries } from "@agencyos/modules/invest/weekly";
 import { cleanupOrphanFiles } from "@agencyos/modules/library/jobs";
+import { refreshAllIntel } from "@agencyos/modules/intel/service";
 import { lifeEvening, lifeMorning } from "@agencyos/modules/life/jobs";
 import { refreshMarketHistory, refreshMarketLive } from "@agencyos/modules/market/jobs";
 import { purgeUptimeChecks, runDailyMonitoring, runUptimeChecks } from "@agencyos/modules/monitoring/jobs";
@@ -23,6 +29,7 @@ import { dailySeoSchedules, processQueuedAudits } from "@agencyos/modules/seo/jo
 import { purgeRateLimits } from "@agencyos/modules/shared/rate-limit";
 import { generateWeeklyReports } from "@agencyos/modules/shop/report";
 import { refreshStrategySignals } from "@agencyos/modules/strategy/jobs";
+import { syncAllWoo } from "@agencyos/modules/ventures/service";
 import { dailyDueDates, dispatchOutbox, purge } from "./jobs";
 
 /**
@@ -90,5 +97,15 @@ export const JOBS: Job[] = [
   { name: "brain-index", cron: "* * * * *", run: () => indexPending({ limit: 40 }), quiet: true, leaseMs: 2 * 60_000 },
   { name: "repos-execute-plans", cron: "* * * * *", run: () => reposExecutePlans(), quiet: true },
   { name: "repos-daily-sync", cron: "0 4 * * *", run: () => reposDailySync() },
+  // Central de inteligencia (docs/20): fuentes públicas, tiendas, oportunidades, informes y limpieza.
+  { name: "intel-refresh", cron: "5 7,15 * * *", run: () => refreshAllIntel(), leaseMs: 15 * 60_000 },
+  { name: "ventures-woo-sync", cron: "30 6 * * *", run: () => syncAllWoo(), leaseMs: 15 * 60_000 },
+  { name: "opportunities-scan", cron: "50 7 * * *", run: () => scanAllOpportunities() },
+  { name: "central-daily-report", cron: "20 8 * * *", run: () => generateAllReports("daily"), leaseMs: 10 * 60_000 },
+  { name: "central-weekly-report", cron: "30 8 * * 1", run: () => generateAllReports("weekly"), leaseMs: 10 * 60_000 },
+  { name: "central-monthly-report", cron: "40 8 1 * *", run: () => generateAllReports("monthly"), leaseMs: 10 * 60_000 },
+  { name: "central-missions-refresh", cron: "*/2 * * * *", run: () => refreshQueuedMissions(), quiet: true },
+  { name: "memory-purge", cron: "55 4 * * *", run: () => purgeExpiredMemory() },
+  { name: "job-run-purge", cron: "5 5 * * *", run: () => purgeJobRuns() },
   { name: "ai-agent-runs", cron: "* * * * *", run: () => processAgentRuns({ maxMs: 50_000, pollMs: 3_000 }), quiet: true, leaseMs: 2 * 60_000 },
 ];
