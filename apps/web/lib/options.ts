@@ -22,3 +22,12 @@ export async function clientOpts(ctx: Ctx) {
     .orderBy(asc(schema.client.name));
   return rows.map((c) => ({ value: c.id, label: c.name }));
 }
+/** Negocios propios (Central → Negocios). */
+export async function ventureOpts(ctx: Ctx) {
+  const rows = await getDb()
+    .select({ id: schema.venture.id, name: schema.venture.name })
+    .from(schema.venture)
+    .where(scoped(schema.venture, ctx))
+    .orderBy(asc(schema.venture.name));
+  return rows.map((v) => ({ value: v.id, label: v.name }));
+}
