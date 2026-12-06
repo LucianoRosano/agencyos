@@ -15,7 +15,7 @@ import {
   toPython,
   yearlyReturns,
 } from "@agencyos/core/strategy";
-import { neighborVariants, rng, robustness, searchStrategies } from "@agencyos/core/strategy-lab";
+import { hasEdge, neighborVariants, rng, robustness, searchStrategies } from "@agencyos/core/strategy-lab";
 import { describe, expect, it } from "vitest";
 
 /** Serie de ruedas hábiles desde 2015 con la función de precio dada. */
@@ -181,5 +181,41 @@ describe("robustez y búsqueda", () => {
     expect([...sorted].sort((x, y) => y - x)).toEqual(sorted);
     const b = searchStrategies(makeSeries(trending(2000, 3)), { style: "cualquiera", risk: "baja", maxConds: 2, cost: 0.005, seed: 42, keep: 5 });
     expect(b.results.map((x) => JSON.stringify(x.rules))).toEqual(a.results.map((x) => JSON.stringify(x.rules)));
+  });
+
+  it("calibración: con precios al azar (sin nada que encontrar) casi nunca devuelve algo «confiable»", () => {
+    /** Caminata al azar con tendencia de fondo: comprar gana plata, pero ninguna regla tiene ventaja real. */
+    const walk = (seed: number, drift: number, vol: number) => {
+      const r = rng(seed);
+      let p = 100;
+      return makeSeries(
+        Array.from({ length: 2600 }, (_, i) => {
+          const g = Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r());
+          p *= Math.exp(drift + vol * g);
+          return { day: new Date(Date.UTC(2015, 0, 1) + i * 86_400_000).toISOString().slice(0, 10), close: p };
+        }),
+      );
+    };
+    let trusted = 0;
+    let runs = 0;
+    for (let k = 1; k <= 6; k++) {
+      const s = walk(k * 101, k % 2 ? 0.0004 : 0, 0.013);
+      for (const style of ["tendencia", "rebote"] as const) {
+        const res = searchStrategies(s, { style, risk: "media", maxConds: 2, cost: 0.005, seed: k });
+        runs++;
+        if (res.results.some((x) => x.robustness.verdict === "robusta" || x.robustness.verdict === "prometedora")) trusted++;
+      }
+    }
+    // Sin la corrección (pruebas sobre toda la historia y sin exigir más por mostrar varias) daba «confiable» en ~3 de cada 4.
+    expect(trusted).toBeLessThanOrEqual(2);
+    expect(runs).toBe(12);
+  });
+
+  it("ganar plata no alcanza: hay que ganarle a comprar y quedarse en rendimiento o en riesgo", () => {
+    const base = { totalReturn: 0.5, years: 5, buyHold: { totalReturn: 1, cagr: 0.15, maxDrawdown: -0.3 } };
+    expect(hasEdge({ ...base, cagr: 0.08, maxDrawdown: -0.25, retDD: 0.32 } as never)).toBe(false);
+    expect(hasEdge({ ...base, cagr: 0.1, maxDrawdown: -0.12, retDD: 0.83 } as never)).toBe(true);
+    expect(hasEdge({ ...base, cagr: 0.16, maxDrawdown: -0.4, retDD: 0.4 } as never)).toBe(true);
+    expect(hasEdge({ ...base, cagr: -0.01, maxDrawdown: -0.05, retDD: -0.2 } as never)).toBe(false);
   });
 });

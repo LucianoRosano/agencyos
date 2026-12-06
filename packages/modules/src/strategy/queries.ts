@@ -11,12 +11,12 @@ import {
   toPython,
   yearlyReturns,
 } from "@agencyos/core/strategy";
-import { robustness } from "@agencyos/core/strategy-lab";
+import { robustness, TEST_SEED } from "@agencyos/core/strategy-lab";
 import { schema } from "@agencyos/db";
 import { and, asc, desc, eq, gte } from "drizzle-orm";
 import { getDb, scoped } from "../shared/db";
 import { loadStrategySeries, peersOf, symbolLabel } from "./data";
-import { MIN_BARS, type SearchResult, type SignalSnapshot, type StrategySnapshot } from "./service";
+import { MIN_BARS, type SearchResult, type SignalSnapshot, type StrategySnapshot, trialsFor } from "./service";
 
 /** Inicio del laboratorio: tus estrategias (con qué dicen hoy) y las últimas búsquedas. */
 export async function strategyHome(ctx: Ctx) {
@@ -97,7 +97,7 @@ export async function searchDetail(ctx: Ctx, id: string) {
  * Todo lo de una prueba para mostrar: métricas, nota con cada prueba, curva contra comprar y quedarse, años,
  * operaciones, qué dice hoy y el código para TradingView y Python. Se calcula con los datos de hoy.
  */
-export async function analyzeRules(ctx: Ctx, input: { symbol: string; unit: "USD" | "ARS"; rules: Rules; costPct: number; name: string }) {
+export async function analyzeRules(ctx: Ctx, input: { symbol: string; unit: "USD" | "ARS"; rules: Rules; costPct: number; name: string; origin?: string }) {
   assertCan(ctx, "read", "investment");
   if (rulesProblem(input.rules)) return { ok: false as const, reason: rulesProblem(input.rules) as string };
   const l = await loadStrategySeries(input.symbol, input.unit);
@@ -105,7 +105,7 @@ export async function analyzeRules(ctx: Ctx, input: { symbol: string; unit: "USD
   const cost = input.costPct / 100;
   const bt = backtest(l.s, input.rules, { cost });
   const others = await peersOf(input.symbol, l.unit);
-  const rob = robustness(l.s, input.rules, { cost, seed: 7, others });
+  const rob = robustness(l.s, input.rules, { cost, seed: TEST_SEED, others, trials: trialsFor(input.origin ?? "manual") });
   return {
     ok: true as const,
     unit: l.unit,
@@ -132,7 +132,7 @@ export async function strategyDetail(ctx: Ctx, id: string) {
   const rules = s.rules as unknown as Rules;
   const unit = s.unit === "ARS" ? "ARS" : "USD";
   const [analysis, signals] = await Promise.all([
-    analyzeRules(ctx, { symbol: s.symbol, unit, rules, costPct: Number(s.costPct), name: s.name }),
+    analyzeRules(ctx, { symbol: s.symbol, unit, rules, costPct: Number(s.costPct), name: s.name, origin: s.origin }),
     getDb()
       .select()
       .from(schema.strategySignal)

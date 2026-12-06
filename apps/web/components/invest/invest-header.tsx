@@ -7,6 +7,7 @@ export const INVEST_TABS = [
   { key: "analisis", label: "Análisis", href: "/inversiones/analisis" },
   { key: "operaciones", label: "Operaciones", href: "/inversiones/operaciones" },
   { key: "estudiar", label: "Estudiar", href: "/inversiones/estudiar" },
+  { key: "estrategias", label: "Estrategias", href: "/inversiones/estrategias" },
   { key: "simulador", label: "Simulador", href: "/inversiones/simulador" },
   { key: "informe", label: "Informe anual", href: "/inversiones/informe" },
 ] as const;

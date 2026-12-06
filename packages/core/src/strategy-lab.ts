@@ -438,7 +438,7 @@ export type Robustness = {
   monteCarlo: { probLoss: number; p5Return: number; p50Return: number; p95Drawdown: number } | null;
   random: { pValue: number; runs: number } | null;
   neighbors: { total: number; profitable: number; medianRetDD: number | null };
-  walkForward: { efficiency: number | null; oosReturn: number; windows: number } | null;
+  walkForward: { efficiency: number | null; oosReturn: number; windows: number; beatsNoSkill: boolean } | null;
   others: { key: string; label: string; totalReturn: number; buyHold: number }[];
 };
 
@@ -456,6 +456,7 @@ export const VERDICT_TEXT: Record<Robustness["verdict"], string> = {
 };
 
 const pct = (f: number) => `${(f * 100).toLocaleString("es-AR", { maximumFractionDigits: 1 })} %`;
+const pctInt = (f: number) => `${(f * 100).toLocaleString("es-AR", { maximumFractionDigits: f < 0.1 ? 1 : 0 })} %`;
 const median = (xs: number[]) => {
   if (!xs.length) return null;
   const s = [...xs].sort((a, b) => a - b);
@@ -513,7 +514,27 @@ function randomBenchmark(s: PriceSeries, from: number, to: number, trades: numbe
   return { pValue: beats / runs, runs };
 }
 
-export function robustness(s: PriceSeries, x: Rules, o: { cost: number; seed: number; isShare?: number; others?: OtherSeries[] }): Robustness {
+/**
+ * ¿Aporta algo frente a no hacer nada inteligente? En un mercado que sube a la larga casi cualquier regla que compra
+ * gana plata, así que «ganó» no alcanza: tiene que ganarle a comprar y quedarse, o rendir más por cada punto de caída.
+ */
+export function hasEdge(m: Metrics): boolean {
+  if (m.cagr <= 0) return false;
+  const bh = m.buyHold;
+  if (bh.cagr <= 0 || m.cagr >= bh.cagr) return true;
+  const bhRD = bh.maxDrawdown < 0 ? bh.cagr / Math.abs(bh.maxDrawdown) : Number.POSITIVE_INFINITY;
+  return (m.retDD ?? 0) >= bhRD;
+}
+
+/**
+ * `trials`: cuántas candidatas se compararon contra los mismos datos nuevos (en una búsqueda, las que se muestran).
+ * Entre muchas, alguna sale bien por casualidad: por eso la prueba contra el azar exige más evidencia (Bonferroni).
+ */
+export function robustness(s: PriceSeries, x: Rules, o: { cost: number; seed: number; isShare?: number; others?: OtherSeries[]; trials?: number }): Robustness {
+  const trials = Math.max(1, o.trials ?? 1);
+  const pOk = 0.05 / trials;
+  const pMid = 0.1 / trials;
+  const pFair = 0.2 / trials;
   const r = rng(o.seed ^ 0x9e3779b9);
   const isShare = o.isShare ?? 0.7;
   const isEnd = Math.floor(s.c.length * isShare);
@@ -522,7 +543,11 @@ export function robustness(s: PriceSeries, x: Rules, o: { cost: number; seed: nu
   const isBt = backtest(s, x, { cost: o.cost, to: isEnd });
   const im = metricsOf(s, isBt);
   const oosOk = isEnd + 40 < s.c.length - 1;
-  const om = oosOk ? metricsOf(s, backtest(s, x, { cost: o.cost, from: Math.max(isEnd, rulesLookback(x)) })) : null;
+  // Todas las pruebas de «¿aporta algo?» se miden con los datos que la búsqueda no vio (si los hay).
+  const oosFrom = Math.max(isEnd, rulesLookback(x));
+  const oosBt = oosOk ? backtest(s, x, { cost: o.cost, from: oosFrom }) : null;
+  const om = oosBt ? metricsOf(s, oosBt) : null;
+  const testFrom = (v: Rules) => (oosOk ? Math.max(isEnd, rulesLookback(v)) : undefined);
   const tests: TestResult[] = [];
 
   // 1. Datos que no vio
@@ -536,54 +561,57 @@ export function robustness(s: PriceSeries, x: Rules, o: { cost: number; seed: nu
       text: "No hay historia suficiente para separar una parte.",
     });
   else {
-    const good = om.totalReturn > 0 && (im.cagr <= 0 || om.cagr >= im.cagr * 0.4);
+    const kept = im.cagr <= 0 || om.cagr >= im.cagr * 0.4;
+    const edge = hasEdge(om);
+    const good = edge && kept;
+    const fair = !good && om.totalReturn > 0 && (edge || kept);
     tests.push({
       key: "oos",
       label: "Con datos que no vio",
-      status: good ? "ok" : om.totalReturn > 0 ? "regular" : "mal",
-      points: good ? 25 : om.totalReturn > 0 ? 12 : 0,
+      status: good ? "ok" : fair ? "regular" : "mal",
+      points: good ? 25 : fair ? 12 : 0,
       max: 25,
-      text: `En el ${pct(1 - isShare)} más reciente (desde ${om.from.split("-").reverse().join("/")}), que no se usó para armarla, ${om.totalReturn >= 0 ? "ganó" : "perdió"} ${pct(Math.abs(om.totalReturn))} (${pct(om.cagr)} por año, contra ${pct(im.cagr)} en la parte de búsqueda).`,
+      text: `En el ${pct(1 - isShare)} más reciente (desde ${om.from.split("-").reverse().join("/")}), que no se usó para armarla, ${om.totalReturn >= 0 ? "ganó" : "perdió"} ${pct(Math.abs(om.totalReturn))} (${pct(om.cagr)} por año, contra ${pct(im.cagr)} en la parte de búsqueda; comprar y quedarse: ${pct(om.buyHold.cagr)} por año). ${edge ? "Le ganó a comprar y quedarse, en rendimiento o por cada punto de caída." : "No le ganó a comprar y quedarse ni en rendimiento ni en riesgo."}`,
     });
   }
 
-  // 2. Parámetros vecinos
+  // 2. Parámetros vecinos (con los datos que no vio)
   const variants = neighborVariants(x);
-  const vres = variants.map((v) => ({ v, m: metricsOf(s, backtest(s, v, { cost: o.cost })) }));
-  const profitable = vres.filter((q) => q.m.totalReturn > 0).length;
+  const vres = variants.map((v) => ({ v, m: metricsOf(s, backtest(s, v, { cost: o.cost, from: testFrom(v) })) }));
+  const profitable = vres.filter((q) => hasEdge(q.m)).length;
   const share = vres.length ? profitable / vres.length : 0;
   const medRD = median(vres.map((q) => q.m.retDD ?? 0));
   tests.push({
     key: "vecinos",
     label: "Con parámetros parecidos",
-    status: !vres.length ? "sin_datos" : share >= 0.8 ? "ok" : share >= 0.55 ? "regular" : "mal",
-    points: vres.length ? Math.round(15 * Math.max(0, (share - 0.4) / 0.6)) : 0,
+    status: !vres.length ? "sin_datos" : share >= 0.7 ? "ok" : share >= 0.45 ? "regular" : "mal",
+    points: vres.length ? Math.round(15 * Math.min(1, Math.max(0, (share - 0.3) / 0.5))) : 0,
     max: 15,
     text: vres.length
-      ? `${profitable} de ${vres.length} variantes (cambiando un número a la vez, por ejemplo 45 en vez de 50 días) también ganan. ${share >= 0.8 ? "No depende de un número exacto." : "Depende bastante de los números exactos: señal de sobreajuste."}`
+      ? `${profitable} de ${vres.length} variantes (cambiando un número a la vez, por ejemplo 40 en vez de 50 días) también le ganan a comprar y quedarse ${oosOk ? "con los datos que no vio" : ""} (en rendimiento o en riesgo). ${share >= 0.7 ? "No depende de un número exacto." : "Depende bastante de los números exactos: señal de sobreajuste."}`
       : "No tiene números para mover.",
   });
 
-  // 3. Walk-forward: en cada ventana elige la mejor variante con el pasado y la prueba con lo que sigue.
-  const lb = rulesLookback(x);
-  const span = s.c.length - 1 - lb;
+  // 3. Avanzando en el tiempo: en cada tramo de los datos que no vio, elige la mejor variante con todo lo anterior
+  //    y la opera en ese tramo sin mirar (walk-forward anclado).
+  const pool = [x, ...variants];
   let wf: Robustness["walkForward"] = null;
-  if (span > 600) {
-    const parts = 6;
-    const size = Math.floor(span / parts);
-    const pool = [x, ...variants];
+  const oosBars = s.c.length - 1 - oosFrom;
+  if (oosOk && oosBars >= 180) {
+    const parts = 3;
+    const size = Math.floor(oosBars / parts);
     let eq = 1;
     let isSum = 0;
     let oosSum = 0;
-    let windows = 0;
-    for (let k = 1; k < parts; k++) {
-      const trainEnd = lb + k * size;
-      const testEnd = k === parts - 1 ? s.c.length - 1 : lb + (k + 1) * size;
+    let expBars = 0;
+    for (let k = 0; k < parts; k++) {
+      const trainEnd = oosFrom + k * size;
+      const testEnd = k === parts - 1 ? s.c.length - 1 : oosFrom + (k + 1) * size;
       let best = x;
       let bestF = Number.NEGATIVE_INFINITY;
       let bestIs: Metrics | null = null;
       for (const v of pool) {
-        if (rulesLookback(v) >= trainEnd - 30) continue;
+        if (rulesLookback(v) >= trainEnd - 60) continue;
         const m = metricsOf(s, backtest(s, v, { cost: o.cost, to: trainEnd }));
         const f = fitness(m, v, 3);
         if (f > bestF) {
@@ -594,12 +622,17 @@ export function robustness(s: PriceSeries, x: Rules, o: { cost: number; seed: nu
       }
       const tm = metricsOf(s, backtest(s, best, { cost: o.cost, from: trainEnd, to: testEnd }));
       eq *= 1 + tm.totalReturn;
+      expBars += tm.exposure * (testEnd - trainEnd);
       isSum += bestIs?.cagr ?? 0;
       oosSum += tm.cagr;
-      windows++;
     }
-    const isAvg = isSum / windows;
-    wf = { efficiency: isAvg > 0 ? oosSum / windows / isAvg : null, oosReturn: eq - 1, windows };
+    const isAvg = isSum / parts;
+    const years = oosBars / 252;
+    const bhCagr = ((s.c[s.c.length - 1] as number) / (s.c[oosFrom] as number)) ** (1 / years) - 1;
+    const cagr = eq > 0 ? eq ** (1 / years) - 1 : -1;
+    // Sin habilidad, estar comprado una parte del tiempo rinde más o menos esa parte de comprar y quedarse.
+    const noSkill = bhCagr * (expBars / oosBars);
+    wf = { efficiency: isAvg > 0 ? oosSum / parts / isAvg : null, oosReturn: eq - 1, windows: parts, beatsNoSkill: cagr > Math.max(0, noSkill) };
   }
   if (!wf)
     tests.push({
@@ -612,14 +645,15 @@ export function robustness(s: PriceSeries, x: Rules, o: { cost: number; seed: nu
     });
   else {
     const eff = wf.efficiency ?? 0;
-    const good = wf.oosReturn > 0 && eff >= 0.5;
+    const good = wf.oosReturn > 0 && eff >= 0.5 && wf.beatsNoSkill;
+    const fair = !good && wf.oosReturn > 0 && (eff >= 0.5 || wf.beatsNoSkill);
     tests.push({
       key: "walkforward",
       label: "Avanzando en el tiempo",
-      status: good ? "ok" : wf.oosReturn > 0 ? "regular" : "mal",
-      points: good ? 20 : wf.oosReturn > 0 ? 10 : 0,
+      status: good ? "ok" : fair ? "regular" : "mal",
+      points: good ? 20 : fair ? 10 : 0,
       max: 20,
-      text: `Se repitió ${wf.windows} veces: elegir los números con el pasado y operar el período siguiente sin mirar. Juntando esos períodos ${wf.oosReturn >= 0 ? "ganó" : "perdió"} ${pct(Math.abs(wf.oosReturn))}${wf.efficiency !== null ? ` y rindió el ${Math.round(eff * 100)} % de lo que prometía el pasado` : ""}.`,
+      text: `En ${wf.windows} tramos de los datos que no vio: elegir los números con todo lo anterior y operar el tramo siguiente sin mirar. Juntando esos tramos ${wf.oosReturn >= 0 ? "ganó" : "perdió"} ${pct(Math.abs(wf.oosReturn))}${wf.efficiency !== null ? ` y rindió el ${Math.round(eff * 100)} % de lo que prometía el pasado` : ""}. ${wf.beatsNoSkill ? "Rindió más que estar comprado ese mismo tiempo sin reglas." : "No rindió más que estar comprado ese mismo tiempo sin reglas."}`,
       detail: "Walk-forward anclado con parámetros vecinos.",
     });
   }
@@ -633,8 +667,8 @@ export function robustness(s: PriceSeries, x: Rules, o: { cost: number; seed: nu
           key: "montecarlo",
           label: "Si las operaciones salían en otro orden",
           status: mc.probLoss <= 0.1 ? "ok" : mc.probLoss <= 0.25 ? "regular" : "mal",
-          points: mc.probLoss <= 0.1 ? 15 : mc.probLoss <= 0.25 ? 8 : 0,
-          max: 15,
+          points: mc.probLoss <= 0.1 ? 10 : mc.probLoss <= 0.25 ? 5 : 0,
+          max: 10,
           text: `En 600 historias posibles (mezclando el orden y salteando 1 de cada 10 operaciones) terminó perdiendo el ${Math.round(mc.probLoss * 100)} % de las veces. En el 5 % peor, la caída llegó a ${pct(Math.abs(mc.p95Drawdown))}.`,
         }
       : {
@@ -642,42 +676,43 @@ export function robustness(s: PriceSeries, x: Rules, o: { cost: number; seed: nu
           label: "Si las operaciones salían en otro orden",
           status: "sin_datos",
           points: 0,
-          max: 15,
+          max: 10,
           text: "Hacen falta al menos 5 operaciones.",
         },
   );
 
-  // 5. Contra el azar
-  const rb = randomBenchmark(s, full.from, full.to, full.trades.length, fm.avgBars ?? 1, o.cost, fm.totalReturn, r);
+  // 5. Contra el azar (con los datos que no vio)
+  const az = oosBt && om ? { bt: oosBt, m: om } : { bt: full, m: fm };
+  const rb = randomBenchmark(s, az.bt.from, az.bt.to, az.bt.trades.length, az.m.avgBars ?? 1, o.cost, az.m.totalReturn, r);
   tests.push(
     rb
       ? {
           key: "azar",
           label: "Contra comprar y vender al azar",
-          status: rb.pValue <= 0.05 ? "ok" : rb.pValue <= 0.2 ? "regular" : "mal",
-          points: rb.pValue <= 0.05 ? 15 : rb.pValue <= 0.1 ? 10 : rb.pValue <= 0.2 ? 5 : 0,
-          max: 15,
-          text: `Se probaron ${rb.runs} estrategias que compran en días al azar, la misma cantidad de veces y por el mismo tiempo. ${rb.pValue <= 0.05 ? `Solo el ${Math.round(rb.pValue * 100)} % le ganó: las reglas aportan algo.` : `El ${Math.round(rb.pValue * 100)} % le ganó: no se distingue bien del azar.`}`,
+          status: rb.pValue <= pOk ? "ok" : rb.pValue <= pFair ? "regular" : "mal",
+          points: rb.pValue <= pOk ? 20 : rb.pValue <= pMid ? 13 : rb.pValue <= pFair ? 6 : 0,
+          max: 20,
+          text: `${oosBt ? "Con los datos que no vio, se" : "Se"} probaron ${rb.runs} estrategias que compran en días al azar, la misma cantidad de veces y por el mismo tiempo. ${rb.pValue <= pOk ? `Solo el ${pctInt(rb.pValue)} le ganó: las reglas aportan algo.` : `El ${pctInt(rb.pValue)} le ganó: no se distingue bien del azar.`}${trials > 1 ? ` Como se compararon ${trials} candidatas, se exige más: que le gane al menos al ${pctInt(1 - pOk)} de las de azar.` : ""}`,
         }
       : {
           key: "azar",
           label: "Contra comprar y vender al azar",
           status: "sin_datos",
           points: 0,
-          max: 15,
-          text: "Hacen falta más operaciones o menos tiempo comprado.",
+          max: 20,
+          text: "Hacen falta más operaciones (al menos 3 en los datos que no vio) o menos tiempo comprado.",
         },
   );
 
-  // 6. Con el doble de costos
-  const dc = metricsOf(s, backtest(s, x, { cost: o.cost * 2 }));
+  // 6. Con el doble de costos (con los datos que no vio)
+  const dc = metricsOf(s, backtest(s, x, { cost: o.cost * 2, from: testFrom(x) }));
   tests.push({
     key: "costos",
     label: "Con el doble de costos",
     status: dc.totalReturn > 0 ? "ok" : "mal",
     points: dc.totalReturn > 0 ? 5 : 0,
     max: 5,
-    text: `Pagando el doble de comisiones ${dc.totalReturn >= 0 ? "gana" : "pierde"} ${pct(Math.abs(dc.totalReturn))} en total.`,
+    text: `Pagando el doble de comisiones${oosOk ? ", con los datos que no vio," : ""} ${dc.totalReturn >= 0 ? "gana" : "pierde"} ${pct(Math.abs(dc.totalReturn))} en total.`,
   });
 
   // 7. En otros activos
@@ -715,6 +750,15 @@ export function robustness(s: PriceSeries, x: Rules, o: { cost: number; seed: nu
     score = Math.min(score, 60);
     warnings.push("Hay menos de 3 años de historia: la nota no pasa de 60.");
   }
+  // Las dos pruebas decisivas: si falla con datos nuevos o no se distingue del azar, no puede ser «prometedora».
+  if (tests.find((t) => t.key === "oos")?.status === "mal") {
+    score = Math.min(score, 54);
+    warnings.push("Falló con los datos que no vio: la nota no pasa de 54 (frágil).");
+  }
+  if (rb && rb.pValue > pFair) {
+    score = Math.min(score, 54);
+    warnings.push("No se distingue de comprar en días al azar: la nota no pasa de 54 (frágil).");
+  }
   if (fm.totalReturn <= 0) {
     score = Math.min(score, 20);
     warnings.push("En todo el período perdió plata.");
@@ -737,14 +781,20 @@ export function robustness(s: PriceSeries, x: Rules, o: { cost: number; seed: nu
   };
 }
 
+/** Cuántas candidatas muestra una búsqueda (y por cuántas se corrige la nota de cada una). */
+export const SEARCH_TRIALS = 8;
+/** Semilla fija de las pruebas al azar: la misma estrategia da la misma nota en la búsqueda, al guardarla y al volver a probarla. */
+export const TEST_SEED = 7;
+
 /** Buscar y probar: devuelve las mejores ordenadas por la nota de confianza. */
 export function searchStrategies(s: PriceSeries, o: SearchOptions & { others?: OtherSeries[] }) {
   const t0 = Date.now();
   const ev = evolve(s, o);
-  const keep = o.keep ?? 8;
+  const keep = o.keep ?? SEARCH_TRIALS;
+  // Se eligen por cómo les fue en la búsqueda (sin espiar los datos nuevos) y la nota corrige por cuántas se muestran.
   const tested = ev.candidates
-    .slice(0, keep * 2)
-    .map((c) => ({ ...c, robustness: robustness(s, c.rules, { cost: o.cost, seed: o.seed, isShare: o.isShare, others: o.others }) }));
+    .slice(0, keep)
+    .map((c) => ({ ...c, robustness: robustness(s, c.rules, { cost: o.cost, seed: TEST_SEED, isShare: o.isShare, others: o.others, trials: keep }) }));
   tested.sort((a, b) => b.robustness.score - a.robustness.score || (b.robustness.full.retDD ?? 0) - (a.robustness.full.retDD ?? 0));
   return { results: tested.slice(0, keep), evaluated: ev.evaluated, isEndDay: ev.isEndDay, ms: Date.now() - t0 };
 }

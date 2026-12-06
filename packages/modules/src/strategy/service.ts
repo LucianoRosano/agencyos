@@ -1,7 +1,7 @@
 import { assertCan, type Ctx, normalizeArNumber, notFound, todayAR, validation } from "@agencyos/core";
 import { recordEvent } from "@agencyos/core/events";
 import { describeRules, nameOf, normalizeRules, type Rules, rulesProblem, type Style, TEMPLATES, todaySignal } from "@agencyos/core/strategy";
-import { type RiskLevel, type Robustness, robustness, searchStrategies } from "@agencyos/core/strategy-lab";
+import { type RiskLevel, type Robustness, robustness, SEARCH_TRIALS, searchStrategies, TEST_SEED } from "@agencyos/core/strategy-lab";
 import { schema } from "@agencyos/db";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -131,7 +131,7 @@ async function loadFor(key: string, unit: "USD" | "ARS", fetchImpl?: typeof fetc
 /** Prueba unas reglas sobre un activo con todas las pruebas de robustez (no guarda nada). */
 export async function testRules(
   ctx: Ctx,
-  input: { symbol: string; unit: "USD" | "ARS"; rules: Rules; costPct: number },
+  input: { symbol: string; unit: "USD" | "ARS"; rules: Rules; costPct: number; trials?: number },
   opts: { fetchImpl?: typeof fetch; seed?: number } = {},
 ) {
   assertCan(ctx, "read", "investment");
@@ -140,7 +140,7 @@ export async function testRules(
   const l = await loadFor(input.symbol, input.unit, opts.fetchImpl);
   const others = await peersOf(input.symbol, l.unit);
   const rules = normalizeRules(input.rules);
-  const rob = robustness(l.s, rules, { cost: input.costPct / 100, seed: opts.seed ?? 7, others });
+  const rob = robustness(l.s, rules, { cost: input.costPct / 100, seed: opts.seed ?? TEST_SEED, others, trials: input.trials });
   return { series: l, rules, robustness: rob, today: todaySignal(l.s, rules, input.costPct / 100) };
 }
 
@@ -159,7 +159,7 @@ export async function runSearch(ctx: Ctx, raw: unknown, opts: { fetchImpl?: type
     maxConds: v.maxConds,
     cost: costPct / 100,
     seed,
-    keep: 8,
+    keep: SEARCH_TRIALS,
     others,
   });
   const results = res.results.map((c) => ({
@@ -215,6 +215,9 @@ export type SearchResult = {
 
 // --- Guardar, cambiar, seguir ---
 
+/** Una estrategia que salió de una búsqueda conserva la exigencia extra (se eligió entre varias). */
+export const trialsFor = (origin: string) => (origin === "busqueda" ? SEARCH_TRIALS : 1);
+
 async function insertStrategy(
   ctx: Ctx,
   v: {
@@ -229,7 +232,7 @@ async function insertStrategy(
   },
   opts: { fetchImpl?: typeof fetch },
 ) {
-  const tested = await testRules(ctx, { symbol: v.symbol, unit: v.unit, rules: v.rules, costPct: v.costPct }, opts);
+  const tested = await testRules(ctx, { symbol: v.symbol, unit: v.unit, rules: v.rules, costPct: v.costPct, trials: trialsFor(v.origin) }, opts);
   const today = todayAR();
   return getDb().transaction(async (t) => {
     const [row] = await t
@@ -352,7 +355,17 @@ export async function updateStrategy(ctx: Ctx, id: string, raw: unknown, opts: {
   const cur = await getOwn(ctx, id);
   const costChanged = Math.abs(Number(cur.costPct) - v.costPct) > 1e-9;
   const retest = costChanged
-    ? await testRules(ctx, { symbol: cur.symbol, unit: cur.unit === "ARS" ? "ARS" : "USD", rules: cur.rules as unknown as Rules, costPct: v.costPct }, opts)
+    ? await testRules(
+        ctx,
+        {
+          symbol: cur.symbol,
+          unit: cur.unit === "ARS" ? "ARS" : "USD",
+          rules: cur.rules as unknown as Rules,
+          costPct: v.costPct,
+          trials: trialsFor(cur.origin),
+        },
+        opts,
+      )
     : null;
   return getDb().transaction(async (t) => {
     const [row] = await t
@@ -404,7 +417,13 @@ export async function retestStrategy(ctx: Ctx, id: string, opts: { fetchImpl?: t
   const cur = await getOwn(ctx, id);
   const r = await testRules(
     ctx,
-    { symbol: cur.symbol, unit: cur.unit === "ARS" ? "ARS" : "USD", rules: cur.rules as unknown as Rules, costPct: Number(cur.costPct) },
+    {
+      symbol: cur.symbol,
+      unit: cur.unit === "ARS" ? "ARS" : "USD",
+      rules: cur.rules as unknown as Rules,
+      costPct: Number(cur.costPct),
+      trials: trialsFor(cur.origin),
+    },
     opts,
   );
   return getDb().transaction(async (t) => {
