@@ -55,20 +55,20 @@ test("central: pedir una misión, recordar algo, negocios propios, inteligencia 
   // Central: resumen y una misión pedida en lenguaje natural
   await page.goto("/central");
   await expect(page.getByRole("heading", { name: "Central", level: 1 })).toBeVisible();
-  await expect(main.getByText("Pedile algo a la Central")).toBeVisible();
-  await expect(main.getByText("Departamentos")).toBeVisible();
+  await expect(main.getByText("Pedile algo a la Central", { exact: true })).toBeVisible();
+  await expect(main.getByText("Departamentos", { exact: true })).toBeVisible();
   await check(page, "central-resumen", info.project.name);
   await main.getByLabel("¿Qué necesitás?").fill(`¿Cómo vienen las finanzas este mes? (${tag})`);
   await main.getByRole("button", { name: "Pedir a la Central" }).click();
   await page.waitForURL(/\/central\/misiones\/[0-9a-f-]{36}$/);
-  await expect(main.getByText("Quién intervino")).toBeVisible();
+  await expect(main.getByText("Quién intervino", { exact: true })).toBeVisible();
   await expect(main.getByText(`«¿Cómo vienen las finanzas este mes? (${tag})»`)).toBeVisible();
   await check(page, "central-mision", info.project.name);
 
   // Memoria compartida: guardar un recuerdo y encontrarlo
   await page.goto("/central/memoria");
   await expect(page.getByRole("heading", { name: "Memoria", level: 1 })).toBeVisible();
-  await main.getByRole("button", { name: "Recordar algo" }).click();
+  await main.getByRole("button", { name: "Recordar algo" }).first().click();
   const memSheet = page.getByRole("dialog", { name: "Nuevo recuerdo" });
   await memSheet.getByLabel("Título").fill(`Margen mínimo ${tag}`);
   await memSheet.getByLabel("Qué hay que recordar").fill("No vender por debajo del 35 % de margen salvo liquidaciones.");
@@ -99,7 +99,7 @@ test("central: pedir una misión, recordar algo, negocios propios, inteligencia 
   await vSheet.getByRole("button", { name: "Agregar" }).click();
   await page.waitForURL(/\/negocios\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { name: `Librería ${tag}`, level: 1 })).toBeVisible();
-  await expect(main.getByText("Sin meses cargados")).toBeVisible();
+  await expect(main.getByText("Sin meses cargados", { exact: true })).toBeVisible();
   await main.getByRole("button", { name: "Cargar mes" }).first().click();
   const mSheet = page.getByRole("dialog", { name: "Cargar un mes" });
   await mSheet.getByLabel("Ventas").fill("1.200.000");
@@ -107,8 +107,8 @@ test("central: pedir una misión, recordar algo, negocios propios, inteligencia 
   await mSheet.getByLabel("Gastos").fill("250.000");
   await mSheet.getByRole("button", { name: "Guardar" }).click();
   await expect(page.getByText("Mes guardado")).toBeVisible();
-  await expect(main.getByText("Resultado del mes")).toBeVisible();
-  await expect(main.getByText("Sin tienda conectada")).toBeVisible();
+  await expect(main.getByText("Resultado del mes", { exact: true })).toBeVisible();
+  await expect(main.getByText("Sin tienda conectada", { exact: true })).toBeVisible();
   await check(page, "negocios-ficha", info.project.name);
 
   // Inteligencia: sin fuentes en las pruebas, pantalla vacía con explicación
@@ -120,10 +120,10 @@ test("central: pedir una misión, recordar algo, negocios propios, inteligencia 
   // Comité de inversión: convocar sobre un activo de la cartera y ver la votación
   await page.goto("/inversiones/comite");
   await expect(page.getByRole("heading", { name: "Comité de inversión", level: 1 })).toBeVisible();
-  await main.getByLabel("Activo").selectOption({ label: `${symbol} · Fondo del comité` });
+  await main.getByLabel("Activo", { exact: true }).selectOption({ label: `${symbol} · Fondo del comité` });
   await main.getByRole("button", { name: "Convocar al comité" }).click();
   await page.waitForURL(/\/inversiones\/comite\/[0-9a-f-]{36}$/, { timeout: 60_000 });
-  await expect(main.getByText("Cómo votó cada uno")).toBeVisible();
-  await expect(main.getByText("Escenarios a un año")).toBeVisible();
+  await expect(main.getByText("Cómo votó cada uno", { exact: true })).toBeVisible();
+  await expect(main.getByText("Escenarios a un año", { exact: true })).toBeVisible();
   await check(page, "inversiones-comite", info.project.name);
 });
