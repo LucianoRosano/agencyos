@@ -204,6 +204,13 @@
       "when": 1796535289245,
       "tag": "0028_estrategias",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796539257317,
+      "tag": "0029_diario_y_copias",
+      "breakpoints": true
     }
   ]
 }

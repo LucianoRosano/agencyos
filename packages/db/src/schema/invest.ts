@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, date, index, integer, numeric, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, date, index, integer, jsonb, numeric, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { baseColumns, pk, tz } from "./_common";
 
 // --- Inversiones (personales): activos, operaciones, precios y aportes periódicos ---
@@ -69,9 +69,25 @@ export const investTx = pgTable(
     /** Monto (dividendos, rentas, intereses y comisiones sueltas). */
     amount: money("amount"),
     note: text("note"),
+    // --- Diario (opcional): por qué y cómo se hizo la operación, para aprender de los resultados ---
+    /** Estrategia o «jugada» (setup): «Ruptura», «Compra en baja», «Largo plazo», o el nombre de una estrategia del laboratorio. */
+    setup: text("setup"),
+    /** Stop planeado al entrar: dónde salís si sale mal (define el riesgo, 1 R). */
+    plannedStop: qty("planned_stop"),
+    /** Objetivo planeado al entrar. */
+    plannedTarget: qty("planned_target"),
+    /** Cómo te sentías: tranquilo | confiado | ansioso | miedo | euforia | apurado | revancha. */
+    emotion: text("emotion"),
+    /** Errores marcados (claves de `JOURNAL_MISTAKES`). */
+    mistakes: text("mistakes").array().notNull().default(sql`'{}'::text[]`),
+    /** Qué tan bien seguiste tu plan: 1 (nada) a 5 (al pie de la letra). */
+    discipline: integer("discipline"),
+    /** Qué aprendiste. */
+    lesson: text("lesson"),
   },
   (t) => [
     index("invest_tx_asset").on(t.assetId, t.date),
+    check("invest_tx_discipline", sql`${t.discipline} is null or (${t.discipline} between 1 and 5)`),
     check(
       "invest_tx_values",
       sql`coalesce(${t.quantity}, 0) >= 0 and coalesce(${t.price}, 0) >= 0 and coalesce(${t.fee}, 0) >= 0 and coalesce(${t.amount}, 0) >= 0`,
@@ -111,4 +127,26 @@ export const investPlan = pgTable(
     check("invest_plan_amount", sql`${t.amount} > 0`),
     check("invest_plan_frequency", sql`${t.frequency} in ('weekly', 'biweekly', 'monthly')`),
   ],
+);
+
+/**
+ * Foto diaria de la cartera (la toma el worker cada noche): cuánto valía todo y cada posición ese día.
+ * Sirve de historial fiel (aunque después cambien precios u operaciones) y de copia de seguridad de lo invertido.
+ */
+export const investSnapshot = pgTable(
+  "invest_snapshot",
+  {
+    id: pk(),
+    workspaceId: uuid("workspace_id").notNull(),
+    day: date("day", { mode: "string" }).notNull(),
+    valueUsd: money("value_usd").notNull(),
+    costUsd: money("cost_usd").notNull(),
+    /** Dólar usado para pasar los pesos (MEP; si falta, blue u oficial). */
+    fxRate: numeric("fx_rate", { precision: 14, scale: 4 }),
+    positions: jsonb("positions")
+      .$type<{ assetId: string; symbol: string; kind: string; currency: string; quantity: string; price: string | null; valueUsd: number | null }[]>()
+      .notNull(),
+    createdAt: tz("created_at").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("invest_snapshot_ws_day").on(t.workspaceId, t.day)],
 );

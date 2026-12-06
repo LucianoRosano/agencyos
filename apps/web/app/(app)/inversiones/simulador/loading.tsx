@@ -3,7 +3,7 @@ import { BlockSkeleton, HeaderSkeleton, LoadingShell, StatsSkeleton } from "@age
 export default function Loading() {
   return (
     <LoadingShell label="Cargando el simulador" className="max-w-6xl">
-      <HeaderSkeleton actions={1} tabs={8} />
+      <HeaderSkeleton actions={1} tabs={10} />
 
       <StatsSkeleton count={4} />
       <BlockSkeleton rows={8} className="mt-5" />

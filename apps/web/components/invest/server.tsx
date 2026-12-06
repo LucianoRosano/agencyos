@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { requireCtx } from "@/lib/session";
 import { KIND_COLORS, money, signed, tone } from "./format";
-import type { TxAsset } from "./tx-sheet";
+import type { TxAsset, TxCapital, TxValues } from "./tx-sheet";
 
 /** Inversiones es personal: solo la ve el dueño del espacio. */
 export async function investCtx() {
@@ -27,6 +27,33 @@ export const txAssetOf = (v: AssetView): TxAsset => ({
   quantity: v.position.quantity,
   lastPrice: v.lastPrice,
 });
+
+/** Una operación guardada → valores del formulario (incluido el diario). */
+export const txValuesOf = (t: typeof import("@agencyos/db").schema.investTx.$inferSelect): TxValues => ({
+  id: t.id,
+  assetId: t.assetId,
+  kind: t.kind,
+  date: t.date,
+  quantity: t.quantity,
+  price: t.price,
+  fee: t.fee,
+  amount: t.amount,
+  note: t.note,
+  setup: t.setup,
+  plannedStop: t.plannedStop,
+  plannedTarget: t.plannedTarget,
+  emotion: t.emotion,
+  mistakes: t.mistakes,
+  discipline: t.discipline,
+  lesson: t.lesson,
+});
+
+/** Tu cartera y tus reglas de riesgo, para medir cada compra al cargarla. */
+export const txCapitalOf = (
+  p: { totals: { valueUsd: number }; fx: { rate: number } | null },
+  planning: { riskPct: number; maxPositionPct: number },
+  setups: string[],
+): TxCapital => ({ usd: p.totals.valueUsd, fxRate: p.fx?.rate ?? null, riskPct: planning.riskPct, maxPositionPct: planning.maxPositionPct, setups });
 
 export function Stat({ title, children, hint }: { title: string; children: ReactNode; hint?: ReactNode }) {
   return (

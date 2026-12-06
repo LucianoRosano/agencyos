@@ -21,13 +21,22 @@ function gcm(key: Buffer, data: Buffer) {
 }
 
 export function encryptSecret(plain: string): Buffer {
-  const dek = randomBytes(32);
-  const k = gcm(masterKey(), dek);
-  const d = gcm(dek, Buffer.from(plain, "utf8"));
-  return Buffer.concat([Buffer.from([VERSION]), k.iv, k.tag, k.enc, d.iv, d.tag, d.enc]);
+  return encryptBytes(Buffer.from(plain, "utf8"));
 }
 
 export function decryptSecret(blob: Buffer): string {
+  return decryptBytes(blob).toString("utf8");
+}
+
+/** Mismo sobre que los secretos, para datos binarios (copias de seguridad). */
+export function encryptBytes(data: Buffer): Buffer {
+  const dek = randomBytes(32);
+  const k = gcm(masterKey(), dek);
+  const d = gcm(dek, data);
+  return Buffer.concat([Buffer.from([VERSION]), k.iv, k.tag, k.enc, d.iv, d.tag, d.enc]);
+}
+
+export function decryptBytes(blob: Buffer): Buffer {
   if (blob[0] !== VERSION) throw new Error("Formato de secreto desconocido");
   let o = 1;
   const take = (n: number) => {
@@ -46,7 +55,7 @@ export function decryptSecret(blob: Buffer): string {
   const dek = Buffer.concat([dk.update(dekEnc), dk.final()]);
   const dd = createDecipheriv("aes-256-gcm", dek, ivD);
   dd.setAuthTag(tagD);
-  return Buffer.concat([dd.update(data), dd.final()]).toString("utf8");
+  return Buffer.concat([dd.update(data), dd.final()]);
 }
 
 /** Muestra un secreto de forma segura: "••••abcd". */

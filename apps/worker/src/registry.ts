@@ -1,5 +1,6 @@
 import { processAgentRuns } from "@agencyos/modules/ai/jobs";
 import { automationsTick } from "@agencyos/modules/automations/jobs";
+import { dailyBackups } from "@agencyos/modules/backups/service";
 import { indexPending } from "@agencyos/modules/brain/knowledge";
 import { decisionsDaily } from "@agencyos/modules/decide/service";
 import { refreshFxHistory } from "@agencyos/modules/fx/history";
@@ -7,6 +8,7 @@ import { fxAfterRefresh } from "@agencyos/modules/fx/jobs";
 import { refreshFxRates } from "@agencyos/modules/fx/service";
 import { investDaily } from "@agencyos/modules/invest/alerts";
 import { refreshInvestPrices } from "@agencyos/modules/invest/prices";
+import { dailySnapshots } from "@agencyos/modules/invest/snapshots";
 import { cleanupOrphanFiles } from "@agencyos/modules/library/jobs";
 import { lifeEvening, lifeMorning } from "@agencyos/modules/life/jobs";
 import { refreshMarketHistory, refreshMarketLive } from "@agencyos/modules/market/jobs";
@@ -42,6 +44,8 @@ export const JOBS: Job[] = [
   { name: "notify-wake", cron: "*/5 * * * *", run: async () => ({ woke: await wakeSnoozed(), flushed: await flushDeferred() }), quiet: true },
   { name: "notify-purge", cron: "50 4 * * *", run: () => purgeNotifications() },
   { name: "trash-purge", cron: "30 4 * * *", run: () => purge() },
+  // Copia de seguridad de la app (cifrada, con retención 7/4/12), antes de que la papelera purgue nada.
+  { name: "backups-daily", cron: "10 3 * * *", run: () => dailyBackups(), leaseMs: 30 * 60_000 },
   { name: "rate-limit-purge", cron: "40 4 * * *", run: () => purgeRateLimits() },
   // — módulos de la segunda vuelta: agregar debajo —
   // SaaS para comercios: reporte semanal de cada comercio (lunes 7:10).
@@ -61,6 +65,8 @@ export const JOBS: Job[] = [
   { name: "market-history", cron: "25 8 * * *", run: () => refreshMarketHistory(), leaseMs: 15 * 60_000 },
   { name: "market-live", cron: "12,42 12-18 * * 1-5", run: () => refreshMarketLive(), quiet: true },
   { name: "invest-daily", cron: "10 9 * * *", run: () => investDaily() },
+  // Foto de la cartera al cierre del día (después de la última actualización de precios de las 23:37).
+  { name: "invest-snapshot", cron: "45 23 * * *", run: () => dailySnapshots() },
   // Estrategias que seguís: qué dicen con el último cierre (después de la bolsa y a la mañana, para cripto).
   { name: "strategy-signals", cron: "55 18 * * 1-5", run: () => refreshStrategySignals() },
   { name: "strategy-signals-morning", cron: "50 8 * * *", run: () => refreshStrategySignals() },

@@ -21,6 +21,7 @@ import {
   zOptText,
 } from "@agencyos/core";
 import { recordEvent } from "@agencyos/core/events";
+import { JOURNAL_EMOTIONS, JOURNAL_MISTAKES } from "@agencyos/core/journal";
 import { schema } from "@agencyos/db";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -185,8 +186,23 @@ export const txInput = z
     fee: zOptDecimal("Comisión"),
     amount: zOptDecimal("Monto"),
     note: zOptText(500),
+    // Diario (opcional)
+    setup: zOptText(60),
+    plannedStop: zOptDecimal("Stop"),
+    plannedTarget: zOptDecimal("Objetivo"),
+    emotion: z.preprocess(blank, z.enum(JOURNAL_EMOTIONS, { error: "Elegí cómo te sentías" }).optional()),
+    mistakes: z.preprocess(
+      (v) => (v === undefined || v === null || v === "" ? [] : Array.isArray(v) ? v : [v]),
+      z.array(z.enum(JOURNAL_MISTAKES, { error: "Error desconocido" })).max(JOURNAL_MISTAKES.length),
+    ),
+    discipline: z.preprocess(blank, z.coerce.number().int().min(1, "De 1 a 5").max(5, "De 1 a 5").optional()),
+    lesson: zOptText(500),
   })
   .superRefine((v, c) => {
+    if (v.kind === "buy" && v.price !== undefined && v.plannedStop !== undefined && Number(v.plannedStop) >= Number(v.price))
+      c.addIssue({ code: "custom", path: ["plannedStop"], message: "El stop va por debajo del precio de compra" });
+    if (v.kind === "buy" && v.price !== undefined && v.plannedTarget !== undefined && Number(v.plannedTarget) <= Number(v.price))
+      c.addIssue({ code: "custom", path: ["plannedTarget"], message: "El objetivo va por arriba del precio de compra" });
     const pos = (s: string | undefined) => s !== undefined && Number(s) > 0;
     if (TX_WITH_QTY.includes(v.kind) && !pos(v.quantity))
       c.addIssue({
@@ -232,6 +248,14 @@ const txValues = (input: z.infer<typeof txInput>) => {
     fee: input.fee ?? null,
     amount: withQty ? null : (input.amount ?? null),
     note: input.note ?? null,
+    // El plan (stop, objetivo y setup) es de la compra; cómo te sentías, errores, disciplina y lección, de cualquiera.
+    setup: input.kind === "buy" || input.kind === "sell" ? (input.setup ?? null) : null,
+    plannedStop: input.kind === "buy" ? (input.plannedStop ?? null) : null,
+    plannedTarget: input.kind === "buy" ? (input.plannedTarget ?? null) : null,
+    emotion: input.emotion ?? null,
+    mistakes: input.mistakes,
+    discipline: input.discipline ?? null,
+    lesson: input.lesson ?? null,
   };
 };
 

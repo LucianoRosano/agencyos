@@ -1,6 +1,7 @@
 "use client";
 
 import { divDec, formatPrice, formatQty, fromDec, INVEST_TX_KINDS, type InvestTxKind, LP, mulDec, parseDecimalInput, toDec, todayAR } from "@agencyos/core";
+import { JOURNAL_EMOTIONS, JOURNAL_MISTAKES, JOURNAL_SETUPS, positionSize } from "@agencyos/core/journal";
 import { Button, Sheet } from "@agencyos/ui";
 import { type ReactNode, useState } from "react";
 import { addTxAction, updateTxAction } from "@/app/(app)/inversiones/actions";
@@ -19,7 +20,17 @@ export type TxValues = {
   fee: string | null;
   amount: string | null;
   note: string | null;
+  setup?: string | null;
+  plannedStop?: string | null;
+  plannedTarget?: string | null;
+  emotion?: string | null;
+  mistakes?: string[];
+  discipline?: number | null;
+  lesson?: string | null;
 };
+
+/** Para medir el riesgo de una compra contra tu cartera (valor en dólares, dólar MEP y % que aceptás arriesgar). */
+export type TxCapital = { usd: number; fxRate: number | null; riskPct: number; maxPositionPct: number; setups: string[] };
 
 const WITH_QTY: InvestTxKind[] = ["buy", "sell", "reward", "split"];
 const S = 10n ** 10n;
@@ -63,12 +74,14 @@ export function TxSheet({
   trigger,
   open: openProp,
   onOpenChange,
+  capital,
 }: {
   assets: TxAsset[];
   tx?: TxValues;
   defaultAssetId?: string;
   defaultKind?: InvestTxKind;
   budget?: string;
+  capital?: TxCapital;
   trigger?: ReactNode;
   open?: boolean;
   onOpenChange?: (v: boolean) => void;
@@ -85,7 +98,15 @@ export function TxSheet({
       trigger={trigger}
     >
       {/* El formulario se monta cada vez que se abre: arranca limpio y con el último precio. */}
-      <TxForm assets={assets} tx={tx} defaultAssetId={defaultAssetId} defaultKind={defaultKind} budget={budget} onDone={() => setOpen(false)} />
+      <TxForm
+        assets={assets}
+        tx={tx}
+        defaultAssetId={defaultAssetId}
+        defaultKind={defaultKind}
+        budget={budget}
+        capital={capital}
+        onDone={() => setOpen(false)}
+      />
     </Sheet>
   );
 }
@@ -96,6 +117,7 @@ function TxForm({
   defaultAssetId,
   defaultKind,
   budget,
+  capital,
   onDone,
 }: {
   assets: TxAsset[];
@@ -103,6 +125,7 @@ function TxForm({
   defaultAssetId?: string;
   defaultKind: InvestTxKind;
   budget?: string;
+  capital?: TxCapital;
   onDone: () => void;
 }) {
   const [assetId, setAssetId] = useState(tx?.assetId ?? defaultAssetId ?? assets[0]?.id ?? "");
@@ -112,6 +135,7 @@ function TxForm({
   const [p, setP] = useState(typed(tx?.price) || (tx ? "" : typed(asset?.lastPrice)));
   const [fee, setFee] = useState(typed(tx?.fee));
   const [amount, setAmount] = useState(typed(tx?.amount));
+  const [stop, setStop] = useState(typed(tx?.plannedStop));
   const pv = preview(kind, asset, q, p, fee, amount);
   const action = tx ? updateTxAction.bind(null, tx.id) : addTxAction;
   const withQty = WITH_QTY.includes(kind);
@@ -216,6 +240,9 @@ function TxForm({
         />
       ) : null}
       <TextAreaField label="Nota (opcional)" name="note" rows={2} maxLength={500} defaultValue={tx?.note ?? ""} placeholder="Por qué lo hiciste" />
+      {kind === "buy" || kind === "sell" ? (
+        <JournalFields kind={kind} tx={tx} asset={asset} q={q} p={p} stop={stop} setStop={setStop} setQ={setQ} capital={capital} />
+      ) : null}
       {pv ? (
         <p
           className={`rounded-[10px] border px-3 py-2 text-[13px] ${pv.bad ? "border-danger/40 text-danger" : "border-border text-text-muted"}`}
@@ -228,5 +255,161 @@ function TxForm({
         <SubmitButton>{tx ? "Guardar" : "Registrar"}</SubmitButton>
       </div>
     </ActionForm>
+  );
+}
+
+const chip = (on: boolean) =>
+  `flex min-h-11 cursor-pointer items-center rounded-[10px] border px-3 text-[14px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent md:min-h-9 md:text-[13px] ${on ? "border-accent bg-accent-soft text-text" : "border-border text-text-muted"}`;
+
+/**
+ * Plan y diario de la operación (opcional): en la compra, el stop y el objetivo (con cuánto arriesgás y el tamaño que
+ * corresponde a tu regla de riesgo), el setup y cómo te sentías; en la venta, errores, disciplina y qué aprendiste.
+ */
+function JournalFields({
+  kind,
+  tx,
+  asset,
+  q,
+  p,
+  stop,
+  setStop,
+  setQ,
+  capital,
+}: {
+  kind: "buy" | "sell";
+  tx?: TxValues;
+  asset: TxAsset | undefined;
+  q: string;
+  p: string;
+  stop: string;
+  setStop: (v: string) => void;
+  setQ: (v: string) => void;
+  capital?: TxCapital;
+}) {
+  const [mistakes, setMistakes] = useState<string[]>(tx?.mistakes ?? []);
+  const [discipline, setDiscipline] = useState<number | null>(tx?.discipline ?? null);
+  const hasJournal = Boolean(tx?.plannedStop || tx?.setup || tx?.emotion || tx?.mistakes?.length || tx?.discipline || tx?.lesson);
+  const qty = Number(parseDecimalInput(q) ?? 0);
+  const price = Number(parseDecimalInput(p) ?? 0);
+  const stopN = Number(parseDecimalInput(stop) ?? Number.NaN);
+  const per = asset?.pricePer ?? 1;
+  const toUsd = asset?.currency === "USD" ? 1 : capital?.fxRate ? 1 / capital.fxRate : null;
+  const riskMoney = kind === "buy" && qty > 0 && price > 0 && stopN >= 0 && stopN < price ? (qty * (price - stopN)) / per : null;
+  const riskPctOfCapital = riskMoney !== null && toUsd !== null && capital && capital.usd > 0 ? ((riskMoney * toUsd) / capital.usd) * 100 : null;
+  const sized =
+    kind === "buy" && capital && capital.usd > 0 && toUsd !== null && price > 0 && stopN >= 0 && stopN < price
+      ? positionSize({
+          capital: capital.usd / toUsd,
+          riskPct: capital.riskPct,
+          entry: price,
+          stop: stopN,
+          maxPositionPct: capital.maxPositionPct,
+          pricePer: per,
+        })
+      : null;
+  const cur = asset?.currency ?? "USD";
+  const suggested = sized ? Number(sized.units.toPrecision(6)) : null;
+  return (
+    <details className="rounded-[10px] border border-border" open={hasJournal}>
+      <summary className="flex min-h-11 cursor-pointer items-center px-3 text-[14px] font-medium">
+        {kind === "buy" ? "Plan y diario (opcional): stop, objetivo y por qué" : "Diario (opcional): cómo salió y qué aprendiste"}
+      </summary>
+      <div className="flex flex-col gap-3 border-t border-border p-3">
+        {kind === "buy" ? (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <TextField
+                label="Stop: si baja a… salgo"
+                name="plannedStop"
+                inputMode="decimal"
+                autoComplete="off"
+                value={stop}
+                onChange={(e) => setStop(e.target.value)}
+                placeholder="Precio de salida"
+              />
+              <TextField
+                label="Objetivo"
+                name="plannedTarget"
+                inputMode="decimal"
+                autoComplete="off"
+                defaultValue={typed(tx?.plannedTarget)}
+                placeholder="Precio de toma de ganancia"
+              />
+            </div>
+            {riskMoney !== null ? (
+              <p className="text-[13px] text-text-muted" aria-live="polite">
+                Si toca el stop perdés {formatPrice(riskMoney.toFixed(2), cur)}
+                {riskPctOfCapital !== null ? ` (${riskPctOfCapital.toLocaleString("es-AR", { maximumFractionDigits: 2 })} % de tu cartera)` : ""}. Eso es tu «1
+                R»: el resultado se mide en R.
+              </p>
+            ) : null}
+            {sized && suggested ? (
+              <p className="flex flex-wrap items-center gap-2 text-[13px] text-text-muted">
+                Con tu regla (arriesgar {capital?.riskPct.toLocaleString("es-AR")} % por operación
+                {sized.limitedBy === "tope" ? `, tope ${capital?.maxPositionPct} % por posición` : ""}): {formatQty(String(suggested))} {asset?.symbol}.
+                <Button type="button" variant="ghost" size="sm" onClick={() => setQ(String(suggested).replace(".", ","))}>
+                  Usar
+                </Button>
+              </p>
+            ) : null}
+            <TextField
+              label="Setup: qué jugada es"
+              name="setup"
+              list="journal-setups"
+              autoComplete="off"
+              maxLength={60}
+              defaultValue={tx?.setup ?? ""}
+              placeholder="Ej.: Tendencia, Compra en baja, Largo plazo"
+            />
+            <datalist id="journal-setups">
+              {[...new Set([...(capital?.setups ?? []), ...JOURNAL_SETUPS])].map((s) => (
+                <option key={s} value={s} />
+              ))}
+            </datalist>
+          </>
+        ) : null}
+        <SelectField
+          label="Cómo te sentías"
+          name="emotion"
+          defaultValue={tx?.emotion ?? ""}
+          placeholder="Elegí (opcional)"
+          options={JOURNAL_EMOTIONS.map((k) => ({ value: k, label: LP.journalEmotion[k] }))}
+        />
+        <fieldset>
+          <legend className="mb-1.5 text-[13px] font-medium text-text-muted">Errores (marcá los que hubo)</legend>
+          <div className="flex flex-wrap gap-1.5">
+            {JOURNAL_MISTAKES.map((k) => (
+              <label key={k} className={chip(mistakes.includes(k))}>
+                <input
+                  type="checkbox"
+                  name="mistakes"
+                  value={k}
+                  checked={mistakes.includes(k)}
+                  onChange={(e) => setMistakes((m) => (e.target.checked ? [...m, k] : m.filter((x) => x !== k)))}
+                  className="sr-only"
+                />
+                {LP.journalMistake[k]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        {kind === "sell" ? (
+          <>
+            <fieldset>
+              <legend className="mb-1.5 text-[13px] font-medium text-text-muted">¿Seguiste tu plan? (1 nada · 5 al pie de la letra)</legend>
+              <div className="flex flex-wrap gap-1.5">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <label key={n} className={chip(discipline === n)}>
+                    <input type="radio" name="discipline" value={n} checked={discipline === n} onChange={() => setDiscipline(n)} className="sr-only" />
+                    {n}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <TextAreaField label="Qué aprendiste" name="lesson" rows={2} maxLength={500} defaultValue={tx?.lesson ?? ""} />
+          </>
+        ) : null}
+      </div>
+    </details>
   );
 }

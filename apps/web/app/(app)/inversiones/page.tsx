@@ -1,12 +1,15 @@
-import { formatPct, formatPrice, formatQty, LP, label } from "@agencyos/core";
+import { formatDate, formatPct, formatPrice, formatQty, LP, label } from "@agencyos/core";
+import { journalSetups } from "@agencyos/modules/invest/journal";
+import { getPlanning } from "@agencyos/modules/invest/planning";
 import { getPortfolio } from "@agencyos/modules/invest/queries";
+import { snapshotChanges } from "@agencyos/modules/invest/snapshots";
 import { AllocationBars, BlockCard, Button, Card, EmptyState } from "@agencyos/ui";
 import { BellRing, Briefcase, ChartCandlestick, Eye, History, PieChart, Plus } from "lucide-react";
 import Link from "next/link";
 import { KIND_COLORS, money, signed, signedUsd, tone, usd } from "@/components/invest/format";
 import { NewAssetButton, NewTxButton, RefreshPricesButton, TargetsSheet } from "@/components/invest/invest-actions";
 import { InvestHeader } from "@/components/invest/invest-header";
-import { autoPricesAvailable, Change, HoldingCard, investCtx, KindChip, Stat, txAssetOf } from "@/components/invest/server";
+import { autoPricesAvailable, Change, HoldingCard, investCtx, KindChip, Stat, txAssetOf, txCapitalOf } from "@/components/invest/server";
 
 export const metadata = { title: "Inversiones" };
 
@@ -22,7 +25,8 @@ const ALERT_TONE: Record<string, string> = {
 
 export default async function InversionesPage() {
   const ctx = await investCtx();
-  const p = await getPortfolio(ctx);
+  const [p, planning, setups, snaps] = await Promise.all([getPortfolio(ctx), getPlanning(ctx), journalSetups(ctx), snapshotChanges(ctx)]);
+  const capital = txCapitalOf(p, planning, setups);
   const auto = autoPricesAvailable();
   const brokers = p.brokers.map((b) => b.name).filter((b) => b !== "Sin broker");
   const txAssets = [...p.holdings, ...p.closed].map(txAssetOf);
@@ -34,7 +38,7 @@ export default async function InversionesPage() {
   const actions = (
     <>
       {auto && hasAutoSource ? <RefreshPricesButton /> : null}
-      {txAssets.length ? <NewTxButton assets={txAssets} /> : null}
+      {txAssets.length ? <NewTxButton assets={txAssets} capital={capital} /> : null}
       <NewAssetButton
         brokers={brokers}
         autoAvailable={auto}
@@ -100,6 +104,20 @@ export default async function InversionesPage() {
           {p.totals.unpriced.length ? `Sin precio (no suman): ${p.totals.unpriced.join(", ")}. ` : ""}
           {p.totals.unconverted.length ? `En pesos sin cotización: ${p.totals.unconverted.join(", ")}.` : ""}
         </p>
+      ) : null}
+
+      {snaps.count >= 2 ? (
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 rounded-[var(--radius-card)] border border-border bg-surface px-4 py-3 text-[13px]">
+          <span className="font-mono text-[11px] uppercase tracking-[0.04em] text-text-muted">Cómo cambió (sin contar lo que pusiste o sacaste)</span>
+          {snaps.points
+            .filter((x) => x.change !== null)
+            .map((x) => (
+              <span key={x.key}>
+                <span className="text-text-muted">{x.label}:</span> <span className={`tabular-nums ${tone(x.change)}`}>{signedUsd(x.change)}</span>
+              </span>
+            ))}
+          <span className="text-text-faint">Fotos diarias desde el {formatDate(snaps.first)}</span>
+        </div>
       ) : null}
 
       {p.alerts.length ? (

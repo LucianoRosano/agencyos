@@ -1,5 +1,7 @@
 import { formatDate, formatPct, formatPrice, formatQty, LP, label, todayAR } from "@agencyos/core";
-import { getAssetDetail } from "@agencyos/modules/invest/queries";
+import { journalSetups } from "@agencyos/modules/invest/journal";
+import { getPlanning } from "@agencyos/modules/invest/planning";
+import { getAssetDetail, getPortfolio } from "@agencyos/modules/invest/queries";
 import { STUDYABLE_KINDS } from "@agencyos/modules/invest/study";
 import { BlockCard, Button, Card, EmptyState, PageHeader, PriceLine } from "@agencyos/ui";
 import { CalendarClock, ChartLine, Compass, ListOrdered, NotebookPen, Target } from "lucide-react";
@@ -7,7 +9,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { money, signed, tone, typed } from "@/components/invest/format";
 import { AssetMenu, NewTxButton, TxRowActions } from "@/components/invest/invest-actions";
-import { autoPricesAvailable, Change, investCtx, KindChip, Stat, txAssetOf } from "@/components/invest/server";
+import { autoPricesAvailable, Change, investCtx, KindChip, Stat, txAssetOf, txCapitalOf, txValuesOf } from "@/components/invest/server";
 
 export const metadata = { title: "Activo · Inversiones" };
 
@@ -39,8 +41,9 @@ export default async function AssetPage({
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const ctx = await investCtx();
-  const d = await getAssetDetail(ctx, id);
+  const [d, portfolio, planning, setups] = await Promise.all([getAssetDetail(ctx, id), getPortfolio(ctx), getPlanning(ctx), journalSetups(ctx)]);
   if (!d) notFound();
+  const capital = txCapitalOf(portfolio, planning, setups);
   const a = d.asset;
   const pos = a.position;
   const cur = a.currency;
@@ -103,6 +106,7 @@ export default async function AssetPage({
                 assets={[txAsset]}
                 defaultAssetId={a.id}
                 budget={budget}
+                capital={capital}
                 autoOpen={wantsBuy}
                 label={hasPosition ? "Registrar operación" : "Registrar compra"}
               />
@@ -248,20 +252,7 @@ export default async function AssetPage({
                     {t.note ? ` · ${t.note}` : ""}
                   </p>
                 </div>
-                <TxRowActions
-                  assets={[txAsset]}
-                  tx={{
-                    id: t.id,
-                    assetId: t.assetId,
-                    kind: t.kind,
-                    date: t.date,
-                    quantity: t.quantity,
-                    price: t.price,
-                    fee: t.fee,
-                    amount: t.amount,
-                    note: t.note,
-                  }}
-                />
+                <TxRowActions assets={[txAsset]} tx={txValuesOf(t)} capital={capital} />
               </li>
             ))}
           </ul>

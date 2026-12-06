@@ -1,4 +1,5 @@
 import { formatDateTime, relativeFromDate } from "@agencyos/core";
+import { lastGoodBackup } from "@agencyos/modules/backups/service";
 import { systemStatus } from "@agencyos/modules/settings/service";
 import { Badge, Card, SectionLabel } from "@agencyos/ui";
 import { requireCtx } from "@/lib/session";
@@ -7,7 +8,8 @@ export const metadata = { title: "Estado del sistema · Configuración" };
 
 export default async function StatusPage() {
   const ctx = await requireCtx();
-  const s = await systemStatus(ctx);
+  const [s, appCopy] = await Promise.all([systemStatus(ctx), lastGoodBackup(ctx.workspaceId)]);
+  const appCopyOk = appCopy && Date.now() - appCopy.createdAt.getTime() < 36 * 3_600_000;
   const workerOk = s.workerSeenAt && Date.now() - s.workerSeenAt.getTime() < 10 * 60_000;
   const backupOk = s.lastBackupAt && Date.now() - s.lastBackupAt.getTime() < 36 * 3_600_000;
   const row = (k: string, v: React.ReactNode) => (
@@ -42,11 +44,19 @@ export default async function StatusPage() {
           {row("Eventos sin despachar", <span className="font-mono">{s.outbox.pending}</span>)}
           {row("Jobs fallidos (7 días)", <span className="font-mono">{s.failedJobs.reduce((a, b) => a + b.n, 0)}</span>)}
           {row(
-            "Último backup",
+            "Último backup del servidor",
             backupOk ? (
               <Badge tone="success">{formatDateTime(s.lastBackupAt)}</Badge>
             ) : (
               <Badge tone="warning">{s.lastBackupAt ? formatDateTime(s.lastBackupAt) : "Sin backups registrados"}</Badge>
+            ),
+          )}
+          {row(
+            "Copia en la app",
+            appCopyOk ? (
+              <Badge tone="success">{formatDateTime(appCopy.createdAt)}</Badge>
+            ) : (
+              <Badge tone="warning">{appCopy ? formatDateTime(appCopy.createdAt) : "Sin copias todavía"}</Badge>
             ),
           )}
         </dl>

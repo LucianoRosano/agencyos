@@ -59,6 +59,7 @@ export const NOTIFY_EVENTS: { type: string; label: string; group: NotifyGroup; p
   { type: "estrategia.senal", label: "Una estrategia que seguís dice comprar o vender", group: "Inversiones", priority: "normal" },
   { type: "inversion.aporte", label: "Toca un aporte periódico", group: "Inversiones", priority: "normal" },
   { type: "inversion.revision_plan", label: "Fecha de revisión de un plan", group: "Inversiones", priority: "normal" },
+  { type: "inversion.resumen_semanal", label: "Resumen de la semana de tus inversiones (sábados)", group: "Inversiones", priority: "low" },
   { type: "divisas.alerta", label: "Tus alertas de dólar y monedas (cuando se cumplen)", group: "Divisas", priority: "normal" },
   { type: "divisas.movimiento", label: "Un dólar se mueve 3 % o más en el día", group: "Divisas", priority: "normal" },
   { type: "vida.cumpleanos", label: "Cumpleaños de tu gente (el día antes y el día)", group: "Vida", priority: "normal" },
@@ -77,6 +78,7 @@ export const NOTIFY_EVENTS: { type: string; label: string; group: NotifyGroup; p
   { type: "aprobacion.solicitada", label: "Claude propone un cambio", group: "Agente y Claude", priority: "normal" },
   { type: "agente.actividad", label: "Todo lo que hace Claude por MCP", group: "Agente y Claude", priority: "low" },
   { type: "security.new_device", label: "Inicio de sesión desde un dispositivo nuevo", group: "Seguridad", priority: "urgent" },
+  { type: "copia.fallida", label: "La copia de seguridad de la noche no se pudo hacer", group: "Seguridad", priority: "urgent" },
 ];
 
 const BY_TYPE = new Map(NOTIFY_EVENTS.map((e) => [e.type, e]));

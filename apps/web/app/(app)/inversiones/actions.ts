@@ -1,6 +1,7 @@
 "use server";
 
 import { assertCan, type Result, validation } from "@agencyos/core";
+import { setPlanning } from "@agencyos/modules/invest/planning";
 import { refreshInvestPrices } from "@agencyos/modules/invest/prices";
 import { addTx, createAsset, savePlan, setManualPrice, setTargets, updateAsset, updateTx } from "@agencyos/modules/invest/service";
 import { refreshMarketHistory } from "@agencyos/modules/market/jobs";
@@ -10,18 +11,21 @@ import { run } from "@/lib/action";
 
 type S = Result<unknown> | null;
 const obj = (fd: FormData) => Object.fromEntries(fd);
+/** Operaciones: los errores del diario son varias casillas con el mismo nombre. */
+const txObj = (fd: FormData) => ({ ...Object.fromEntries(fd), mistakes: fd.getAll("mistakes").map(String) });
 
 export const createAssetAction = async (_: S, fd: FormData) => run((ctx) => createAsset(ctx, obj(fd)));
 export const updateAssetAction = async (id: string, _: S, fd: FormData) => run((ctx) => updateAsset(ctx, id, obj(fd)));
 export const deleteAssetAction = async (id: string) => run((ctx) => moveToTrash(ctx, "invest_asset", id));
 export const restoreAssetAction = async (id: string) => run((ctx) => restoreFromTrash(ctx, "invest_asset", id));
 
-export const addTxAction = async (_: S, fd: FormData) => run((ctx) => addTx(ctx, obj(fd)));
-export const updateTxAction = async (id: string, _: S, fd: FormData) => run((ctx) => updateTx(ctx, id, obj(fd)));
+export const addTxAction = async (_: S, fd: FormData) => run((ctx) => addTx(ctx, txObj(fd)));
+export const updateTxAction = async (id: string, _: S, fd: FormData) => run((ctx) => updateTx(ctx, id, txObj(fd)));
 export const deleteTxAction = async (id: string) => run((ctx) => moveToTrash(ctx, "invest_tx", id));
 export const restoreTxAction = async (id: string) => run((ctx) => restoreFromTrash(ctx, "invest_tx", id));
 
 export const setPriceAction = async (assetId: string, _: S, fd: FormData) => run((ctx) => setManualPrice(ctx, assetId, obj(fd)));
+export const setPlanningAction = async (_: S, fd: FormData) => run((ctx) => setPlanning(ctx, obj(fd)));
 export const setTargetsAction = async (_: S, fd: FormData) => run((ctx) => setTargets(ctx, obj(fd)));
 export const savePlanAction = async (assetId: string, _: S, fd: FormData) => run((ctx) => savePlan(ctx, assetId, obj(fd)));
 

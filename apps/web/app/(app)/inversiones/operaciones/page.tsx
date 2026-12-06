@@ -1,4 +1,6 @@
 import { formatDate, formatPrice, formatQty, LP, label } from "@agencyos/core";
+import { journalSetups } from "@agencyos/modules/invest/journal";
+import { getPlanning } from "@agencyos/modules/invest/planning";
 import { getPortfolio, investYears, listInvestTxs } from "@agencyos/modules/invest/queries";
 import { Button, Card, EmptyState, Select } from "@agencyos/ui";
 import { Download, ListOrdered } from "lucide-react";
@@ -6,7 +8,7 @@ import Link from "next/link";
 import { money } from "@/components/invest/format";
 import { NewTxButton, TxRowActions } from "@/components/invest/invest-actions";
 import { InvestHeader } from "@/components/invest/invest-header";
-import { investCtx, txAssetOf } from "@/components/invest/server";
+import { investCtx, txAssetOf, txCapitalOf, txValuesOf } from "@/components/invest/server";
 
 export const metadata = { title: "Operaciones · Inversiones" };
 
@@ -15,7 +17,14 @@ export default async function OperacionesPage({ searchParams }: { searchParams: 
   const ctx = await investCtx();
   const year = sp.anio && /^\d{4}$/.test(sp.anio) ? sp.anio : undefined;
   const assetId = sp.activo && /^[0-9a-f-]{36}$/i.test(sp.activo) ? sp.activo : undefined;
-  const [rows, years, p] = await Promise.all([listInvestTxs(ctx, { year, assetId }), investYears(ctx), getPortfolio(ctx)]);
+  const [rows, years, p, planning, setups] = await Promise.all([
+    listInvestTxs(ctx, { year, assetId }),
+    investYears(ctx),
+    getPortfolio(ctx),
+    getPlanning(ctx),
+    journalSetups(ctx),
+  ]);
+  const capital = txCapitalOf(p, planning, setups);
   const assets = [...p.holdings, ...p.closed].sort((a, b) => a.symbol.localeCompare(b.symbol));
   const txAssets = assets.map(txAssetOf);
   const csv = `/api/inversiones/operaciones?${new URLSearchParams({ ...(year ? { anio: year } : {}), ...(assetId ? { activo: assetId } : {}) })}`;
@@ -37,7 +46,7 @@ export default async function OperacionesPage({ searchParams }: { searchParams: 
                 </a>
               </Button>
             ) : null}
-            {txAssets.length ? <NewTxButton assets={txAssets} /> : null}
+            {txAssets.length ? <NewTxButton assets={txAssets} capital={capital} /> : null}
           </>
         }
       />
@@ -96,20 +105,7 @@ export default async function OperacionesPage({ searchParams }: { searchParams: 
                     {t.note ? ` · ${t.note}` : ""}
                   </p>
                 </div>
-                <TxRowActions
-                  assets={txAssets.filter((a) => a.id === t.assetId)}
-                  tx={{
-                    id: t.id,
-                    assetId: t.assetId,
-                    kind: t.kind,
-                    date: t.date,
-                    quantity: t.quantity,
-                    price: t.price,
-                    fee: t.fee,
-                    amount: t.amount,
-                    note: t.note,
-                  }}
-                />
+                <TxRowActions assets={txAssets.filter((a) => a.id === t.assetId)} tx={txValuesOf(t)} capital={capital} />
               </li>
             ))}
           </ul>

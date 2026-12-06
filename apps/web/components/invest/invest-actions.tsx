@@ -21,7 +21,7 @@ import { useAction } from "@/components/use-action";
 import { toast } from "@/lib/toast";
 import { type AssetFormValues, AssetSheet } from "./asset-sheet";
 import { typed } from "./format";
-import { type TxAsset, TxSheet, type TxValues } from "./tx-sheet";
+import { type TxAsset, type TxCapital, TxSheet, type TxValues } from "./tx-sheet";
 
 /** Cargar el precio de hoy (o de otro día) a mano. */
 export function PriceSheet({
@@ -264,7 +264,7 @@ export function AssetMenu({
 }
 
 /** Editar o borrar una operación del registro. */
-export function TxRowActions({ tx, assets }: { tx: TxValues; assets: TxAsset[] }) {
+export function TxRowActions({ tx, assets, capital }: { tx: TxValues; assets: TxAsset[]; capital?: TxCapital }) {
   const [open, setOpen] = useState(false);
   const { exec, pending } = useAction();
   return (
@@ -272,6 +272,7 @@ export function TxRowActions({ tx, assets }: { tx: TxValues; assets: TxAsset[] }
       <TxSheet
         assets={assets}
         tx={tx}
+        capital={capital}
         open={open}
         onOpenChange={setOpen}
         trigger={
@@ -305,10 +306,12 @@ export function NewTxButton({
   autoOpen = false,
   label = "Registrar operación",
   variant = "primary",
+  capital,
 }: {
   assets: TxAsset[];
   defaultAssetId?: string;
   budget?: string;
+  capital?: TxCapital;
   autoOpen?: boolean;
   label?: string;
   variant?: "primary" | "secondary";
@@ -319,6 +322,7 @@ export function NewTxButton({
       assets={assets}
       defaultAssetId={defaultAssetId}
       budget={budget}
+      capital={capital}
       open={open}
       onOpenChange={setOpen}
       trigger={

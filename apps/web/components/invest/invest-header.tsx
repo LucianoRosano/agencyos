@@ -6,9 +6,11 @@ export const INVEST_TABS = [
   { key: "mercado", label: "Mercado", href: "/inversiones/mercado" },
   { key: "analisis", label: "Análisis", href: "/inversiones/analisis" },
   { key: "operaciones", label: "Operaciones", href: "/inversiones/operaciones" },
+  { key: "diario", label: "Diario y riesgo", href: "/inversiones/diario" },
   { key: "estudiar", label: "Estudiar", href: "/inversiones/estudiar" },
   { key: "estrategias", label: "Estrategias", href: "/inversiones/estrategias" },
   { key: "simulador", label: "Simulador", href: "/inversiones/simulador" },
+  { key: "rentas", label: "Vivir de rentas", href: "/inversiones/rentas" },
   { key: "informe", label: "Informe anual", href: "/inversiones/informe" },
 ] as const;
 

@@ -1,5 +1,6 @@
 export * from "./auth";
 export * from "./automation";
+export * from "./backup";
 export * from "./core";
 export * from "./crm";
 export * from "./decide";
