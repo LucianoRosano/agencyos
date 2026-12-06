@@ -17,15 +17,25 @@ export const CHANNELS = [
   { key: "ia", name: "IA", agent: "AI Intelligence · Tools Scout", description: "Modelos, papers, herramientas, servidores MCP y repositorios nuevos." },
   { key: "startups", name: "Startups", agent: "Startup Radar", description: "Startups, rondas y modelos de negocio." },
   { key: "mercados", name: "Tus temas", agent: "Market Research", description: "Lo que vos elegís seguir: industrias, competidores, productos." },
-  { key: "ciber", name: "Ciberseguridad", agent: "Cyber Threat Intelligence", description: "Vulnerabilidades explotadas (CISA) cruzadas con tus sitios y alertas." },
-  { key: "importacion", name: "Importación", agent: "Import Intelligence", description: "Aduana, courier, aranceles, homologaciones y regulaciones argentinas." },
+  {
+    key: "ciber",
+    name: "Ciberseguridad",
+    agent: "Cyber Threat Intelligence",
+    description: "Vulnerabilidades explotadas (CISA) cruzadas con tus sitios y alertas.",
+  },
+  {
+    key: "importacion",
+    name: "Importación",
+    agent: "Import Intelligence",
+    description: "Aduana, courier, aranceles, homologaciones y regulaciones argentinas.",
+  },
 ] as const;
 export type ChannelKey = (typeof CHANNELS)[number]["key"];
 export const CHANNEL_KEYS = CHANNELS.map((c) => c.key) as ChannelKey[];
 export const channelOf = (k: string) => CHANNELS.find((c) => c.key === k);
 
 export type Feed =
-  | { kind: "news"; query: string; lang?: "es" | "en"; /** Antigüedad máxima en días (por defecto 7; 0 = sin límite). */ days?: number }
+  | { kind: "news"; query: string; lang?: "es" | "en" /** Antigüedad máxima en días (por defecto 7; 0 = sin límite). */; days?: number }
   | { kind: "wiki"; query: string; lang?: "es" | "en" }
   | { kind: "hn"; query?: string; front?: boolean }
   | { kind: "arxiv"; query: string }
@@ -42,7 +52,10 @@ export const CHANNEL_FEEDS: Record<ChannelKey, Feed[]> = {
     { kind: "news", query: "ARCA resolución general impuestos" },
     { kind: "news", query: "BCRA medidas" },
   ],
-  tecnologia: [{ kind: "hn", front: true }, { kind: "news", query: "tecnología lanzamiento empresas" }],
+  tecnologia: [
+    { kind: "hn", front: true },
+    { kind: "news", query: "tecnología lanzamiento empresas" },
+  ],
   ia: [
     { kind: "hn", query: "LLM OR Claude OR OpenAI OR Gemini OR agents" },
     { kind: "arxiv", query: "cat:cs.AI OR cat:cs.CL" },
@@ -136,10 +149,15 @@ export async function fetchFeed(feed: Feed): Promise<RawItem[]> {
     case "github": {
       const since = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
       const data = JSON.parse(
-        await getText(`https://api.github.com/search/repositories?q=${encodeURIComponent(`${feed.query} created:>${since}`)}&sort=stars&order=desc&per_page=15`, {
-          accept: "application/vnd.github+json",
-        }),
-      ) as { items?: { full_name: string; html_url: string; description: string | null; stargazers_count: number; created_at: string; language: string | null }[] };
+        await getText(
+          `https://api.github.com/search/repositories?q=${encodeURIComponent(`${feed.query} created:>${since}`)}&sort=stars&order=desc&per_page=15`,
+          {
+            accept: "application/vnd.github+json",
+          },
+        ),
+      ) as {
+        items?: { full_name: string; html_url: string; description: string | null; stargazers_count: number; created_at: string; language: string | null }[];
+      };
       return (data.items ?? []).map((r) => ({
         title: r.full_name,
         url: r.html_url,
@@ -163,7 +181,15 @@ export async function fetchFeed(feed: Feed): Promise<RawItem[]> {
     }
     case "kev": {
       const data = JSON.parse(await getText("https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json")) as {
-        vulnerabilities: { cveID: string; vendorProject: string; product: string; vulnerabilityName: string; dateAdded: string; shortDescription: string; requiredAction: string }[];
+        vulnerabilities: {
+          cveID: string;
+          vendorProject: string;
+          product: string;
+          vulnerabilityName: string;
+          dateAdded: string;
+          shortDescription: string;
+          requiredAction: string;
+        }[];
       };
       const since = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
       return data.vulnerabilities
@@ -258,11 +284,7 @@ export function reliabilityOf(publisher: string | null, url: string): { level: "
   return { level: "baja", reason: "Fuente sin verificar: contrastá con otra" };
 }
 
-const norm = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "");
+const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 /** 0–100: confiabilidad + tus temas + frescura + si te afecta. */
 export function scoreItem(item: RawItem, keywords: string[], reliability: "alta" | "media" | "baja", affectsYou: boolean, now = new Date()) {

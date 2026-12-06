@@ -1,7 +1,7 @@
 import {
   assertCan,
-  can,
   type Ctx,
+  can,
   DECISION_FIELDS,
   DECISION_KINDS,
   DOLLAR_INFO,
@@ -16,21 +16,18 @@ import {
   SIGNAL_LABEL,
   THERMO_LABEL,
 } from "@agencyos/core";
-import { audit, recordEvent } from "@agencyos/core/events";
 import { COMMITTEE_VERDICT_LABEL, MEMBER_LABEL, VOTE_LABEL } from "@agencyos/core/committee";
+import { audit, recordEvent } from "@agencyos/core/events";
 import { ACTION_LABEL, nameOf, type Rules, rulesProblem, TEMPLATES } from "@agencyos/core/strategy";
 import { VERDICT_LABEL } from "@agencyos/core/strategy-lab";
 import { schema } from "@agencyos/db";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
-import { centralOverview } from "../agency/queries";
 import { MEMORY_SCOPE_LABEL, remember, searchMemory } from "../agency/memory";
 import { createMission, executeMission, getMission, STATUS_TEXT } from "../agency/missions";
 import { listOpportunities, OPPORTUNITY_SOURCE_LABEL } from "../agency/opportunities";
-import { topIntel } from "../intel/service";
-import { convokeCommittee } from "../invest/committee";
-import { listVentures } from "../ventures/queries";
+import { centralOverview } from "../agency/queries";
 import { DOC_STATUS_LABEL, getDocument, listDocuments } from "../brain/documents";
 import { askBrain, type SourceType } from "../brain/knowledge";
 import { getMonthGoals } from "../business/goals";
@@ -53,6 +50,8 @@ import {
 } from "../devos/service";
 import { fxOverview, worldCurrencies } from "../fx/queries";
 import { capture } from "../inbox/service";
+import { topIntel } from "../intel/service";
+import { convokeCommittee } from "../invest/committee";
 import { journalView } from "../invest/journal";
 import { testPortfolio } from "../invest/portfolio-test";
 import { getPortfolio } from "../invest/queries";
@@ -75,6 +74,7 @@ import { listTasks } from "../tasks/queries";
 import { createTask, setTaskStatus, updateTask } from "../tasks/service";
 import { getToday, moneySummary } from "../today/queries";
 import { moveToTrash } from "../trash/service";
+import { listVentures } from "../ventures/queries";
 
 const streakText = (n: number, unit: string) => `${n} ${n === 1 ? unit.replace(/s$/, "") : unit}`;
 type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
@@ -1536,7 +1536,9 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
         misiones: o.missions.map((m) => ({ id: m.id, titulo: m.title, estado: m.status, contradicciones: m.conflicts, agentes: m.agents })),
         oportunidades_abiertas: o.opportunities.rows.map((x) => ({ id: x.id, titulo: x.title, tipo: x.kind, potencial: x.potential, estado: x.status })),
         memoria: o.memory,
-        informe_diario: o.daily ? { titulo: o.daily.title, estado: o.daily.data.signal, secciones: o.daily.data.sections.map((s) => ({ titulo: s.title, estado: s.signal })) } : null,
+        informe_diario: o.daily
+          ? { titulo: o.daily.title, estado: o.daily.data.signal, secciones: o.daily.data.sections.map((s) => ({ titulo: s.title, estado: s.signal })) }
+          : null,
         noticias_7_dias: o.intel,
         enlace: "/central",
       };
@@ -1570,7 +1572,8 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
     "buscar_memoria",
     {
       title: "Buscar en la memoria",
-      description: "Busca en la memoria compartida de la Central (y, si querés, también en el Cerebro: notas, documentos, decisiones). La memoria personal solo aparece con el alcance de datos personales.",
+      description:
+        "Busca en la memoria compartida de la Central (y, si querés, también en el Cerebro: notas, documentos, decisiones). La memoria personal solo aparece con el alcance de datos personales.",
       inputSchema: { consulta: z.string().min(2).max(300), tambien_cerebro: z.boolean().optional() },
     },
     wrap("buscar_memoria", async ({ consulta, tambien_cerebro }: { consulta: string; tambien_cerebro?: boolean }) => {
@@ -1605,7 +1608,8 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
     "ver_negocios",
     {
       title: "Ver tus negocios",
-      description: "Tus negocios propios (librería, editorial, tiendas, ideas): ventas del último mes, contra el mes anterior y el año pasado, margen de 12 meses, problemas, stock bajo y alertas de precio.",
+      description:
+        "Tus negocios propios (librería, editorial, tiendas, ideas): ventas del último mes, contra el mes anterior y el año pasado, margen de 12 meses, problemas, stock bajo y alertas de precio.",
       inputSchema: {},
     },
     wrap("ver_negocios", async () => {
@@ -1625,7 +1629,9 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
         stock_bajo: v.lowStock,
         precios_fuera_de_linea: v.priceAlerts,
         viabilidad: v.viability,
-        woocommerce: v.venture.wooUrl ? { conectado: Boolean(v.venture.wooIntegrationId), ultima_sync: v.venture.wooSyncedAt, error: v.venture.wooError } : null,
+        woocommerce: v.venture.wooUrl
+          ? { conectado: Boolean(v.venture.wooIntegrationId), ultima_sync: v.venture.wooSyncedAt, error: v.venture.wooError }
+          : null,
         enlace: `/negocios/${v.venture.id}`,
       }));
     }),
@@ -1663,7 +1669,8 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
     "ver_oportunidades",
     {
       title: "Ver oportunidades",
-      description: "Oportunidades abiertas (detectadas en tus datos, desde noticias, investigaciones o cargadas a mano) con potencial, riesgos y próximos pasos.",
+      description:
+        "Oportunidades abiertas (detectadas en tus datos, desde noticias, investigaciones o cargadas a mano) con potencial, riesgos y próximos pasos.",
       inputSchema: { estado: z.enum(["abiertas", "nueva", "evaluando", "en_marcha", "hecha", "descartada", "todas"]).optional() },
     },
     wrap("ver_oportunidades", async ({ estado }: { estado?: string }) => {

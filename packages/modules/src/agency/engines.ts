@@ -4,7 +4,7 @@ import { getMonthGoals } from "../business/goals";
 import { clientsHealth } from "../crm/health";
 import { evalLearning, listEvals } from "../decide/service";
 import { fxOverview } from "../fx/queries";
-import { topIntel, listIntel } from "../intel/service";
+import { listIntel, topIntel } from "../intel/service";
 import { convokeCommittee } from "../invest/committee";
 import { lifeOverview } from "../life/queries";
 import { marketOverview, portfolioAnalysis } from "../market/queries";
@@ -14,7 +14,7 @@ import { getToday, moneySummary } from "../today/queries";
 import { competitionOverview, listVentures } from "../ventures/queries";
 import { searchMemory } from "./memory";
 import { listOpportunities, scanOpportunities } from "./opportunities";
-import { type AgencyAgent, type EngineKey } from "./registry";
+import type { AgencyAgent, EngineKey } from "./registry";
 
 /**
  * Motores propios (docs/20 §2, «motores antes que chatbots»): cada uno responde con TUS datos y reglas fijas, sin IA ni
@@ -35,17 +35,18 @@ export function symbolFrom(text: string): { tipo: string; simbolo: string } | nu
   const raw = text.match(/\b([A-Z][A-Z0-9.]{1,9})\b/g)?.find((s) => !["ETF", "USD", "ARS", "MEP", "CCL", "IA", "AI", "SP", "CEO", "CFO", "COO"].includes(s));
   if (!raw) return null;
   const lower = text.toLowerCase();
-  const tipo = /cripto|crypto|coin|bitcoin|ether/.test(lower) || ["BTC", "ETH", "SOL", "USDT", "ADA", "XRP", "BNB", "DOGE"].includes(raw)
-    ? "crypto"
-    : /cedear/.test(lower)
-      ? "cedear"
-      : /bono|on\b|obligaci/.test(lower)
-        ? "bond"
-        : /merval|byma|argentin/.test(lower)
-          ? "stock_ar"
-          : /etf/.test(lower)
-            ? "etf"
-            : "stock_us";
+  const tipo =
+    /cripto|crypto|coin|bitcoin|ether/.test(lower) || ["BTC", "ETH", "SOL", "USDT", "ADA", "XRP", "BNB", "DOGE"].includes(raw)
+      ? "crypto"
+      : /cedear/.test(lower)
+        ? "cedear"
+        : /bono|on\b|obligaci/.test(lower)
+          ? "bond"
+          : /merval|byma|argentin/.test(lower)
+            ? "stock_ar"
+            : /etf/.test(lower)
+              ? "etf"
+              : "stock_us";
   return { tipo, simbolo: raw };
 }
 
@@ -80,7 +81,10 @@ const ENGINE_IMPL: Record<EngineKey, Engine> = {
     for (const v of ventures) for (const p of v.summary.problems) issues.push(`${v.venture.name}: ${p}`);
     const vLines = ventures
       .filter((v) => v.summary.last)
-      .map((v) => `${v.venture.name}: ventas ${formatMoney(String(v.summary.last?.sales ?? 0), v.venture.currency)} en ${v.summary.last?.month} (${pct(v.summary.vsPrev)} vs. mes anterior), margen neto 12 meses ${v.summary.netMargin12 === null ? "s/d" : `${Math.round(v.summary.netMargin12)} %`}`);
+      .map(
+        (v) =>
+          `${v.venture.name}: ventas ${formatMoney(String(v.summary.last?.sales ?? 0), v.venture.currency)} en ${v.summary.last?.month} (${pct(v.summary.vsPrev)} vs. mes anterior), margen neto 12 meses ${v.summary.netMargin12 === null ? "s/d" : `${Math.round(v.summary.netMargin12)} %`}`,
+      );
     return {
       md: `## Finanzas (${m.month})\n- Ingresos: ${money(m.income)}\n- Gastos: ${money(m.expense)}\n- Por cobrar: ${money(m.receivable)}\n- Por pagar: ${money(m.payable)}\n- Ingreso recurrente (abonos): ${money(mrr.byCurrency)}\n\n**Tus negocios**\n${li(vLines, "Todavía no cargaste meses en Negocios.")}\n\n**Problemas**\n${li(issues, "No se ven problemas en los números cargados.")}\n\n_Montos por moneda, sin convertir._`,
       signal: issues.length > 2 ? "alerta" : issues.length ? "atencion" : m.hasData ? "ok" : "info",
@@ -120,7 +124,10 @@ const ENGINE_IMPL: Record<EngineKey, Engine> = {
     const rep = r.report;
     const votes = rep.members.map((m) => `${MEMBER_LABEL[m.key]}: **${VOTE_LABEL[m.vote]}** — ${m.summary}`);
     return {
-      md: `## Comité de inversión: ${rep.symbol}\n**${COMMITTEE_VERDICT_LABEL[rep.verdict]}** (${rep.score}/100)\n\n${rep.thesis}\n\n**Votos**\n${li(votes)}\n\n**Desacuerdos**\n${li(rep.disagreements.map((d) => d.text), "Ninguno.")}\n\n**Riesgos**\n${li(rep.risks.slice(0, 5))}\n\n**Falta saber**\n${li(rep.missing.slice(0, 5))}\n\n${rep.conclusion}`,
+      md: `## Comité de inversión: ${rep.symbol}\n**${COMMITTEE_VERDICT_LABEL[rep.verdict]}** (${rep.score}/100)\n\n${rep.thesis}\n\n**Votos**\n${li(votes)}\n\n**Desacuerdos**\n${li(
+        rep.disagreements.map((d) => d.text),
+        "Ninguno.",
+      )}\n\n**Riesgos**\n${li(rep.risks.slice(0, 5))}\n\n**Falta saber**\n${li(rep.missing.slice(0, 5))}\n\n${rep.conclusion}`,
       signal: rep.verdict === "desfavorable" ? "atencion" : "info",
       data: { verdict: rep.verdict, score: rep.score, symbol: rep.symbol, votes: rep.members.map((m) => ({ key: m.key, vote: m.vote })) },
       links: [{ label: "Ver el informe del comité", href: r.id ? `/inversiones/comite/${r.id}` : "/inversiones/comite" }],
@@ -130,7 +137,13 @@ const ENGINE_IMPL: Record<EngineKey, Engine> = {
   async cartera(ctx, { today }) {
     if (!can(ctx, "read", "investment")) return noAccess("inversiones");
     const x = await portfolioAnalysis(ctx, { period: "1a", today });
-    if (x.empty) return { md: "## Cartera\nTodavía no hay operaciones cargadas en Inversiones.", signal: "info", data: {}, links: [{ label: "Inversiones", href: "/inversiones" }] };
+    if (x.empty)
+      return {
+        md: "## Cartera\nTodavía no hay operaciones cargadas en Inversiones.",
+        signal: "info",
+        data: {},
+        links: [{ label: "Inversiones", href: "/inversiones" }],
+      };
     const p = (f: number | null | undefined) => (f === null || f === undefined ? "s/d" : pct(f * 100, 1));
     const findings = x.health.findings.map((h) => `${h.title}: ${h.text}`);
     return {
@@ -149,7 +162,9 @@ const ENGINE_IMPL: Record<EngineKey, Engine> = {
     const lines: string[] = [];
     if (fx && !fx.empty) {
       for (const c of fx.cards.filter((c) => ["oficial", "blue", "bolsa", "contadoconliqui"].includes(c.key)))
-        lines.push(`${c.name}: ${c.sell === null ? "s/d" : formatMoney(String(c.sell), "ARS")} (${pct(c.changes.d30 === null ? null : c.changes.d30 * 100, 1)} en 30 días)`);
+        lines.push(
+          `${c.name}: ${c.sell === null ? "s/d" : formatMoney(String(c.sell), "ARS")} (${pct(c.changes.d30 === null ? null : c.changes.d30 * 100, 1)} en 30 días)`,
+        );
       if (fx.indicators.lastInflation) lines.push(`Inflación del último mes: ${fx.indicators.lastInflation.value} %`);
       if (fx.indicators.risk) lines.push(`Riesgo país: ${fx.indicators.risk.value}`);
     }
@@ -171,9 +186,17 @@ const ENGINE_IMPL: Record<EngineKey, Engine> = {
   },
 
   async investigacion(ctx, { instruction }) {
-    const topic = instruction.replace(/^(investig[aá]|averigu[aá]|estudi[aá]|analiz[aá])\s+(sobre\s+)?/i, "").trim().slice(0, 200);
+    const topic = instruction
+      .replace(/^(investig[aá]|averigu[aá]|estudi[aá]|analiz[aá])\s+(sobre\s+)?/i, "")
+      .trim()
+      .slice(0, 200);
     if (!can(ctx, "create", "agency") || topic.length < 3)
-      return { md: "## Investigación\nDecime el tema a investigar.", signal: "info", data: {}, links: [{ label: "Investigaciones", href: "/central/investigaciones" }] };
+      return {
+        md: "## Investigación\nDecime el tema a investigar.",
+        signal: "info",
+        data: {},
+        links: [{ label: "Investigaciones", href: "/central/investigaciones" }],
+      };
     const lower = topic.toLowerCase();
     const kind = /acci|cripto|bono|invers|mercado financ|dólar|dolar/.test(lower)
       ? "financiera"
@@ -229,7 +252,9 @@ const ENGINE_IMPL: Record<EngineKey, Engine> = {
     const lines: string[] = [];
     for (const v of comp) {
       for (const g of v.gaps.filter((g) => g.position === "caro" || g.position === "barato").slice(0, 5))
-        lines.push(`${v.venture.name} · ${g.product}: estás ${g.position === "caro" ? "más caro" : "más barato"} (${pct(g.gapPct)}) que el promedio de la competencia`);
+        lines.push(
+          `${v.venture.name} · ${g.product}: estás ${g.position === "caro" ? "más caro" : "más barato"} (${pct(g.gapPct)}) que el promedio de la competencia`,
+        );
       for (const b of v.best.filter((b) => (b.savingPct ?? 0) >= 8).slice(0, 3))
         lines.push(`${v.venture.name} · ${b.product}: ${b.best?.name} cotiza ${Math.round(b.savingPct ?? 0)} % abajo del promedio`);
     }
@@ -245,7 +270,11 @@ const ENGINE_IMPL: Record<EngineKey, Engine> = {
     const vs = await listVentures(ctx, today);
     const lines = vs.map((v) => {
       const s = v.summary;
-      const parts = [s.last ? `ventas ${formatMoney(String(s.last.sales), v.venture.currency)} en ${s.last.month} (${pct(s.vsPrev)} vs. anterior, ${pct(s.vsYearAgo)} vs. año pasado)` : "sin meses cargados"];
+      const parts = [
+        s.last
+          ? `ventas ${formatMoney(String(s.last.sales), v.venture.currency)} en ${s.last.month} (${pct(s.vsPrev)} vs. anterior, ${pct(s.vsYearAgo)} vs. año pasado)`
+          : "sin meses cargados",
+      ];
       if (v.lowStock) parts.push(`${v.lowStock} productos con stock bajo`);
       if (v.priceAlerts) parts.push(`${v.priceAlerts} precios fuera de línea`);
       return `**${v.venture.name}**: ${parts.join(" · ")}`;
@@ -264,7 +293,13 @@ const ENGINE_IMPL: Record<EngineKey, Engine> = {
     const [pending, review, learn] = await Promise.all([listEvals(ctx, { status: "pending" }), listEvals(ctx, { status: "review" }), evalLearning(ctx)]);
     const hit = learn.reviewed ? Math.round(((learn.better + learn.asExpected) / learn.reviewed) * 100) : null;
     return {
-      md: `## Decisiones\n- Sin decidir: ${pending.length}\n- Para revisar cómo salieron: ${review.length}\n- Revisadas: ${learn.reviewed} de ${learn.decided}${hit === null ? "" : ` (salieron igual o mejor de lo esperado: ${hit} %)`}\n\n**Para revisar**\n${li(review.slice(0, 5).map((r) => r.title), "Ninguna.")}\n\n**Lo que aprendiste**\n${li(learn.lessons.slice(0, 3).map((l) => `${l.title}: ${l.learned}`), "Todavía nada registrado.")}`,
+      md: `## Decisiones\n- Sin decidir: ${pending.length}\n- Para revisar cómo salieron: ${review.length}\n- Revisadas: ${learn.reviewed} de ${learn.decided}${hit === null ? "" : ` (salieron igual o mejor de lo esperado: ${hit} %)`}\n\n**Para revisar**\n${li(
+        review.slice(0, 5).map((r) => r.title),
+        "Ninguna.",
+      )}\n\n**Lo que aprendiste**\n${li(
+        learn.lessons.slice(0, 3).map((l) => `${l.title}: ${l.learned}`),
+        "Todavía nada registrado.",
+      )}`,
       signal: review.length ? "atencion" : "info",
       data: { pending: pending.length, review: review.length, hitRate: hit },
       links: [{ label: "¿Conviene?", href: "/conviene" }],
@@ -292,7 +327,13 @@ const ENGINE_IMPL: Record<EngineKey, Engine> = {
   async memoria(ctx, { instruction }) {
     const r = await searchMemory(ctx, instruction, { alsoBrain: true, limit: 6 });
     return {
-      md: `## Lo que ya se sabe\n**Memoria**\n${li(r.memory.map((m) => `${m.title}: ${m.excerpt.slice(0, 200)}`), "Nada guardado sobre esto.")}\n\n**Cerebro**\n${li(r.brain.map((h) => `${h.title} (${h.typeLabel}${h.date ? `, ${h.date}` : ""}): ${h.excerpts[0] ?? ""}`), "Nada en notas ni documentos.")}`,
+      md: `## Lo que ya se sabe\n**Memoria**\n${li(
+        r.memory.map((m) => `${m.title}: ${m.excerpt.slice(0, 200)}`),
+        "Nada guardado sobre esto.",
+      )}\n\n**Cerebro**\n${li(
+        r.brain.map((h) => `${h.title} (${h.typeLabel}${h.date ? `, ${h.date}` : ""}): ${h.excerpts[0] ?? ""}`),
+        "Nada en notas ni documentos.",
+      )}`,
       signal: "info",
       data: { memory: r.memory.length, brain: r.brain.length },
       links: [
@@ -306,7 +347,13 @@ const ENGINE_IMPL: Record<EngineKey, Engine> = {
     const affects = await listIntel(ctx, { channel: "ciber", view: "te_afecta", limit: 10 });
     const recent = await topIntel(ctx, { channel: "ciber", days: 7, limit: 5 });
     return {
-      md: `## Seguridad\n**Te afectan**\n${li(affects.rows.map((i) => `[${i.title}](${i.url}) — ${i.affectsYou}`), "Nada de lo publicado coincide con WordPress, PHP ni los plugins de tus sitios monitoreados.")}\n\n**Lo último**\n${li(recent.map((i) => `[${i.title}](${i.url})`), "Sin novedades esta semana.")}`,
+      md: `## Seguridad\n**Te afectan**\n${li(
+        affects.rows.map((i) => `[${i.title}](${i.url}) — ${i.affectsYou}`),
+        "Nada de lo publicado coincide con WordPress, PHP ni los plugins de tus sitios monitoreados.",
+      )}\n\n**Lo último**\n${li(
+        recent.map((i) => `[${i.title}](${i.url})`),
+        "Sin novedades esta semana.",
+      )}`,
       signal: affects.rows.length ? "alerta" : "ok",
       data: { affects: affects.rows.length },
       links: [{ label: "Ciberseguridad", href: "/inteligencia?canal=ciber" }],
@@ -339,4 +386,3 @@ export async function runEngine(ctx: Ctx, key: EngineKey, input: { instruction?:
   const impl = ENGINE_IMPL[key];
   return impl(ctx, { instruction: input.instruction ?? "", agent: input.agent, today: input.today ?? todayAR() });
 }
-

@@ -30,8 +30,7 @@ export const MEMORY_SCOPE_HINT: Record<MemoryScope, string> = {
 };
 
 /** La personal: el dueño en persona (o el sistema). Un token MCP del dueño, solo si tiene el alcance de datos personales. */
-const canSeePersonal = (ctx: Ctx) =>
-  ctx.role === "owner" && (ctx.actor.type !== "agent" || (ctx.scopes ?? []).includes("read:life"));
+const canSeePersonal = (ctx: Ctx) => ctx.role === "owner" && (ctx.actor.type !== "agent" || (ctx.scopes ?? []).includes("read:life"));
 
 const blank = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
 export const memoryInput = z
@@ -41,7 +40,13 @@ export const memoryInput = z
     title: z.string().trim().min(2, "Escribí un título").max(160, "Hasta 160 caracteres"),
     body: z.string().trim().min(2, "Escribí qué hay que recordar").max(8000, "Hasta 8.000 caracteres"),
     pinned: z.preprocess((v) => v === true || v === "on" || v === "true", z.boolean()).optional(),
-    expiresOn: z.preprocess(blank, z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida").optional()),
+    expiresOn: z.preprocess(
+      blank,
+      z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida")
+        .optional(),
+    ),
   })
   .superRefine((v, c) => {
     if (v.scope === "department" && !(DEPARTMENT_KEYS as string[]).includes(v.scopeRef ?? ""))
@@ -78,7 +83,11 @@ export async function remember(ctx: Ctx, raw: unknown, source: "user" | "agent" 
       .limit(1);
     const values = { scope: v.scope, scopeRef: v.scopeRef ?? null, title: v.title, body: v.body, pinned: v.pinned ?? false, expiresOn, source };
     const [row] = dup
-      ? await t.update(schema.agencyMemory).set({ ...values, updatedAt: new Date() }).where(eq(schema.agencyMemory.id, dup.id)).returning()
+      ? await t
+          .update(schema.agencyMemory)
+          .set({ ...values, updatedAt: new Date() })
+          .where(eq(schema.agencyMemory.id, dup.id))
+          .returning()
       : await t
           .insert(schema.agencyMemory)
           .values({ ...values, workspaceId: ctx.workspaceId, createdBy: ctx.userId })
@@ -127,7 +136,9 @@ export async function setMemoryPinned(ctx: Ctx, id: string, pinned: boolean) {
   const [row] = await getDb()
     .update(schema.agencyMemory)
     .set({ pinned, updatedAt: new Date() })
-    .where(and(eq(schema.agencyMemory.id, id), scoped(schema.agencyMemory, ctx), canSeePersonal(ctx) ? undefined : sql`${schema.agencyMemory.scope} <> 'personal'`))
+    .where(
+      and(eq(schema.agencyMemory.id, id), scoped(schema.agencyMemory, ctx), canSeePersonal(ctx) ? undefined : sql`${schema.agencyMemory.scope} <> 'personal'`),
+    )
     .returning();
   if (!row) throw notFound("La memoria");
   return row;
@@ -198,7 +209,14 @@ export async function searchMemory(ctx: Ctx, query: string, opts: { limit?: numb
     : new Map<string, MemoryScope>();
   const ids = new Set<string>();
   const memory = [
-    ...personal.map((m) => ({ id: m.id, title: m.title, scope: m.scope as MemoryScope, excerpt: m.body.slice(0, 400), href: `/central/memoria?id=${m.id}`, date: m.updatedAt.toISOString().slice(0, 10) })),
+    ...personal.map((m) => ({
+      id: m.id,
+      title: m.title,
+      scope: m.scope as MemoryScope,
+      excerpt: m.body.slice(0, 400),
+      href: `/central/memoria?id=${m.id}`,
+      date: m.updatedAt.toISOString().slice(0, 10),
+    })),
     ...shared.hits.map((h) => ({
       id: h.sourceId,
       title: h.title,
@@ -207,7 +225,11 @@ export async function searchMemory(ctx: Ctx, query: string, opts: { limit?: numb
       href: h.href,
       date: h.date,
     })),
-  ].filter((m) => (ids.has(m.id) ? false : (ids.add(m.id), true)));
+  ].filter((m) => {
+    if (ids.has(m.id)) return false;
+    ids.add(m.id);
+    return true;
+  });
   const brain = opts.alsoBrain ? (await askBrain(ctx, q, { types: ["note", "file", "decision", "interaction", "project", "client"], limit: 6 })).hits : [];
   return { memory: memory.slice(0, limit), brain };
 }

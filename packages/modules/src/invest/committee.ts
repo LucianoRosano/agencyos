@@ -3,10 +3,10 @@ import { COMMITTEE_VERDICT_LABEL, type CommitteeInput, type CommitteeReport, MEM
 import { recordEvent } from "@agencyos/core/events";
 import { schema } from "@agencyos/db";
 import { and, desc, eq } from "drizzle-orm";
-import { getDb, scoped } from "../shared/db";
-import { reportBrand } from "../shared/report";
 import { marketOverview } from "../market/queries";
 import { loadFxSeries } from "../market/series";
+import { getDb, scoped } from "../shared/db";
+import { reportBrand } from "../shared/report";
 import { fetchCoinFacts } from "./market-data";
 import { getPlanning } from "./planning";
 import { getPortfolio } from "./queries";
@@ -35,7 +35,8 @@ export async function convokeCommittee(ctx: Ctx, raw: unknown, opts: { fetchImpl
   const market = asset.kind === "crypto" ? "cripto" : AR_KINDS.has(asset.kind) ? "ar" : "us";
   const thermo = (() => {
     if (!overview) return null;
-    if (market === "cripto") return overview.thermo.crypto ? { score: overview.thermo.crypto.value, reading: overview.thermo.crypto.label, market: "cripto" } : null;
+    if (market === "cripto")
+      return overview.thermo.crypto ? { score: overview.thermo.crypto.value, reading: overview.thermo.crypto.label, market: "cripto" } : null;
     const t = market === "ar" ? overview.thermo.ar : overview.thermo.us;
     return { score: t.score, reading: t.reading, market: market === "ar" ? "Argentina" : "Wall Street" };
   })();
@@ -164,8 +165,7 @@ export async function committeeReportDoc(ctx: Ctx, id: string): Promise<ReportDo
       ],
     },
   ];
-  if (r.disagreements.length)
-    sections.push({ title: "Desacuerdos", blocks: [{ type: "list", items: r.disagreements.map((d) => ({ title: d.text })) }] });
+  if (r.disagreements.length) sections.push({ title: "Desacuerdos", blocks: [{ type: "list", items: r.disagreements.map((d) => ({ title: d.text })) }] });
   sections.push({
     title: "A favor y en contra",
     blocks: [

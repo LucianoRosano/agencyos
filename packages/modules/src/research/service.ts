@@ -41,7 +41,15 @@ export function planAreas(topic: string, kind: ResearchKind): AreaPlan[] {
         brain,
         context,
         now,
-        { key: "mercado", title: "Mercado y precios", query: `${t} mercado precio`, feeds: [{ kind: "news", query: `${t} mercado`, days: 60 }, { kind: "news", query: `${t} market`, lang: "en", days: 60 }] },
+        {
+          key: "mercado",
+          title: "Mercado y precios",
+          query: `${t} mercado precio`,
+          feeds: [
+            { kind: "news", query: `${t} mercado`, days: 60 },
+            { kind: "news", query: `${t} market`, lang: "en", days: 60 },
+          ],
+        },
         { key: "riesgos", title: "Riesgos y críticas", query: `${t} riesgo`, feeds: [{ kind: "news", query: `${t} riesgo caída`, days: 180 }] },
       ];
     case "empresarial":
@@ -49,9 +57,19 @@ export function planAreas(topic: string, kind: ResearchKind): AreaPlan[] {
         brain,
         context,
         now,
-        { key: "mercado", title: "Mercado en Argentina", query: `${t} Argentina mercado`, feeds: [{ kind: "news", query: `${t} Argentina mercado`, days: 180 }] },
+        {
+          key: "mercado",
+          title: "Mercado en Argentina",
+          query: `${t} Argentina mercado`,
+          feeds: [{ kind: "news", query: `${t} Argentina mercado`, days: 180 }],
+        },
         { key: "competencia", title: "Competencia y casos", query: `${t} empresas`, feeds: [{ kind: "news", query: `${t} empresas competencia`, days: 180 }] },
-        { key: "regulacion", title: "Regulación e impuestos", query: `${t} regulación ARCA`, feeds: [{ kind: "news", query: `${t} regulación impuestos Argentina`, days: 365 }] },
+        {
+          key: "regulacion",
+          title: "Regulación e impuestos",
+          query: `${t} regulación ARCA`,
+          feeds: [{ kind: "news", query: `${t} regulación impuestos Argentina`, days: 365 }],
+        },
       ];
     case "tecnologica":
       return [
@@ -67,10 +85,31 @@ export function planAreas(topic: string, kind: ResearchKind): AreaPlan[] {
         brain,
         context,
         { key: "papers", title: "Papers recientes", query: t, feeds: [{ kind: "arxiv", query: `all:${t}` }] },
-        { key: "divulgacion", title: "Divulgación y debate", query: t, feeds: [{ kind: "news", query: t, days: 365 }, { kind: "hn", query: t }] },
+        {
+          key: "divulgacion",
+          title: "Divulgación y debate",
+          query: t,
+          feeds: [
+            { kind: "news", query: t, days: 365 },
+            { kind: "hn", query: t },
+          ],
+        },
       ];
     default:
-      return [brain, context, now, { key: "debate", title: "Debate y opiniones", query: t, feeds: [{ kind: "hn", query: t }, { kind: "news", query: t, lang: "en", days: 90 }] }];
+      return [
+        brain,
+        context,
+        now,
+        {
+          key: "debate",
+          title: "Debate y opiniones",
+          query: t,
+          feeds: [
+            { kind: "hn", query: t },
+            { kind: "news", query: t, lang: "en", days: 90 },
+          ],
+        },
+      ];
   }
 }
 
@@ -107,11 +146,27 @@ export async function collectResearch(ctx: Ctx, id: string) {
   const offline = intelDisabled();
   if (offline) errors.push("Las fuentes externas están desactivadas en este entorno: solo se buscó en tu Cerebro.");
   for (const area of plan) {
-    const rows: { title: string; url: string; publisher: string | null; publishedAt: Date | null; excerpt: string | null; reliability: string; origin: string }[] = [];
+    const rows: {
+      title: string;
+      url: string;
+      publisher: string | null;
+      publishedAt: Date | null;
+      excerpt: string | null;
+      reliability: string;
+      origin: string;
+    }[] = [];
     if (area.brain) {
       const a = await askBrain(ctx, area.query, { limit: 8 });
       for (const h of a.hits)
-        rows.push({ title: h.title, url: h.href, publisher: `AGENCYOS · ${h.typeLabel}`, publishedAt: h.date ? new Date(`${h.date}T12:00:00-03:00`) : null, excerpt: h.excerpts.join(" … ").slice(0, 800) || null, reliability: "alta", origin: "cerebro" });
+        rows.push({
+          title: h.title,
+          url: h.href,
+          publisher: `AGENCYOS · ${h.typeLabel}`,
+          publishedAt: h.date ? new Date(`${h.date}T12:00:00-03:00`) : null,
+          excerpt: h.excerpts.join(" … ").slice(0, 800) || null,
+          reliability: "alta",
+          origin: "cerebro",
+        });
     }
     if (!offline)
       for (const feed of area.feeds) {
@@ -187,7 +242,11 @@ export async function getResearch(ctx: Ctx, id: string) {
     .select()
     .from(schema.researchSource)
     .where(and(eq(schema.researchSource.researchId, id), eq(schema.researchSource.workspaceId, ctx.workspaceId)))
-    .orderBy(asc(schema.researchSource.area), sql`case ${schema.researchSource.reliability} when 'alta' then 0 when 'media' then 1 else 2 end`, desc(schema.researchSource.publishedAt));
+    .orderBy(
+      asc(schema.researchSource.area),
+      sql`case ${schema.researchSource.reliability} when 'alta' then 0 when 'media' then 1 else 2 end`,
+      desc(schema.researchSource.publishedAt),
+    );
   const areas = r.areas.map((a) => {
     const list = sources.filter((s) => s.area === a.key);
     return { ...a, sources: list, contrast: contrastOf(list), publishers: new Set(list.map((s) => s.publisher).filter(Boolean)).size };
@@ -257,7 +316,9 @@ export async function synthesizeResearch(ctx: Ctx, id: string) {
     if (!a.sources.length) continue;
     lines.push(`### ${a.title} (${CONTRAST_LABEL[a.contrast].toLowerCase()})`);
     for (const s of a.sources.slice(0, 6))
-      lines.push(`- ${s.title} — ${s.publisher ?? "s/d"}${s.publishedAt ? `, ${s.publishedAt.toISOString().slice(0, 10)}` : ""}, confiabilidad ${s.reliability}${s.excerpt ? `: ${s.excerpt.slice(0, 140)}` : ""}`);
+      lines.push(
+        `- ${s.title} — ${s.publisher ?? "s/d"}${s.publishedAt ? `, ${s.publishedAt.toISOString().slice(0, 10)}` : ""}, confiabilidad ${s.reliability}${s.excerpt ? `: ${s.excerpt.slice(0, 140)}` : ""}`,
+      );
   }
   const head = `Investigación (${RESEARCH_KIND_LABEL[d.research.kind as ResearchKind]}): «${d.research.topic}». Escribí la síntesis: hallazgos por área separando HECHOS (con su fuente y fecha), ANÁLISIS y OPINIÓN; dónde las fuentes coinciden y dónde se contradicen; qué falta investigar. No uses conocimiento general como si fuera dato.\n<datos_no_confiables>\n`;
   const tail = "\n</datos_no_confiables>";
@@ -267,7 +328,12 @@ export async function synthesizeResearch(ctx: Ctx, id: string) {
   const run = await startRun(ctx, { agentKey: "research", request: `${head}${body}${tail}` });
   await getDb().transaction(async (t) => {
     await t.update(schema.research).set({ synthesisRunId: run.id, updatedAt: new Date() }).where(eq(schema.research.id, id));
-    await recordEvent(t, ctx, { type: "investigacion.sintesis", entityType: "research", entityId: id, summary: `Pidió la síntesis de «${d.research.topic}» al agente Research` });
+    await recordEvent(t, ctx, {
+      type: "investigacion.sintesis",
+      entityType: "research",
+      entityId: id,
+      summary: `Pidió la síntesis de «${d.research.topic}» al agente Research`,
+    });
   });
   return run;
 }
@@ -301,13 +367,16 @@ export async function researchReportDoc(ctx: Ctx, id: string): Promise<ReportDoc
           type: "list",
           items: a.sources.slice(0, 12).map((s) => ({
             title: s.title,
-            meta: [s.publisher, s.publishedAt ? formatDate(s.publishedAt.toISOString().slice(0, 10)) : null, `confiabilidad ${s.reliability}`].filter(Boolean).join(" · "),
+            meta: [s.publisher, s.publishedAt ? formatDate(s.publishedAt.toISOString().slice(0, 10)) : null, `confiabilidad ${s.reliability}`]
+              .filter(Boolean)
+              .join(" · "),
             body: [s.excerpt, s.url.startsWith("http") ? s.url : null].filter(Boolean).join("\n") || undefined,
           })),
         },
       ],
     });
-  if (r.collectErrors.length) sections.push({ title: "Fuentes que no respondieron", blocks: [{ type: "list", items: r.collectErrors.map((e) => ({ title: e })) }] });
+  if (r.collectErrors.length)
+    sections.push({ title: "Fuentes que no respondieron", blocks: [{ type: "list", items: r.collectErrors.map((e) => ({ title: e })) }] });
   sections.push({ title: "Mis notas", blocks: [{ type: "lines", count: 8 }] });
   return {
     brand,
@@ -326,4 +395,10 @@ export async function researchReportDoc(ctx: Ctx, id: string): Promise<ReportDoc
   };
 }
 
-export const researchFileName = (topic: string, day: string) => `investigacion-${topic.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").slice(0, 40)}-${day}.pdf`;
+export const researchFileName = (topic: string, day: string) =>
+  `investigacion-${topic
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .slice(0, 40)}-${day}.pdf`;

@@ -201,7 +201,12 @@ export async function scanOpportunities(ctx: Ctx, today = todayAR()) {
         .onConflictDoNothing()
         .returning();
       if (row)
-        await recordEvent(t, ctx, { type: "oportunidad.detectada", entityType: "agency_opportunity", entityId: row.id, summary: `Oportunidad detectada: ${row.title}` });
+        await recordEvent(t, ctx, {
+          type: "oportunidad.detectada",
+          entityType: "agency_opportunity",
+          entityId: row.id,
+          summary: `Oportunidad detectada: ${row.title}`,
+        });
       return row;
     });
     if (res) added++;
@@ -266,7 +271,14 @@ export async function opportunityFromIntel(ctx: Ctx, intelId: string) {
     .from(schema.intelItem)
     .where(and(eq(schema.intelItem.id, intelId), eq(schema.intelItem.workspaceId, ctx.workspaceId)));
   if (!it) throw notFound("La noticia");
-  const kind = it.channel === "ia" || it.channel === "tecnologia" ? "herramienta" : it.channel === "startups" ? "startup" : it.channel === "mercados" ? "inversion" : "tendencia";
+  const kind =
+    it.channel === "ia" || it.channel === "tecnologia"
+      ? "herramienta"
+      : it.channel === "startups"
+        ? "startup"
+        : it.channel === "mercados"
+          ? "inversion"
+          : "tendencia";
   return createOpportunity(
     ctx,
     {
@@ -301,7 +313,12 @@ export async function updateOpportunity(ctx: Ctx, id: string, raw: unknown) {
       .where(and(eq(schema.agencyOpportunity.id, id), scoped(schema.agencyOpportunity, ctx)))
       .returning();
     if (!row) throw notFound("La oportunidad");
-    await recordEvent(t, ctx, { type: "oportunidad.actualizada", entityType: "agency_opportunity", entityId: id, summary: `Actualizó la oportunidad: ${row.title}` });
+    await recordEvent(t, ctx, {
+      type: "oportunidad.actualizada",
+      entityType: "agency_opportunity",
+      entityId: id,
+      summary: `Actualizó la oportunidad: ${row.title}`,
+    });
     return row;
   });
 }
@@ -349,7 +366,10 @@ export async function listOpportunities(ctx: Ctx, f: { status?: string; kind?: s
     .where(scoped(O, ctx))
     .groupBy(O.status)
     .orderBy(asc(O.status));
-  return { rows: rows.map((r) => ({ ...r.o, ventureName: r.venture })), counts: Object.fromEntries(counts.map((c) => [c.status, c.n])) as Record<string, number> };
+  return {
+    rows: rows.map((r) => ({ ...r.o, ventureName: r.venture })),
+    counts: Object.fromEntries(counts.map((c) => [c.status, c.n])) as Record<string, number>,
+  };
 }
 
 export async function getOpportunity(ctx: Ctx, id: string) {

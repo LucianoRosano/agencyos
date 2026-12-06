@@ -27,19 +27,28 @@ export async function centralOverview(ctx: Ctx) {
     getDb()
       .select({ n: sql<number>`count(*)::int`, affects: sql<number>`count(${schema.intelItem.affectsYou})::int` })
       .from(schema.intelItem)
-      .where(and(eq(schema.intelItem.workspaceId, ctx.workspaceId), sql`${schema.intelItem.fetchedAt} >= now() - interval '7 days'`, sql`${schema.intelItem.dismissedAt} is null`)),
+      .where(
+        and(
+          eq(schema.intelItem.workspaceId, ctx.workspaceId),
+          sql`${schema.intelItem.fetchedAt} >= now() - interval '7 days'`,
+          sql`${schema.intelItem.dismissedAt} is null`,
+        ),
+      ),
   ]);
   const agents = AGENCY_AGENTS.map((a) => {
     const act = activity.get(a.key);
-    const ready =
-      a.engine.kind === "ai"
-        ? ai.configured
-        : (a.needs ?? []).every((n) => integrations.find((i) => i.key === n)?.status !== "pendiente");
+    const ready = a.engine.kind === "ai" ? ai.configured : (a.needs ?? []).every((n) => integrations.find((i) => i.key === n)?.status !== "pendiente");
     return { ...a, ready, runs30: act?.runs ?? 0, failed30: act?.failed ?? 0, lastRun: act?.last ?? null };
   });
   const departments = DEPARTMENTS.map((d) => {
     const list = agents.filter((a) => a.department === d.key);
-    return { ...d, agents: list.length, ready: list.filter((a) => a.ready).length, engines: list.filter((a) => a.engine.kind === "engine").length, ai: list.filter((a) => a.engine.kind === "ai").length };
+    return {
+      ...d,
+      agents: list.length,
+      ready: list.filter((a) => a.ready).length,
+      engines: list.filter((a) => a.engine.kind === "engine").length,
+      ai: list.filter((a) => a.engine.kind === "ai").length,
+    };
   });
   return {
     ai: { configured: ai.configured, model: ai.model },
@@ -124,9 +133,6 @@ export type Observability = Awaited<ReturnType<typeof observability>>;
 
 /** Job diario: el registro de trabajos se guarda 30 días. */
 export async function purgeJobRuns() {
-  const res = await getDb()
-    .delete(schema.jobRun)
-    .where(sql`${schema.jobRun.startedAt} < now() - interval '30 days'`)
-    .returning({ id: schema.jobRun.id });
+  const res = await getDb().delete(schema.jobRun).where(sql`${schema.jobRun.startedAt} < now() - interval '30 days'`).returning({ id: schema.jobRun.id });
   return { deleted: res.length };
 }

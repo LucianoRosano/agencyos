@@ -85,7 +85,12 @@ export async function getVenture(ctx: Ctx, id: string, today = todayAR()) {
     v.shopId ? getDb().select({ id: schema.shop.id, name: schema.shop.name }).from(schema.shop).where(eq(schema.shop.id, v.shopId)) : Promise.resolve([]),
   ]);
   const rows = months.map((m) => ({ ...m, sales: num(m.sales), cogs: num(m.cogs), expenses: num(m.expenses) }));
-  const snap = (v.wooSnapshot ?? null) as null | { top: { name: string; units: number; revenue: number }[]; lowStock: { name: string; stock: number | null; out: boolean }[]; orders: number; products: number };
+  const snap = (v.wooSnapshot ?? null) as null | {
+    top: { name: string; units: number; revenue: number }[];
+    lowStock: { name: string; stock: number | null; out: boolean }[];
+    orders: number;
+    products: number;
+  };
   return {
     venture: v,
     months: months.map((m) => ({ ...m })),

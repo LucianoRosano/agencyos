@@ -41,7 +41,12 @@ export async function saveIntelSettings(ctx: Ctx, raw: unknown) {
       .update(schema.workspace)
       .set({ settings: { ...w.settings, intel: { keywords, topics } } as typeof w.settings })
       .where(eq(schema.workspace.id, ctx.workspaceId));
-    await recordEvent(t, ctx, { type: "inteligencia.temas", entityType: "workspace", entityId: ctx.workspaceId, summary: "Actualizó los temas de inteligencia" });
+    await recordEvent(t, ctx, {
+      type: "inteligencia.temas",
+      entityType: "workspace",
+      entityId: ctx.workspaceId,
+      summary: "Actualizó los temas de inteligencia",
+    });
   });
   return { keywords, topics };
 }
@@ -218,4 +223,3 @@ export async function listIntel(ctx: Ctx, opts: { channel?: string; view?: "todo
     .where(eq(I.workspaceId, ctx.workspaceId));
   return { rows, counts, lastFetch: last?.at ?? null };
 }
-

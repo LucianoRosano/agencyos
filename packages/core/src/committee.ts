@@ -112,7 +112,8 @@ function fundamental(i: CommitteeInput): MemberOpinion {
     const favor: string[] = [];
     const against: string[] = [];
     if (i.crypto.rank !== null && i.crypto.rank <= 20) favor.push(`Está entre las 20 más grandes por capitalización (puesto ${i.crypto.rank}).`);
-    if (i.crypto.rank !== null && i.crypto.rank > 200) against.push(`Es chica (puesto ${i.crypto.rank} por capitalización): más riesgo de liquidez y de proyecto.`);
+    if (i.crypto.rank !== null && i.crypto.rank > 200)
+      against.push(`Es chica (puesto ${i.crypto.rank} por capitalización): más riesgo de liquidez y de proyecto.`);
     if (i.crypto.supplyRatio !== null && i.crypto.supplyRatio < 0.6)
       against.push(`Solo circula el ${pctAbs(i.crypto.supplyRatio)} de la oferta total: futuras emisiones pueden presionar el precio.`);
     if (i.crypto.athDrawdown !== null && i.crypto.athDrawdown < -0.8) against.push(`Está ${pctAbs(i.crypto.athDrawdown)} abajo de su máximo histórico.`);
@@ -159,7 +160,7 @@ function technical(i: CommitteeInput): MemberOpinion {
   };
 }
 
-function quant(i: CommitteeInput, s: ReturnType<typeof seriesStats>): MemberOpinion {
+function quant(s: ReturnType<typeof seriesStats>): MemberOpinion {
   if (s.sharpe === null || s.vol === null || s.cagr === null || s.maxDd === null)
     return {
       key: "cuantitativo",
@@ -207,7 +208,8 @@ function macro(i: CommitteeInput): MemberOpinion {
     if (i.thermo.score >= 75) {
       against.push(`El termómetro de ${i.thermo.market} marca codicia (${Math.round(i.thermo.score)}): históricamente es momento de prudencia.`);
       votes--;
-    } else if (i.thermo.score <= 25) favor.push(`El termómetro de ${i.thermo.market} marca miedo (${Math.round(i.thermo.score)}): suele haber precios más bajos, con más riesgo.`);
+    } else if (i.thermo.score <= 25)
+      favor.push(`El termómetro de ${i.thermo.market} marca miedo (${Math.round(i.thermo.score)}): suele haber precios más bajos, con más riesgo.`);
   }
   if (i.currency === "ARS" && i.mep30 != null && Math.abs(i.mep30) >= 0.03)
     (i.mep30 > 0 ? favor : against).push(
@@ -218,7 +220,9 @@ function macro(i: CommitteeInput): MemberOpinion {
     key: "macro",
     vote: !hasData ? "sin_datos" : votes > 0 ? "a_favor" : votes < 0 ? "en_contra" : "neutral",
     confidence: hasData ? 45 : 0,
-    summary: hasData ? "Miró la tendencia de su mercado, el termómetro de miedo y codicia y, si cotiza en pesos, el dólar." : "No hay datos del mercado de referencia todavía.",
+    summary: hasData
+      ? "Miró la tendencia de su mercado, el termómetro de miedo y codicia y, si cotiza en pesos, el dólar."
+      : "No hay datos del mercado de referencia todavía.",
     favor,
     against,
     missing: ["Calendario de tasas de la Fed y del BCRA y datos de inflación del próximo mes (no hay fuente conectada)"],
@@ -253,15 +257,20 @@ function portfolio(i: CommitteeInput): MemberOpinion {
     against.push(`Ya pesa ${p.weight.toFixed(0)} % de tu cartera, más que tu tope de ${i.rules.maxPositionPct} % por posición.`);
   if (p.kindWeight !== null && p.kindTarget !== null) {
     if (p.kindWeight > p.kindTarget + 5) against.push(`Ese tipo de activo ya está ${(p.kindWeight - p.kindTarget).toFixed(0)} puntos arriba de tu objetivo.`);
-    else if (p.kindWeight < p.kindTarget - 5) favor.push(`Ese tipo de activo está ${(p.kindTarget - p.kindWeight).toFixed(0)} puntos abajo de tu objetivo: sumaría para rebalancear.`);
-  } else if (p.kindWeight !== null && p.kindWeight > 60) against.push(`Ese tipo de activo ya es el ${p.kindWeight.toFixed(0)} % de tu cartera: concentra el riesgo.`);
+    else if (p.kindWeight < p.kindTarget - 5)
+      favor.push(`Ese tipo de activo está ${(p.kindTarget - p.kindWeight).toFixed(0)} puntos abajo de tu objetivo: sumaría para rebalancear.`);
+  } else if (p.kindWeight !== null && p.kindWeight > 60)
+    against.push(`Ese tipo de activo ya es el ${p.kindWeight.toFixed(0)} % de tu cartera: concentra el riesgo.`);
   if (p.holdings > 0 && p.holdings < 5 && p.weight === null) favor.push("Tenés pocas posiciones: uno más diversifica.");
   const vote: Vote = against.length ? "en_contra" : favor.length ? "a_favor" : "neutral";
   return {
     key: "cartera",
     vote,
     confidence: p.totalUsd > 0 ? 55 : 20,
-    summary: p.totalUsd > 0 ? "Miró cuánto pesaría en tu cartera, tu tope por posición y tu objetivo por tipo de activo." : "Todavía no tenés cartera cargada: opina solo por diversificación.",
+    summary:
+      p.totalUsd > 0
+        ? "Miró cuánto pesaría en tu cartera, tu tope por posición y tu objetivo por tipo de activo."
+        : "Todavía no tenés cartera cargada: opina solo por diversificación.",
     favor,
     against,
     missing: p.totalUsd > 0 ? [] : ["Tu cartera cargada en Inversiones"],
@@ -287,7 +296,7 @@ export function scenarios(vol: number | null): Scenario[] {
 
 export function runCommittee(i: CommitteeInput): CommitteeReport {
   const s = seriesStats(i.closes);
-  const members = [fundamental(i), technical(i), quant(i, s), macro(i), risk(i, s), portfolio(i)];
+  const members = [fundamental(i), technical(i), quant(s), macro(i), risk(i, s), portfolio(i)];
   const voting = members.filter((m) => m.vote !== "sin_datos");
   const weight = voting.reduce((a, m) => a + m.confidence, 0);
   const raw = weight > 0 ? voting.reduce((a, m) => a + VALUE[m.vote] * m.confidence, 0) / weight : 0;
@@ -310,7 +319,13 @@ export function runCommittee(i: CommitteeInput): CommitteeReport {
   const favor = [...new Set(members.flatMap((m) => m.favor))];
   const against = [...new Set(members.flatMap((m) => m.against))];
   const missing = [...new Set(members.flatMap((m) => m.missing))];
-  const risks = [...new Set([...members.find((m) => m.key === "riesgo")!.against, ...i.technical.cons.slice(0, 2), ...members.find((m) => m.key === "cartera")!.against])];
+  const risks = [
+    ...new Set([
+      ...(members.find((m) => m.key === "riesgo")?.against ?? []),
+      ...i.technical.cons.slice(0, 2),
+      ...(members.find((m) => m.key === "cartera")?.against ?? []),
+    ]),
+  ];
 
   // Tamaño con tus reglas: arriesgar riskPct de la cartera hasta el piso técnico, con tope maxPositionPct.
   let sizing: CommitteeReport["sizing"] = null;
@@ -368,4 +383,8 @@ export function runCommittee(i: CommitteeInput): CommitteeReport {
   };
 }
 
-export const COMMITTEE_VERDICT_LABEL: Record<CommitteeReport["verdict"], string> = { favorable: "Favorable", neutral: "Sin mayoría", desfavorable: "Desfavorable" };
+export const COMMITTEE_VERDICT_LABEL: Record<CommitteeReport["verdict"], string> = {
+  favorable: "Favorable",
+  neutral: "Sin mayoría",
+  desfavorable: "Desfavorable",
+};

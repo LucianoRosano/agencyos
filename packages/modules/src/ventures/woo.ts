@@ -28,7 +28,13 @@ export function normalizeWooUrl(raw: string): string {
   return `${u.origin}${u.pathname.replace(/\/+$/, "")}`;
 }
 
-async function get<T>(base: string, key: string, secret: string, path: string, params: Record<string, string | number>): Promise<{ data: T; totalPages: number }> {
+async function get<T>(
+  base: string,
+  key: string,
+  secret: string,
+  path: string,
+  params: Record<string, string | number>,
+): Promise<{ data: T; totalPages: number }> {
   const qs = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]));
   const auth = Buffer.from(`${key}:${secret}`).toString("base64");
   const r = await fetcher(`${base}/wp-json/wc/v3/${path}?${qs}`, { Authorization: `Basic ${auth}`, Accept: "application/json" });

@@ -53,10 +53,7 @@ export const agencyMissionTask = pgTable(
   (t) => [
     index("agency_mission_task_mission").on(t.missionId, t.index),
     index("agency_mission_task_agent").on(t.workspaceId, t.agentKey, t.createdAt),
-    check(
-      "agency_mission_task_status",
-      sql`${t.status} in ('pending', 'done', 'failed', 'queued', 'needs_key', 'task_created', 'skipped')`,
-    ),
+    check("agency_mission_task_status", sql`${t.status} in ('pending', 'done', 'failed', 'queued', 'needs_key', 'task_created', 'skipped')`),
   ],
 );
 
@@ -111,10 +108,7 @@ export const agencyOpportunity = pgTable(
   (t) => [
     index("agency_opportunity_ws").on(t.workspaceId, t.status),
     uniqueIndex("agency_opportunity_key").on(t.workspaceId, t.sourceKey),
-    check(
-      "agency_opportunity_kind",
-      sql`${t.kind} in ('negocio', 'producto', 'mercado', 'startup', 'herramienta', 'cliente', 'inversion', 'tendencia')`,
-    ),
+    check("agency_opportunity_kind", sql`${t.kind} in ('negocio', 'producto', 'mercado', 'startup', 'herramienta', 'cliente', 'inversion', 'tendencia')`),
     check("agency_opportunity_status", sql`${t.status} in ('nueva', 'evaluando', 'en_marcha', 'hecha', 'descartada')`),
     check("agency_opportunity_source", sql`${t.source} in ('manual', 'scanner', 'intel', 'research', 'mission')`),
     check("agency_opportunity_potential", sql`${t.potential} between 1 and 5`),
@@ -221,10 +215,7 @@ export const ventureContact = pgTable(
     leadDays: integer("lead_days"),
     minOrder: text("min_order"),
   },
-  (t) => [
-    index("venture_contact_venture").on(t.ventureId),
-    check("venture_contact_kind", sql`${t.kind} in ('competitor', 'supplier')`),
-  ],
+  (t) => [index("venture_contact_venture").on(t.ventureId), check("venture_contact_kind", sql`${t.kind} in ('competitor', 'supplier')`)],
 );
 
 /** Un precio relevado: lo que cobra un competidor (contra tu precio) o lo que cuesta en un proveedor. */
@@ -314,10 +305,7 @@ export const researchSource = pgTable(
     origin: text("origin").notNull(),
     createdAt: tz("created_at").notNull().defaultNow(),
   },
-  (t) => [
-    uniqueIndex("research_source_uq").on(t.researchId, t.url),
-    check("research_source_reliability", sql`${t.reliability} in ('alta', 'media', 'baja')`),
-  ],
+  (t) => [uniqueIndex("research_source_uq").on(t.researchId, t.url), check("research_source_reliability", sql`${t.reliability} in ('alta', 'media', 'baja')`)],
 );
 
 /** Informe del comité de inversión sobre un activo (nunca opera). */

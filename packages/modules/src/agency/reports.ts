@@ -2,7 +2,7 @@ import { addDays, assertCan, type Ctx, formatDate, notFound, type ReportDoc, sys
 import { recordEvent } from "@agencyos/core/events";
 import { schema } from "@agencyos/db";
 import { and, desc, eq, sql } from "drizzle-orm";
-import { onlyOwnersOf, notify } from "../notifications/notify";
+import { notify, onlyOwnersOf } from "../notifications/notify";
 import { getDb } from "../shared/db";
 import { reportBrand } from "../shared/report";
 import { type EngineResult, runEngine, type Signal } from "./engines";
@@ -71,7 +71,9 @@ async function openOpportunities(ctx: Ctx): Promise<EngineResult> {
   const { rows } = await listOpportunities(ctx, { limit: 6 });
   return {
     md: rows.length
-      ? rows.map((o) => `- ${o.title} · ${OPPORTUNITY_KIND_LABEL[o.kind as keyof typeof OPPORTUNITY_KIND_LABEL] ?? o.kind}, potencial ${o.potential}/5`).join("\n")
+      ? rows
+          .map((o) => `- ${o.title} · ${OPPORTUNITY_KIND_LABEL[o.kind as keyof typeof OPPORTUNITY_KIND_LABEL] ?? o.kind}, potencial ${o.potential}/5`)
+          .join("\n")
       : "- No hay oportunidades abiertas.",
     signal: rows.some((o) => o.status === "nueva") ? "atencion" : "info",
     data: {},
@@ -236,4 +238,5 @@ export async function agencyReportDoc(ctx: Ctx, id: string): Promise<ReportDoc> 
   };
 }
 
-export const agencyReportFileName = (kind: ReportKind, period: string) => `informe-${kind === "daily" ? "diario" : kind === "weekly" ? "semanal" : "mensual"}-${period}.pdf`;
+export const agencyReportFileName = (kind: ReportKind, period: string) =>
+  `informe-${kind === "daily" ? "diario" : kind === "weekly" ? "semanal" : "mensual"}-${period}.pdf`;

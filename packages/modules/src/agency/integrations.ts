@@ -130,7 +130,15 @@ export const INTEGRATIONS: IntegrationDef[] = [
     jobs: ["monitoring-daily"],
     cost: "Gratis",
   },
-  { key: "dolarapi", name: "DolarAPI", category: "datos", enables: "Cotizaciones de los 7 dólares.", jobs: ["fx-rates"], cost: "Gratis, sin clave", docs: "https://dolarapi.com" },
+  {
+    key: "dolarapi",
+    name: "DolarAPI",
+    category: "datos",
+    enables: "Cotizaciones de los 7 dólares.",
+    jobs: ["fx-rates"],
+    cost: "Gratis, sin clave",
+    docs: "https://dolarapi.com",
+  },
   {
     key: "argentinadatos",
     name: "argentinadatos",
@@ -140,8 +148,22 @@ export const INTEGRATIONS: IntegrationDef[] = [
     cost: "Gratis, sin clave",
     docs: "https://argentinadatos.com",
   },
-  { key: "data912", name: "data912", category: "datos", enables: "Acciones, CEDEARs y bonos argentinos y de EE. UU.", jobs: ["market-history", "invest-prices"], cost: "Gratis, sin clave" },
-  { key: "yahoo", name: "Yahoo Finance", category: "datos", enables: "ETFs, VIX, tasa a 10 años y dividendos.", jobs: ["market-history"], cost: "Gratis, sin clave" },
+  {
+    key: "data912",
+    name: "data912",
+    category: "datos",
+    enables: "Acciones, CEDEARs y bonos argentinos y de EE. UU.",
+    jobs: ["market-history", "invest-prices"],
+    cost: "Gratis, sin clave",
+  },
+  {
+    key: "yahoo",
+    name: "Yahoo Finance",
+    category: "datos",
+    enables: "ETFs, VIX, tasa a 10 años y dividendos.",
+    jobs: ["market-history"],
+    cost: "Gratis, sin clave",
+  },
   { key: "coingecko", name: "CoinGecko", category: "datos", enables: "Precios y datos de criptomonedas.", jobs: ["invest-prices"], cost: "Gratis, sin clave" },
   { key: "frankfurter", name: "Frankfurter (BCE)", category: "datos", enables: "Monedas del mundo.", jobs: ["fx-history"], cost: "Gratis, sin clave" },
   {
@@ -161,7 +183,15 @@ export const INTEGRATIONS: IntegrationDef[] = [
     cost: "Gratis, sin clave",
     docs: "https://hn.algolia.com/api",
   },
-  { key: "arxiv", name: "arXiv", category: "investigacion", enables: "Papers de IA.", jobs: ["intel-refresh"], cost: "Gratis, sin clave", docs: "https://info.arxiv.org/help/api" },
+  {
+    key: "arxiv",
+    name: "arXiv",
+    category: "investigacion",
+    enables: "Papers de IA.",
+    jobs: ["intel-refresh"],
+    cost: "Gratis, sin clave",
+    docs: "https://info.arxiv.org/help/api",
+  },
   {
     key: "github_search",
     name: "GitHub (búsqueda pública)",
@@ -184,7 +214,20 @@ export const INTEGRATIONS: IntegrationDef[] = [
 
 const PENDING_ALWAYS = new Set(["openai", "google_ai", "embeddings", "arca"]);
 const NO_API = new Set(["alibaba", "n8n"]);
-const PUBLIC = new Set(["dolarapi", "argentinadatos", "data912", "yahoo", "coingecko", "frankfurter", "news", "hackernews", "arxiv", "github_search", "cisa_kev", "wikipedia"]);
+const PUBLIC = new Set([
+  "dolarapi",
+  "argentinadatos",
+  "data912",
+  "yahoo",
+  "coingecko",
+  "frankfurter",
+  "news",
+  "hackernews",
+  "arxiv",
+  "github_search",
+  "cisa_kev",
+  "wikipedia",
+]);
 
 export type IntegrationState = IntegrationDef & { status: IntegrationStatus; detail: string | null; lastOkAt: Date | null; lastError: string | null };
 

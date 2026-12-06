@@ -19,11 +19,7 @@ import { AGENCY_AGENTS, agencyAgent, DEPARTMENTS, ROUTES } from "./registry";
  */
 export const MAX_MISSION_AGENTS = 6;
 
-export const norm = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "");
+export const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 /** Agentes que intervienen según las palabras del pedido (sin repetir). Sin coincidencias: Chief of Staff y Memoria. */
 export function routeRequest(request: string): string[] {
@@ -72,10 +68,7 @@ export async function createMission(ctx: Ctx, raw: unknown) {
 const planInput = z.object({
   agents: z.preprocess(
     (v) => (Array.isArray(v) ? v : typeof v === "string" ? v.split(",").filter(Boolean) : []),
-    z
-      .array(z.string())
-      .min(1, "Elegí al menos un agente")
-      .max(MAX_MISSION_AGENTS, `Hasta ${MAX_MISSION_AGENTS} agentes`),
+    z.array(z.string()).min(1, "Elegí al menos un agente").max(MAX_MISSION_AGENTS, `Hasta ${MAX_MISSION_AGENTS} agentes`),
   ),
 });
 
@@ -105,7 +98,12 @@ export async function updateMissionPlan(ctx: Ctx, id: string, raw: unknown) {
         instruction: m.request,
       })),
     );
-    await recordEvent(t, ctx, { type: "mision.plan", entityType: "agency_mission", entityId: id, summary: `Cambió el plan de «${m.title}» (${agents.length} agentes)` });
+    await recordEvent(t, ctx, {
+      type: "mision.plan",
+      entityType: "agency_mission",
+      entityId: id,
+      summary: `Cambió el plan de «${m.title}» (${agents.length} agentes)`,
+    });
     return m;
   });
 }
@@ -133,14 +131,22 @@ export function detectConflicts(tasks: Pick<TaskRow, "agentKey" | "signal" | "da
   const growth = tasks.find((t) => t.status === "done" && t.agentKey === "business_development" && t.signal === "atencion");
   const cfo = by("cfo");
   if (growth && cfo?.signal === "alerta")
-    out.push({ a: "business_development", b: "cfo", detail: "Hay oportunidades nuevas para crecer, pero el CFO marca problemas de caja: priorizá las que no requieren inversión." });
+    out.push({
+      a: "business_development",
+      b: "cfo",
+      detail: "Hay oportunidades nuevas para crecer, pero el CFO marca problemas de caja: priorizá las que no requieren inversión.",
+    });
   // Genérico: un área dice «todo bien» y otra «alerta».
   const ok = tasks.filter((t) => t.status === "done" && t.signal === "ok");
   const bad = tasks.filter((t) => t.status === "done" && t.signal === "alerta");
   for (const a of ok)
     for (const b of bad)
       if (!out.some((c) => (c.a === a.agentKey && c.b === b.agentKey) || (c.a === b.agentKey && c.b === a.agentKey)))
-        out.push({ a: a.agentKey, b: b.agentKey, detail: `${name(a.agentKey)} no ve problemas y ${name(b.agentKey)} marca una alerta: mirá los dos informes.` });
+        out.push({
+          a: a.agentKey,
+          b: b.agentKey,
+          detail: `${name(a.agentKey)} no ve problemas y ${name(b.agentKey)} marca una alerta: mirá los dos informes.`,
+        });
   return out.slice(0, 8);
 }
 
@@ -149,7 +155,9 @@ const SIGNAL_RANK: Record<string, number> = { alerta: 0, atencion: 1, info: 2, o
 function buildReport(m: { title: string; request: string }, tasks: TaskRow[], conflicts: { a: string; b: string; detail: string }[]) {
   const name = (k: string) => agencyAgent(k)?.name ?? k;
   const head = `# ${m.title}\n\n> ${m.request.replace(/\n/g, " ")}\n`;
-  const summary = tasks.map((t) => `- **${name(t.agentKey)}**: ${STATUS_TEXT[t.status] ?? t.status}${t.signal ? ` · ${SIGNAL_TEXT[t.signal as Signal] ?? t.signal}` : ""}`).join("\n");
+  const summary = tasks
+    .map((t) => `- **${name(t.agentKey)}**: ${STATUS_TEXT[t.status] ?? t.status}${t.signal ? ` · ${SIGNAL_TEXT[t.signal as Signal] ?? t.signal}` : ""}`)
+    .join("\n");
   const body = [...tasks]
     .sort((a, b) => (SIGNAL_RANK[a.signal ?? "info"] ?? 2) - (SIGNAL_RANK[b.signal ?? "info"] ?? 2) || a.index - b.index)
     .filter((t) => t.resultMd)
@@ -206,7 +214,10 @@ export async function executeMission(ctx: Ctx, id: string, opts: { today?: strin
             signal: "info",
           };
         } else {
-          const run = await startRun(ctx, { agentKey: agent.engine.aiKey, request: `Pedido de la Central (${agent.name}): ${task.instruction}`.slice(0, 4000) });
+          const run = await startRun(ctx, {
+            agentKey: agent.engine.aiKey,
+            request: `Pedido de la Central (${agent.name}): ${task.instruction}`.slice(0, 4000),
+          });
           set = { status: "queued", runId: run.id, resultMd: `## ${agent.name}\nEn cola: la respuesta aparece acá cuando termine.`, signal: "info" };
         }
       } else {
@@ -217,11 +228,21 @@ export async function executeMission(ctx: Ctx, id: string, opts: { today?: strin
             descriptionMd: `Pedido de la Central (misión «${m.title}»). Se hace en ${href}.`,
             priority: 3,
           });
-          set = { status: "task_created", taskId: t.id, resultMd: `## ${agent.name}\nSe hace en [su sección](${href}): quedó como tarea para vos.`, signal: "info" };
+          set = {
+            status: "task_created",
+            taskId: t.id,
+            resultMd: `## ${agent.name}\nSe hace en [su sección](${href}): quedó como tarea para vos.`,
+            signal: "info",
+          };
         } else set = { status: "skipped", resultMd: `## ${agent.name}\nSe hace en [su sección](${href}).`, signal: "info" };
       }
     } catch (e) {
-      set = { status: "failed", error: e instanceof Error ? e.message.slice(0, 500) : String(e), resultMd: `## ${agent?.name ?? task.agentKey}\nNo se pudo completar: ${e instanceof Error ? e.message : String(e)}`, signal: "info" };
+      set = {
+        status: "failed",
+        error: e instanceof Error ? e.message.slice(0, 500) : String(e),
+        resultMd: `## ${agent?.name ?? task.agentKey}\nNo se pudo completar: ${e instanceof Error ? e.message : String(e)}`,
+        signal: "info",
+      };
     }
     await db
       .update(schema.agencyMissionTask)
@@ -265,7 +286,9 @@ export async function refreshMission(ctx: Ctx, id: string) {
     .select({ t: schema.agencyMissionTask, run: schema.agentRun })
     .from(schema.agencyMissionTask)
     .innerJoin(schema.agentRun, eq(schema.agentRun.id, schema.agencyMissionTask.runId))
-    .where(and(eq(schema.agencyMissionTask.missionId, id), eq(schema.agencyMissionTask.workspaceId, ctx.workspaceId), eq(schema.agencyMissionTask.status, "queued")));
+    .where(
+      and(eq(schema.agencyMissionTask.missionId, id), eq(schema.agencyMissionTask.workspaceId, ctx.workspaceId), eq(schema.agencyMissionTask.status, "queued")),
+    );
   let changed = 0;
   for (const { t, run } of queued) {
     if (run.status === "queued" || run.status === "running") continue;

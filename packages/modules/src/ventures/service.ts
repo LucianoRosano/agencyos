@@ -92,7 +92,12 @@ export async function saveVentureMonth(ctx: Ctx, ventureId: string, raw: unknown
       .values({ ...values, workspaceId: ctx.workspaceId, ventureId, month: v.month })
       .onConflictDoUpdate({ target: [schema.ventureMonth.ventureId, schema.ventureMonth.month], set: values })
       .returning();
-    await recordEvent(t, ctx, { type: "negocio.mes", entityType: "venture", entityId: ventureId, summary: `Cargó el resultado de ${v.month} de «${venture.name}»` });
+    await recordEvent(t, ctx, {
+      type: "negocio.mes",
+      entityType: "venture",
+      entityId: ventureId,
+      summary: `Cargó el resultado de ${v.month} de «${venture.name}»`,
+    });
     return row;
   });
 }
@@ -202,8 +207,14 @@ export async function saveViability(ctx: Ctx, ventureId: string, raw: Record<str
 
 const wooInput = z.object({
   url: zRequired(300, "La dirección de la tienda"),
-  key: z.string().trim().regex(/^ck_[a-f0-9]{20,64}$/i, "La clave de consumidor empieza con ck_"),
-  secret: z.string().trim().regex(/^cs_[a-f0-9]{20,64}$/i, "El secreto empieza con cs_"),
+  key: z
+    .string()
+    .trim()
+    .regex(/^ck_[a-f0-9]{20,64}$/i, "La clave de consumidor empieza con ck_"),
+  secret: z
+    .string()
+    .trim()
+    .regex(/^cs_[a-f0-9]{20,64}$/i, "El secreto empieza con cs_"),
 });
 
 /** Prueba la conexión y guarda la clave cifrada (nunca vuelve al navegador). Después trae los datos. */
@@ -239,7 +250,12 @@ export async function connectWoo(ctx: Ctx, ventureId: string, raw: unknown) {
       .update(schema.venture)
       .set({ wooUrl: base, wooIntegrationId: integrationId, wooError: null })
       .where(and(eq(schema.venture.id, ventureId), scoped(schema.venture, ctx)));
-    await recordEvent(t, ctx, { type: "negocio.woo_conectado", entityType: "venture", entityId: ventureId, summary: `Conectó WooCommerce de «${venture.name}»` });
+    await recordEvent(t, ctx, {
+      type: "negocio.woo_conectado",
+      entityType: "venture",
+      entityId: ventureId,
+      summary: `Conectó WooCommerce de «${venture.name}»`,
+    });
   });
   return syncWoo(ctx, ventureId);
 }
@@ -257,7 +273,12 @@ export async function disconnectWoo(ctx: Ctx, ventureId: string) {
       .update(schema.venture)
       .set({ wooIntegrationId: null, wooSnapshot: null, wooError: null })
       .where(and(eq(schema.venture.id, ventureId), scoped(schema.venture, ctx)));
-    await recordEvent(t, ctx, { type: "negocio.woo_desconectado", entityType: "venture", entityId: ventureId, summary: `Desconectó WooCommerce de «${venture.name}»` });
+    await recordEvent(t, ctx, {
+      type: "negocio.woo_desconectado",
+      entityType: "venture",
+      entityId: ventureId,
+      summary: `Desconectó WooCommerce de «${venture.name}»`,
+    });
   });
 }
 
@@ -294,8 +315,14 @@ export async function syncWoo(ctx: Ctx, ventureId: string) {
     return { months: data.monthly.length, top: data.top.length, lowStock: data.lowStock.length };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    await getDb().update(schema.venture).set({ wooError: msg.slice(0, 300) }).where(eq(schema.venture.id, ventureId));
-    await getDb().update(schema.integration).set({ lastError: msg.slice(0, 300) }).where(eq(schema.integration.id, integ.id));
+    await getDb()
+      .update(schema.venture)
+      .set({ wooError: msg.slice(0, 300) })
+      .where(eq(schema.venture.id, ventureId));
+    await getDb()
+      .update(schema.integration)
+      .set({ lastError: msg.slice(0, 300) })
+      .where(eq(schema.integration.id, integ.id));
     throw e;
   }
 }
