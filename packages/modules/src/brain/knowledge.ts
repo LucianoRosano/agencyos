@@ -11,11 +11,12 @@ export { normText, STOP };
 /**
  * Cerebro inteligente (ADR 0014): todo lo que escribís y subís queda indexado en fragmentos con búsqueda de texto
  * completo en español (PostgreSQL, sin servicios externos ni costo). Fuentes: notas, documentos de la Biblioteca
- * (PDF, Word, texto), decisiones de proyectos, conversaciones con clientes, proyectos y clientes.
+ * (PDF, Word, texto), decisiones de proyectos, conversaciones con clientes, proyectos, clientes y la memoria de la Central
+ * (salvo la personal, que solo ve el dueño desde Central → Memoria, y la vencida).
  * `askBrain` responde con los pasajes más relevantes y su fuente; `relatedTo` encuentra lo relacionado.
  */
 
-export const SOURCE_TYPES = ["note", "file", "decision", "interaction", "project", "client"] as const;
+export const SOURCE_TYPES = ["note", "file", "decision", "interaction", "project", "client", "memory"] as const;
 export type SourceType = (typeof SOURCE_TYPES)[number];
 export const SOURCE_LABEL: Record<SourceType, string> = {
   note: "Nota",
@@ -24,6 +25,7 @@ export const SOURCE_LABEL: Record<SourceType, string> = {
   interaction: "Conversación",
   project: "Proyecto",
   client: "Cliente",
+  memory: "Memoria",
 };
 
 const CHUNK = 1100;
@@ -180,6 +182,16 @@ async function loadSource(workspaceId: string, type: SourceType, id: string): Pr
           }
         : null;
     }
+    case "memory": {
+      const M = schema.agencyMemory;
+      const [m] = await db
+        .select()
+        .from(M)
+        .where(and(ws(M.id, id), ws(M.workspaceId, workspaceId), isNull(M.deletedAt), MEMORY_SHARED));
+      return m
+        ? { title: m.title, text: m.body, href: `/central/memoria?id=${m.id}`, meta: { scope: m.scope, scopeRef: m.scopeRef }, updatedAt: m.updatedAt }
+        : null;
+    }
   }
 }
 
@@ -190,7 +202,11 @@ const TABLES = {
   interaction: schema.interaction,
   project: schema.project,
   client: schema.client,
+  memory: schema.agencyMemory,
 } as const;
+
+/** La memoria que entra al Cerebro: no la personal (solo la ve el dueño) ni la vencida. */
+const MEMORY_SHARED = sql`(${schema.agencyMemory.scope} <> 'personal' and (${schema.agencyMemory.expiresOn} is null or ${schema.agencyMemory.expiresOn} >= current_date))`;
 
 /** Reindexa una fuente (o borra sus fragmentos si ya no existe). */
 export async function indexSource(workspaceId: string, type: SourceType, id: string) {
@@ -243,6 +259,7 @@ export async function indexPending(opts: { limit?: number; workspaceId?: string 
       .where(
         and(
           isNull(t.deletedAt),
+          type === "memory" ? MEMORY_SHARED : undefined,
           opts.workspaceId ? eq(t.workspaceId, opts.workspaceId) : undefined,
           sql`(${schema.knowledgeSource.sourceId} is null or ${t.updatedAt} > ${schema.knowledgeSource.sourceUpdatedAt})`,
         ),
@@ -261,7 +278,9 @@ export async function indexPending(opts: { limit?: number; workspaceId?: string 
         and(
           eq(schema.knowledgeSource.sourceType, type),
           opts.workspaceId ? eq(schema.knowledgeSource.workspaceId, opts.workspaceId) : undefined,
-          sql`(${t.id} is null or ${t.deletedAt} is not null)`,
+          type === "memory"
+            ? sql`(${t.id} is null or ${t.deletedAt} is not null or not ${MEMORY_SHARED})`
+            : sql`(${t.id} is null or ${t.deletedAt} is not null)`,
         ),
       )
       .limit(limit);
