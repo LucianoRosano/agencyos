@@ -36,6 +36,16 @@ Claude Code debe presentarle a Luciano **solo las preguntas de la fase que va a 
 - Exportar los diseños de LibreríaOS desde Claude Design **antes del 14/12/2026**.
 - Certificado de producción de ARCA (Librería Uno): **27/10/2028**.
 
+## Preguntas y dudas abiertas (decimoctava vuelta: laboratorio de estrategias, 06/12/2026)
+Todo funciona con el valor por defecto. Respondé cuando quieras.
+
+1. **Costo por operación.** *Por defecto:* 0,5 % por compra o venta (comisión + derechos + diferencia de precio). ¿Tu broker cobra otra cosa?
+2. **Qué tan exigente.** *Por defecto:* muy exigente (corrige por haber probado 8 candidatas y tiene topes por pocas operaciones o poca historia). ¿Lo preferís más permisivo, aunque aparezcan más «falsas buenas»?
+3. **Señales en Hoy.** *Por defecto:* llegan como notificación. ¿Querés también un bloque en Hoy con lo que dicen tus estrategias seguidas?
+4. **Horarios de las señales.** *Por defecto:* 18:55 (después del cierre) los días hábiles y 8:50 todos los días. ¿Otros?
+5. **Solo comprado.** *Por defecto:* las estrategias compran y venden, no se ponen «cortas» (no apuestan a la baja), porque en Argentina casi no se puede. ¿Te interesa sumar posiciones cortas para EE. UU. o cripto?
+6. **Qué activos aparecen para elegir.** *Por defecto:* los del indicador de acciones, lo que tenés y lo que escribas a mano. ¿Sumamos otros (por ejemplo, bonos o futuros)?
+
 ## Preguntas y dudas abiertas (decimoséptima vuelta: inversiones a fondo, 05/12/2026)
 Todo funciona con el valor por defecto. Respondé cuando quieras.
 

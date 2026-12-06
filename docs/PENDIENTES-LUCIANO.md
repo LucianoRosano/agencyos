@@ -28,6 +28,13 @@
 - **Passkeys**: después del primer ingreso, agregá la huella o Face ID de tu celular y de tu PC en Configuración → Seguridad.
 - **Instalá AGENCYOS en el celular** (Chrome → "Agregar a pantalla principal"): así aparece en el menú **Compartir** de cualquier app (WhatsApp, Chrome, Instagram) y lo que compartís cae en la Bandeja. El ícono muestra cuántas notificaciones tenés sin leer.
 
+### Para probar (decimoctava vuelta: laboratorio de estrategias)
+- Entrá a **Inversiones → Estrategias** y probá una **clásica** sobre algo que te interese (por ejemplo, la media de 200 sobre el S&P 500 o Bitcoin). Leé el veredicto y las siete pruebas.
+- Tocá **Buscar estrategias**, elegí un activo y un estilo: en uno o dos segundos te muestra las 8 mejores, ordenadas por confianza.
+- En **Armar**, sumá o sacá frases y tocá «Probar con el pasado».
+- Si alguna te convence, **Guardar y seguir**: te avisa cuando diga comprar o vender. Seguila en papel unas semanas antes de poner plata.
+- Ninguna estrategia del pasado garantiza el futuro: el laboratorio está hecho para decirte «no» cuando corresponde.
+
 ### Para probar (decimoséptima vuelta: inversiones a fondo e indicador de acciones)
 - Entrá a **Inversiones → Mercado**: mirá el **termómetro** (¿miedo o codicia?) y abrí «De qué está hecho».
 - En el **Indicador de acciones**, tocá **Lo mío** y abrí la ficha de algo que tengas: leé **Por qué tiene este puntaje**.
