@@ -78,7 +78,10 @@ export type CommitteeReport = {
   stats: { cagr: number | null; vol: number | null; sharpe: number | null; maxDd: number | null; upMonths: number | null; days: number };
 };
 
-const pct = (x: number, d = 0) => `${x >= 0 ? "+" : "−"}${Math.abs(x * 100).toLocaleString("es-AR", { maximumFractionDigits: d })} %`;
+const pct = (x: number, d = 0) => {
+  const r = Number((x * 100).toFixed(d)) || 0; // sin «−0 %» cuando redondea a cero
+  return `${r > 0 ? "+" : r < 0 ? "−" : ""}${Math.abs(r).toLocaleString("es-AR", { maximumFractionDigits: d })} %`;
+};
 const pctAbs = (x: number, d = 0) => `${Math.abs(x * 100).toLocaleString("es-AR", { maximumFractionDigits: d })} %`;
 
 /** Estadísticas simples de la serie (sin suponer que el pasado se repite). */

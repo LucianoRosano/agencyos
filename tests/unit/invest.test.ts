@@ -46,6 +46,10 @@ describe("decimales exactos", () => {
     expect(formatPct(12.345)).toBe("12,3 %");
     expect(formatPct(12.345, { sign: true })).toBe("+12,3 %");
     expect(formatPct(-4)).toBe("-4,0 %");
+    // Lo que redondea a cero no lleva signo ni «-0».
+    expect(formatPct(-0.04)).toBe("0,0 %");
+    expect(formatPct(0.04, { sign: true })).toBe("0,0 %");
+    expect(formatPct(-0.3, { decimals: 0 })).toBe("0 %");
   });
 });
 

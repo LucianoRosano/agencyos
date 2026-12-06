@@ -112,8 +112,9 @@ export function formatPrice(v: string | null | undefined, currency: string): str
 export function formatPct(v: number | null | undefined, opts: { sign?: boolean; decimals?: number } = {}): string {
   if (v === null || v === undefined || !Number.isFinite(v)) return "—";
   const d = opts.decimals ?? 1;
-  const s = nf(d, d).format(Math.abs(v));
-  const sign = v < 0 ? "-" : opts.sign && v !== 0 ? "+" : "";
+  const r = Number(v.toFixed(d)) || 0; // sin «-0,0 %» cuando redondea a cero
+  const s = nf(d, d).format(Math.abs(r));
+  const sign = r < 0 ? "-" : opts.sign && r !== 0 ? "+" : "";
   return `${sign}${s} %`;
 }
 

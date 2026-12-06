@@ -13,7 +13,14 @@ export const metadata = { title: "Comité" };
 
 const TONE = { favorable: "success", neutral: "neutral", desfavorable: "danger" } as const;
 const VOTE_TONE = { a_favor: "success", neutral: "neutral", en_contra: "danger", sin_datos: "neutral" } as const;
-const pct = (x: number | null, d = 0) => (x === null ? "—" : `${(x * 100).toLocaleString("es-AR", { maximumFractionDigits: d })} %`);
+/** Porcentaje redondeado, sin «−0 %». */
+const pct = (x: number | null, d = 0) => {
+  if (x === null) return "—";
+  const v = Number((x * 100).toFixed(d)) || 0;
+  return `${v.toLocaleString("es-AR", { maximumFractionDigits: d })} %`;
+};
+/** Signo según el valor ya redondeado (un −0,3 % se muestra «0 %», sin signo ni color de pérdida). */
+const sign = (x: number, d = 0) => Math.sign(Number((x * 100).toFixed(d)));
 
 export default async function ComiteDetallePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -64,7 +71,7 @@ export default async function ComiteDetallePage({ params }: { params: Promise<{ 
         </Card>
 
         <BlockCard icon={<Users />} title="Cómo votó cada uno">
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid gap-3 md:grid-cols-2 [&>*]:min-w-0">
             {r.members.map((m) => (
               <div key={m.key} className="flex flex-col gap-1.5 rounded-md border border-border p-3">
                 <div className="flex items-center justify-between gap-2">
@@ -91,7 +98,7 @@ export default async function ComiteDetallePage({ params }: { params: Promise<{ 
           </Card>
         ) : null}
 
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-5 md:grid-cols-2 [&>*]:min-w-0">
           <BlockCard icon={<Scale />} title="A favor y en contra">
             <ul className="flex flex-col gap-1 text-[13px]">
               {r.favor.map((f) => (
@@ -115,7 +122,7 @@ export default async function ComiteDetallePage({ params }: { params: Promise<{ 
           </BlockCard>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-5 md:grid-cols-2 [&>*]:min-w-0">
           <BlockCard icon={<ChartLine />} title="Escenarios a un año">
             {r.scenarios.length ? (
               <ul className="flex flex-col divide-y divide-border text-[13px]">
@@ -123,8 +130,8 @@ export default async function ComiteDetallePage({ params }: { params: Promise<{ 
                   <li key={s.key} className="flex flex-col gap-0.5 py-2">
                     <span className="flex justify-between gap-2">
                       <span className="font-medium">{s.label}</span>
-                      <span className={`tabular-nums ${s.pct < 0 ? "text-danger" : "text-success"}`}>
-                        {s.pct >= 0 ? "+" : ""}
+                      <span className={`tabular-nums ${sign(s.pct) < 0 ? "text-danger" : sign(s.pct) > 0 ? "text-success" : "text-text-muted"}`}>
+                        {sign(s.pct) > 0 ? "+" : ""}
                         {pct(s.pct)}
                       </span>
                     </span>
