@@ -5,6 +5,7 @@ import { Calculator, Dices, Flag, PiggyBank, Table2 } from "lucide-react";
 import { usd } from "@/components/invest/format";
 import { InvestHeader } from "@/components/invest/invest-header";
 import { investCtx, Stat } from "@/components/invest/server";
+import { SimulatorSwitch } from "@/components/invest/simulator-switch";
 
 export const metadata = { title: "Simulador · Inversiones" };
 
@@ -56,6 +57,7 @@ export default async function SimuladorPage({ searchParams }: { searchParams: Pr
         title="Simulador"
         description="Cuánto podés llegar a tener con interés compuesto, qué pasa en un mal y en un buen escenario, y cuánto ahorrar para llegar a tu meta. Todo en dólares."
       />
+      <SimulatorSwitch active="futuro" />
 
       <Card className="mb-4 p-4 md:p-5">
         <form method="get" className="grid gap-4 md:grid-cols-3" aria-label="Datos de la simulación">
