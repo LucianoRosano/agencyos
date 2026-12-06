@@ -1,6 +1,6 @@
 "use client";
 
-import { formatDate, formatMoney, L } from "@agencyos/core";
+import { formatDate, formatMoney, LOST_REASON_LABEL } from "@agencyos/core";
 import { cn, Dot } from "@agencyos/ui";
 import { CornerDownRight } from "lucide-react";
 import Link from "next/link";
@@ -275,7 +275,7 @@ function OppCard({
         </p>
       ) : null}
       {o.stage === "lost" && o.lostReason ? (
-        <p className="mt-2 text-[12px] text-danger">Motivo: {L.lostReason[o.lostReason as keyof typeof L.lostReason] ?? o.lostReason}</p>
+        <p className="mt-2 text-[12px] text-danger">Motivo: {LOST_REASON_LABEL[o.lostReason as keyof typeof LOST_REASON_LABEL] ?? o.lostReason}</p>
       ) : null}
       <StageSelect opp={o} request={request} disabled={pending} stages={stages} className="mt-2.5 h-9 md:text-[13px]" />
     </li>

@@ -1,3 +1,5 @@
+import { LOST_REASON_LABEL, QUOTE_STATUS_LABEL, STAGE_LABEL } from "./labels-crm";
+
 /** Textos de UI centralizados para enums (es-AR). */
 export const L = {
   role: { owner: "Dueño", admin: "Admin", member: "Colaborador", client: "Cliente" },
@@ -40,17 +42,9 @@ export const L = {
   goalStatus: { done: "Cumplida", ahead: "Adelantada", on_track: "Al día", behind: "Atrasada" },
   relationship: { family: "Familia", referral: "Referido", external: "Externo" },
   interactionKind: { whatsapp: "WhatsApp", call: "Llamada", email: "Email", meeting: "Reunión", message: "Mensaje", note: "Nota" },
-  stage: {
-    new: "Nuevo",
-    contacted: "Contactado",
-    meeting: "Reunión",
-    proposal_sent: "Propuesta enviada",
-    negotiation: "Negociación",
-    won: "Ganada",
-    lost: "Perdida",
-  },
-  lostReason: { price: "Precio", time: "Tiempo", competitor: "Eligió otro", no_answer: "Sin respuesta", other: "Otro" },
-  quoteStatus: { draft: "Borrador", sent: "Enviado", viewed: "Visto", accepted: "Aceptado", rejected: "Rechazado", expired: "Vencido", void: "Anulado" },
+  stage: STAGE_LABEL,
+  lostReason: LOST_REASON_LABEL,
+  quoteStatus: QUOTE_STATUS_LABEL,
   serviceUnit: { project: "Proyecto", hour: "Hora", month: "Mes", page: "Página", product: "Producto", item: "Ítem" },
   paymentPlanKind: { single: "Pago único", milestones: "Por etapas", monthly: "Abono mensual" },
   discountType: { none: "Sin descuento", percent: "%", amount: "Monto" },

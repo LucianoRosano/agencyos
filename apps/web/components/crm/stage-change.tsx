@@ -1,6 +1,6 @@
 "use client";
 
-import { formatMoney, L } from "@agencyos/core";
+import { formatMoney, LOST_REASON_LABEL, QUOTE_STATUS_LABEL } from "@agencyos/core";
 import { Button, cn, Select, Sheet } from "@agencyos/ui";
 import { FilePlus2, FolderPlus, PartyPopper } from "lucide-react";
 import Link from "next/link";
@@ -164,7 +164,7 @@ function QuoteDialog({
                   {q.number} · {q.title}
                 </span>
                 <span className="font-mono text-[12px] text-text-muted">
-                  {L.quoteStatus[q.status as keyof typeof L.quoteStatus] ?? q.status}
+                  {QUOTE_STATUS_LABEL[q.status as keyof typeof QUOTE_STATUS_LABEL] ?? q.status}
                   {q.total ? ` · ${formatMoney(q.total, q.currency ?? "ARS")}` : ""}
                 </span>
               </span>
@@ -215,7 +215,7 @@ function LostDialog({ target, onClose, onConfirm, pending }: { target: Pending; 
         <legend className="mb-2 text-[13px] font-medium text-text-muted">
           Motivo <span className="text-danger">*</span>
         </legend>
-        {Object.entries(L.lostReason).map(([k, l]) => (
+        {Object.entries(LOST_REASON_LABEL).map(([k, l]) => (
           <label
             key={k}
             className={cn(

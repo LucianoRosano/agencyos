@@ -1,4 +1,4 @@
-import { addMoney, diffDays, formatDayMonth, L, percentOf, todayAR } from "@agencyos/core";
+import { addMoney, diffDays, formatDayMonth, percentOf, STAGE_LABEL, todayAR } from "@agencyos/core";
 
 /** Acento del módulo CRM (docs/07 §2). */
 export const CRM_ACCENT = "#7A4E7E";
@@ -34,12 +34,12 @@ export const CLIENT_STATUS_TONE: Record<string, "neutral" | "accent" | "info" | 
   archived: "neutral",
 };
 
-/** Etapa del pipeline tal como la ve la UI (crm_stage del workspace o, sin configurar, las fijas de L.stage). */
+/** Etapa del pipeline tal como la ve la UI (crm_stage del workspace o, sin configurar, las fijas de STAGE_LABEL). */
 export type StageDef = { key: string; name: string; kind: "open" | "won" | "lost"; base: string; probability?: number };
 
 export const DEFAULT_STAGES: StageDef[] = STAGE_ORDER.map((k) => ({
   key: k,
-  name: L.stage[k],
+  name: STAGE_LABEL[k],
   kind: k === "won" ? "won" : k === "lost" ? "lost" : "open",
   base: k,
 }));
@@ -47,11 +47,11 @@ export const DEFAULT_STAGES: StageDef[] = STAGE_ORDER.map((k) => ({
 /** Color de una etapa: el de su clave de sistema o, si es propia, el de su etapa base. */
 export const stageColor = (key: string, stages: StageDef[] = DEFAULT_STAGES) =>
   STAGE_COLOR[key] ?? STAGE_COLOR[stages.find((s) => s.key === key)?.base ?? ""] ?? "#857B70";
-export const stageName = (key: string, stages: StageDef[] = DEFAULT_STAGES) => stages.find((s) => s.key === key)?.name ?? L.stage[key as StageKey] ?? key;
+export const stageName = (key: string, stages: StageDef[] = DEFAULT_STAGES) => stages.find((s) => s.key === key)?.name ?? STAGE_LABEL[key as StageKey] ?? key;
 export const isOpenKey = (key: string, stages: StageDef[] = DEFAULT_STAGES) => stages.find((s) => s.key === key)?.kind === "open";
 
 export const opts = (m: Record<string, string>) => Object.entries(m).map(([value, label]) => ({ value, label }));
-export const stageOpts = () => STAGE_ORDER.map((s) => ({ value: s, label: L.stage[s] }));
+export const stageOpts = () => STAGE_ORDER.map((s) => ({ value: s, label: STAGE_LABEL[s] }));
 
 /** Enlace de WhatsApp: solo dígitos; un número local argentino de 10 dígitos se completa con 549. */
 export function waHref(phone: string | null | undefined) {
