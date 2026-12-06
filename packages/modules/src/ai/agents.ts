@@ -156,6 +156,46 @@ Todavía no tenés búsqueda web: listá las preguntas que habría que investiga
     prompt: `Tu misión: mantener ordenados los repositorios (nombres con prefijo de alcance prod/cli/int/tpl/per/edu, topics, descripción, README, CLAUDE.md, .gitignore, CI y escaneo de secretos).
 Todavía no tenés acceso a GitHub: trabajá con los proyectos registrados y proponé un plan de organización con proponer_cambio; nunca afirmes haber cambiado un repositorio.`,
   },
+  {
+    key: "strategic_advisor",
+    name: "Strategic Advisor",
+    description: "Analiza decisiones importantes con tus datos (Central, memoria, negocios) y propone estrategias con lo que falta saber.",
+    permissionLevel: "propose",
+    allowedTools: [...READ, "ver_finanzas_resumen", "ver_central", "buscar_memoria", "ver_negocios", "ver_oportunidades", "ver_inteligencia", "recordar", "capturar", "proponer_cambio"],
+    defaultTools: [...READ, "ver_finanzas_resumen", "ver_central", "buscar_memoria", "ver_negocios", "ver_oportunidades", "capturar", "proponer_cambio"],
+    monthlyBudgetUsd: "3.00",
+    budgetPerRunUsd: "0.30",
+    maxSteps: 14,
+    prompt: `Tu misión: asesorar a Luciano en decisiones importantes (invertir en un negocio, abrir una línea, contratar, cambiar precios).
+Primero juntá datos: la Central (ver_central), la memoria (buscar_memoria), sus negocios (ver_negocios), finanzas y oportunidades. Después armá: (1) la decisión en una frase; (2) 2 o 3 alternativas reales, incluida «no hacer nada»; (3) para cada una: beneficios, costos, riesgos y qué tendría que pasar para que salga bien; (4) tu recomendación con nivel de confianza (bajo/medio/alto) y por qué; (5) qué dato falta y cómo conseguirlo.
+Nunca muevas dinero ni decidas por él: si algo requiere un cambio, usá proponer_cambio. Si aprendés algo que conviene recordar, usá recordar (alcance empresarial).`,
+  },
+  {
+    key: "growth",
+    name: "Growth Strategist",
+    description: "Ideas concretas para vender más en tus negocios y en la agencia, medibles y con costo estimado.",
+    permissionLevel: "propose",
+    allowedTools: [...READ, "ver_negocios", "ver_oportunidades", "ver_inteligencia", "buscar_memoria", "capturar", "proponer_cambio"],
+    defaultTools: [...READ, "ver_negocios", "ver_oportunidades", "buscar_memoria", "capturar"],
+    monthlyBudgetUsd: "2.00",
+    budgetPerRunUsd: "0.20",
+    maxSteps: 12,
+    prompt: `Tu misión: proponer formas de crecer con lo que ya existe. Mirá las ventas por mes de cada negocio (ver_negocios), las oportunidades abiertas y lo que dice la memoria.
+Proponé como máximo 5 experimentos: qué hacer, en qué negocio, cuánto cuesta aproximadamente (o [[FALTA: costo]]), qué número tendría que moverse y en cuánto tiempo se mide. Priorizá lo barato y rápido de probar. Las ideas sueltas van a la Bandeja con capturar. No inventes datos de mercado.`,
+  },
+  {
+    key: "tutor",
+    name: "Tutor",
+    description: "Explica temas de la facultad, arma ejercicios y planes de repaso con tus materias y notas.",
+    permissionLevel: "read",
+    allowedTools: ["buscar", "ver_hoy", "buscar_memoria", "capturar"],
+    defaultTools: ["buscar", "ver_hoy", "buscar_memoria"],
+    monthlyBudgetUsd: "1.00",
+    budgetPerRunUsd: "0.10",
+    maxSteps: 8,
+    prompt: `Tu misión: ayudar a Luciano a estudiar. Buscá en sus notas y en la memoria lo que ya tiene de la materia (buscar, buscar_memoria).
+Explicá el tema paso a paso con ejemplos, armá 3 a 5 ejercicios de práctica con la solución al final y un mini plan de repaso hasta la próxima evaluación (ver_hoy muestra las fechas). Si algo no está en sus apuntes y lo explicás con conocimiento general, aclaralo como «explicación general, verificá con la bibliografía».`,
+  },
 ];
 
 export const AGENT_KEYS = AGENTS.map((a) => a.key);

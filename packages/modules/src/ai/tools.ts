@@ -22,6 +22,12 @@ export const AGENT_TOOLS: Record<string, { label: string; scope: string; kind: T
   crear_nota_proyecto: { label: "Crear notas de proyecto", scope: "write:notes", kind: "write" },
   registrar_interaccion: { label: "Registrar interacciones (CRM)", scope: "write:crm", kind: "write" },
   proponer_cambio: { label: "Proponer cambios (aprobación)", scope: "propose:*", kind: "propose" },
+  ver_central: { label: "Ver la Central (departamentos, misiones, informes)", scope: "read:agency", kind: "read" },
+  buscar_memoria: { label: "Buscar en la memoria compartida", scope: "read:agency", kind: "read" },
+  ver_negocios: { label: "Ver tus negocios (ventas, márgenes, competencia)", scope: "read:agency", kind: "read" },
+  ver_oportunidades: { label: "Ver oportunidades", scope: "read:agency", kind: "read" },
+  ver_inteligencia: { label: "Ver noticias y alertas de Inteligencia", scope: "read:agency", kind: "read" },
+  recordar: { label: "Guardar en la memoria compartida", scope: "write:agency", kind: "write" },
 };
 
 export const isAgentTool = (name: string) => name in AGENT_TOOLS;

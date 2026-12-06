@@ -29,7 +29,9 @@ export const MEMORY_SCOPE_HINT: Record<MemoryScope, string> = {
   task: "Para una tarea o misión: vence sola (por defecto, en 30 días).",
 };
 
-const canSeePersonal = (ctx: Ctx) => ctx.role === "owner";
+/** La personal: el dueño en persona (o el sistema). Un token MCP del dueño, solo si tiene el alcance de datos personales. */
+const canSeePersonal = (ctx: Ctx) =>
+  ctx.role === "owner" && (ctx.actor.type !== "agent" || (ctx.scopes ?? []).includes("read:life"));
 
 const blank = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
 export const memoryInput = z
