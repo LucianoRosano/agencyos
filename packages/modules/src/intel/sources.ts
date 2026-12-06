@@ -25,7 +25,8 @@ export const CHANNEL_KEYS = CHANNELS.map((c) => c.key) as ChannelKey[];
 export const channelOf = (k: string) => CHANNELS.find((c) => c.key === k);
 
 export type Feed =
-  | { kind: "news"; query: string; lang?: "es" | "en" }
+  | { kind: "news"; query: string; lang?: "es" | "en"; /** Antigüedad máxima en días (por defecto 7; 0 = sin límite). */ days?: number }
+  | { kind: "wiki"; query: string; lang?: "es" | "en" }
   | { kind: "hn"; query?: string; front?: boolean }
   | { kind: "arxiv"; query: string }
   | { kind: "github"; query: string }
@@ -99,7 +100,8 @@ export async function fetchFeed(feed: Feed): Promise<RawItem[]> {
   switch (feed.kind) {
     case "news": {
       const loc = feed.lang === "en" ? "hl=en-US&gl=US&ceid=US:en" : "hl=es-419&gl=AR&ceid=AR:es-419";
-      const xml = await getText(`https://news.google.com/rss/search?q=${encodeURIComponent(`${feed.query} when:7d`)}&${loc}`);
+      const days = feed.days ?? 7;
+      const xml = await getText(`https://news.google.com/rss/search?q=${encodeURIComponent(days > 0 ? `${feed.query} when:${days}d` : feed.query)}&${loc}`);
       return parseNewsRss(xml)
         .slice(0, 20)
         .map((n) => ({ title: n.title, url: n.url, publisher: n.source, publishedAt: n.day ? new Date(`${n.day}T12:00:00-03:00`) : null, summary: null }));
@@ -144,6 +146,19 @@ export async function fetchFeed(feed: Feed): Promise<RawItem[]> {
         publisher: "GitHub",
         publishedAt: new Date(r.created_at),
         summary: [r.description, `${r.stargazers_count} estrellas`, r.language].filter(Boolean).join(" · ").slice(0, 400),
+      }));
+    }
+    case "wiki": {
+      const lang = feed.lang ?? "es";
+      const data = JSON.parse(
+        await getText(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=5&srsearch=${encodeURIComponent(feed.query)}`),
+      ) as { query?: { search?: { title: string; snippet: string; timestamp?: string }[] } };
+      return (data.query?.search ?? []).map((r) => ({
+        title: r.title,
+        url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(r.title.replace(/ /g, "_"))}`,
+        publisher: "Wikipedia",
+        publishedAt: r.timestamp ? new Date(r.timestamp) : null,
+        summary: decode(r.snippet.replace(/<[^>]+>/g, "")).slice(0, 400) || null,
       }));
     }
     case "kev": {
