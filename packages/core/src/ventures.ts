@@ -46,7 +46,8 @@ export function ventureSummary(rows: MonthRow[]) {
   const net12 = sum((m) => m.net);
   const problems: string[] = [];
   if (last && last.net < 0) problems.push(`Perdió plata en ${monthName(last.month)}: el resultado fue negativo.`);
-  if (last && prev && last.sales < prev.sales * 0.85) problems.push(`Las ventas cayeron ${Math.round(Math.abs(pctChange(last.sales, prev.sales) ?? 0))} % contra el mes anterior.`);
+  if (last && prev && last.sales < prev.sales * 0.85)
+    problems.push(`Las ventas cayeron ${Math.round(Math.abs(pctChange(last.sales, prev.sales) ?? 0))} % contra el mes anterior.`);
   if (last?.grossMargin !== null && last?.grossMargin !== undefined && prev?.grossMargin !== null && prev?.grossMargin !== undefined) {
     if (last.grossMargin < prev.grossMargin - 5)
       problems.push(`El margen bruto bajó de ${prev.grossMargin.toFixed(0)} % a ${last.grossMargin.toFixed(0)} %: revisá costos o precios.`);
@@ -79,7 +80,15 @@ export const monthName = (month: string) => {
   return `${MONTHS[m - 1]} ${y}`;
 };
 
-export type PriceRow = { product: string; contactId: string; contactName: string; kind: "competitor" | "supplier"; price: number; ourPrice: number | null; checkedOn: string };
+export type PriceRow = {
+  product: string;
+  contactId: string;
+  contactName: string;
+  kind: "competitor" | "supplier";
+  price: number;
+  ourPrice: number | null;
+  checkedOn: string;
+};
 
 /** Por producto: tu precio contra el de cada competidor (último relevamiento de cada uno). */
 export function priceGaps(rows: PriceRow[]) {
@@ -158,7 +167,8 @@ export const VIABILITY_FIELDS = [
 
 export function viabilityScore(v: Record<string, string | undefined>) {
   const scores = VIABILITY_FIELDS.map((f) => ({ ...f, score: Math.min(5, Math.max(0, Number(v[f.key] ?? 0) || 0)) })).filter((f) => f.score > 0);
-  if (scores.length < 4) return { score: null, level: null as null | "alta" | "media" | "baja", weakest: [] as string[], strongest: [] as string[], answered: scores.length };
+  if (scores.length < 4)
+    return { score: null, level: null as null | "alta" | "media" | "baja", weakest: [] as string[], strongest: [] as string[], answered: scores.length };
   const avg = scores.reduce((s, f) => s + f.score, 0) / scores.length;
   const score = Math.round(((avg - 1) / 4) * 100);
   const sorted = [...scores].sort((a, b) => a.score - b.score);
@@ -210,7 +220,15 @@ export function wooTopProducts(orders: WooOrder[], since: string, limit = 10) {
   return [...by.values()].sort((a, b) => b.units - a.units || b.revenue - a.revenue).slice(0, limit);
 }
 
-export type WooProduct = { id: number; name: string; stock_quantity: number | null; stock_status: string; manage_stock?: boolean; low_stock_amount?: number | null; price?: string };
+export type WooProduct = {
+  id: number;
+  name: string;
+  stock_quantity: number | null;
+  stock_status: string;
+  manage_stock?: boolean;
+  low_stock_amount?: number | null;
+  price?: string;
+};
 
 /** Sin stock o por debajo del mínimo (el de la tienda o 3 unidades). */
 export function wooLowStock(products: WooProduct[]) {
@@ -219,3 +237,13 @@ export function wooLowStock(products: WooProduct[]) {
     .map((p) => ({ name: p.name, stock: p.stock_quantity, out: p.stock_status === "outofstock" }))
     .sort((a, b) => (a.stock ?? -1) - (b.stock ?? -1));
 }
+
+export const VENTURE_KIND_LABEL: Record<string, string> = {
+  libreria: "Librería",
+  editorial: "Editorial",
+  mayorista: "Mayorista",
+  tienda: "Tienda",
+  servicios: "Servicios",
+  otro: "Otro",
+};
+export const VENTURE_STATUS_LABEL: Record<string, string> = { activo: "Activo", idea: "Idea", pausado: "Pausado", cerrado: "Cerrado" };
