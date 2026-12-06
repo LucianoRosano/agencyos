@@ -3,7 +3,7 @@ import { journalSetups } from "@agencyos/modules/invest/journal";
 import { getPlanning } from "@agencyos/modules/invest/planning";
 import { getPortfolio, investYears, listInvestTxs } from "@agencyos/modules/invest/queries";
 import { Button, Card, EmptyState, Select } from "@agencyos/ui";
-import { Download, ListOrdered } from "lucide-react";
+import { Download, FileSpreadsheet, ListOrdered } from "lucide-react";
 import Link from "next/link";
 import { money } from "@/components/invest/format";
 import { NewTxButton, TxRowActions } from "@/components/invest/invest-actions";
@@ -43,6 +43,14 @@ export default async function OperacionesPage({ searchParams }: { searchParams: 
                 <a href={csv} download>
                   <Download className="size-4" aria-hidden />
                   Descargar CSV
+                </a>
+              </Button>
+            ) : null}
+            {rows.length ? (
+              <Button asChild variant="ghost" size="sm">
+                <a href="/inversiones/exportar" download>
+                  <FileSpreadsheet className="size-4" aria-hidden />
+                  Excel completo
                 </a>
               </Button>
             ) : null}

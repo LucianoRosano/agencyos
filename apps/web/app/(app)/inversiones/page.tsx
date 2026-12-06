@@ -4,7 +4,7 @@ import { getPlanning } from "@agencyos/modules/invest/planning";
 import { getPortfolio } from "@agencyos/modules/invest/queries";
 import { snapshotChanges } from "@agencyos/modules/invest/snapshots";
 import { AllocationBars, BlockCard, Button, Card, EmptyState } from "@agencyos/ui";
-import { BellRing, Briefcase, ChartCandlestick, Eye, History, PieChart, Plus } from "lucide-react";
+import { BellRing, Briefcase, ChartCandlestick, Eye, FileSpreadsheet, History, PieChart, Plus } from "lucide-react";
 import Link from "next/link";
 import { KIND_COLORS, money, signed, signedUsd, tone, usd } from "@/components/invest/format";
 import { NewAssetButton, NewTxButton, RefreshPricesButton, TargetsSheet } from "@/components/invest/invest-actions";
@@ -38,6 +38,14 @@ export default async function InversionesPage() {
   const actions = (
     <>
       {auto && hasAutoSource ? <RefreshPricesButton /> : null}
+      {txAssets.length ? (
+        <Button asChild variant="ghost" size="sm">
+          <a href="/inversiones/exportar" download aria-label="Descargar todo en Excel">
+            <FileSpreadsheet className="size-4" aria-hidden />
+            Excel
+          </a>
+        </Button>
+      ) : null}
       {txAssets.length ? <NewTxButton assets={txAssets} capital={capital} /> : null}
       <NewAssetButton
         brokers={brokers}
