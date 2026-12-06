@@ -2,6 +2,7 @@
 
 import { type Result, validation } from "@agencyos/core";
 import { verifyPassword } from "@agencyos/modules/auth/reauth";
+import { createBackup } from "@agencyos/modules/backups/service";
 import { createMcpToken, revokeMcpToken } from "@agencyos/modules/mcp/tokens";
 import { setModules, updateProfileName, updateWorkspaceSettings } from "@agencyos/modules/settings/service";
 import { hitRateLimit } from "@agencyos/modules/shared/rate-limit";
@@ -23,7 +24,6 @@ export const createBackupAction = async () =>
   run(async (ctx) => {
     const { ok } = await hitRateLimit(`backup:${ctx.workspaceId}`, { name: "backup-manual", max: 3, windowSec: 3600 });
     if (!ok) throw validation("Ya hiciste 3 copias en la última hora. Probá más tarde.");
-    const { createBackup } = await import("@agencyos/modules/backups/service");
     const c = await createBackup(ctx, "manual");
     return { id: c.id };
   });

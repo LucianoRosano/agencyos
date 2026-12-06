@@ -44,7 +44,10 @@ import {
 } from "../devos/service";
 import { fxOverview, worldCurrencies } from "../fx/queries";
 import { capture } from "../inbox/service";
+import { journalView } from "../invest/journal";
+import { testPortfolio } from "../invest/portfolio-test";
 import { getPortfolio } from "../invest/queries";
+import { retirementView } from "../invest/retirement";
 import { STUDYABLE_KINDS, studyAsset } from "../invest/study";
 import { lifeOverview } from "../life/queries";
 import { logHabit } from "../life/service";
@@ -551,6 +554,176 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
         aviso: "Probado con precios pasados; no es una recomendación.",
       };
     }),
+  );
+
+  const pc1 = (f: number | null | undefined) => (f === null || f === undefined ? null : Math.round(f * 1000) / 10);
+  const r2 = (n: number | null | undefined) => (n === null || n === undefined ? null : Math.round(n * 100) / 100);
+
+  server.registerTool(
+    "ver_diario",
+    {
+      title: "Ver el diario de operaciones y el riesgo",
+      description:
+        "Diario de trading del dueño: operaciones cerradas (cada venta) con resultado en USD y en R, aciertos, cuánto gana contra cuánto pierde, profit factor, expectativa por operación, rachas, peor caída, resultado por setup, por emoción y lo que le costó cada error, lo que dicen sus números, sus reglas de riesgo y el riesgo abierto si todo tocara su stop. `anio` opcional (AAAA). Solo lectura y solo con el alcance read:investments.",
+      inputSchema: {
+        anio: z
+          .string()
+          .regex(/^\d{4}$/)
+          .optional(),
+      },
+    },
+    wrap("ver_diario", async (a: { anio?: string }) => {
+      const j = await journalView(ctx, { year: a.anio });
+      const s = j.stats;
+      return {
+        operaciones_cerradas: s.n,
+        aciertos_pct: pc1(s.winRate),
+        ganas_vs_perdes: r2(s.payoff),
+        profit_factor: r2(s.profitFactor),
+        por_operacion_usd: r2(s.expectancyUsd),
+        por_operacion_r: r2(s.expectancyR),
+        resultado_usd: r2(s.totalUsd),
+        peor_caida_usd: r2(s.maxDrawdownUsd),
+        racha_maxima_perdedora: s.maxLossStreak,
+        por_setup: s.bySetup.map((x) => ({ setup: x.key, operaciones: x.n, resultado_usd: r2(x.pnlUsd) })),
+        errores: s.byMistake.map((x) => ({ error: label(LP.journalMistake, x.key), veces: x.n, resultado_usd: r2(x.pnlUsd) })),
+        lo_que_dicen_tus_numeros: j.insights.map((i) => `${i.title}: ${i.text}`),
+        reglas: { arriesgar_por_operacion_pct: j.planning.riskPct, tope_por_posicion_pct: j.planning.maxPositionPct },
+        riesgo_abierto: { usd: r2(j.heat.riskUsd), pct_cartera: r2(j.heat.riskPct), sin_stop: j.heat.withoutStop },
+        ultimas: j.trades.slice(0, 10).map((t) => ({
+          simbolo: t.symbol,
+          salida: t.exitDate,
+          resultado_usd: r2(t.pnlUsd),
+          r: r2(t.r),
+          setup: t.setup,
+          errores: t.mistakes.map((m) => label(LP.journalMistake, m)),
+        })),
+        enlace: "/inversiones/diario",
+      };
+    }),
+  );
+
+  server.registerTool(
+    "vivir_de_rentas",
+    {
+      title: "Vivir de rentas",
+      description:
+        "Cuánto le pagan al dueño sus inversiones sin vender (dividendos, intereses y recompensas de los últimos 12 meses, por mes y estimado de los próximos 12), qué parte de sus gastos cubren, su número de libertad (gasto anual ÷ tasa de retiro) y cuántos años le faltan con su ahorro actual, y la simulación de retiro (1.000 caminos) con retiro fijo y con barandas de Guyton-Klinger. `escenario`: conservador, moderado (por defecto), agresivo o cripto. Solo lectura y solo con el alcance read:investments.",
+      inputSchema: { escenario: z.enum(["conservador", "moderado", "agresivo", "cripto"]).optional() },
+    },
+    wrap("vivir_de_rentas", async (a: { escenario?: string }) => {
+      const v = await retirementView(ctx, { scenario: a.escenario });
+      return {
+        cobrado_12m_usd: r2(v.income.total),
+        promedio_mensual_usd: r2(v.income.monthlyAvg),
+        estimado_proximos_12m: v.income.next12.map((m) => ({ mes: m.month, usd: r2(m.usd) })),
+        quien_paga: v.income.bySymbol.map((x) => ({ simbolo: x.symbol, usd: r2(x.usd) })),
+        gasto_mensual_usd: v.planning.monthlyExpenseUsd,
+        cubre_de_tus_gastos_pct: pc1(v.coverage),
+        cartera_usd: r2(v.valueUsd),
+        tasa_de_retiro_pct: v.planning.withdrawalPct,
+        numero_de_libertad_usd: r2(v.target),
+        avance_pct: pc1(v.progress),
+        anios_para_llegar: v.yearsToGoal === null ? null : r2(v.yearsToGoal),
+        ahorro_mensual_usd: r2(v.monthlySavingUsd),
+        escenario: v.scenario.label,
+        retiro: v.sims
+          ? {
+              anios: v.planning.horizonYears,
+              fijo: { alcanza_pct: pc1(v.sims.fijo.success), queda_al_final_usd_hoy: r2(v.sims.fijo.endReal.p50) },
+              barandas: {
+                alcanza_pct: pc1(v.sims.barandas.success),
+                queda_al_final_usd_hoy: r2(v.sims.barandas.endReal.p50),
+                caminos_con_recorte_pct: pc1(v.sims.barandas.cutShare),
+                retiro_mas_bajo_caso_malo_usd_hoy: r2(v.sims.barandas.minSpendReal.p10),
+              },
+            }
+          : null,
+        tasa_segura_9_de_10: { fijo_pct: pc1(v.safe.fijo), barandas_pct: pc1(v.safe.barandas) },
+        enlace: "/inversiones/rentas",
+        aviso: "Simulación con supuestos; no es una promesa ni una recomendación.",
+      };
+    }),
+  );
+
+  server.registerTool(
+    "probar_cartera",
+    {
+      title: "Probar una cartera con el pasado",
+      description:
+        "Prueba un reparto entre varios activos con la historia real en dólares (hasta 8; tickers de EE. UU. como SPY, TLT, GLD; argentinas como AR:GGAL; BTC o ETH): rendimiento por año, volatilidad, peor caída, peor año, peores 12 meses, Sharpe y Sortino, tiempo de recuperación, contra una referencia (SPY por defecto), y los repartos de mínima volatilidad, paridad de riesgo y partes iguales con los mismos activos. `rebalanceo`: nunca, mensual, trimestral o anual. No guarda nada. Solo con el alcance read:investments.",
+      inputSchema: {
+        activos: z
+          .array(z.object({ simbolo: z.string().max(20), pct: z.number().min(0).max(100) }))
+          .min(1)
+          .max(8),
+        rebalanceo: z.enum(["nunca", "mensual", "trimestral", "anual"]).optional(),
+        inicial_usd: z.number().min(0).max(1e9).optional(),
+        aporte_mensual_usd: z.number().min(0).max(1e7).optional(),
+        referencia: z.string().max(20).optional(),
+        anios: z.number().int().min(1).max(30).optional(),
+      },
+    },
+    wrap(
+      "probar_cartera",
+      async (a: {
+        activos: { simbolo: string; pct: number }[];
+        rebalanceo?: "nunca" | "mensual" | "trimestral" | "anual";
+        inicial_usd?: number;
+        aporte_mensual_usd?: number;
+        referencia?: string;
+        anios?: number;
+      }) => {
+        const r = await testPortfolio(ctx, {
+          rows: a.activos.map((x) => ({ symbol: x.simbolo, pct: x.pct })),
+          rebalance: a.rebalanceo,
+          initial: a.inicial_usd,
+          monthly: a.aporte_mensual_usd,
+          bench: a.referencia,
+          years: a.anios ?? null,
+        });
+        if (!r.ok)
+          return {
+            error:
+              r.reason === "sin_datos"
+                ? `Sin precios para: ${r.missing.join(", ")}`
+                : r.reason === "poca_historia"
+                  ? "Muy poca historia en común."
+                  : "Completá al menos un activo.",
+          };
+        const st = (s: typeof r.stats | null) =>
+          s
+            ? {
+                rendimiento_anual_pct: pc1(s.cagr),
+                volatilidad_pct: pc1(s.vol),
+                peor_caida_pct: pc1(s.maxDrawdown),
+                peor_anio: s.worstYear ? { anio: s.worstYear.year, pct: pc1(s.worstYear.pct) } : null,
+                peores_12_meses_pct: pc1(s.worst12m),
+                sharpe: r2(s.sharpe),
+                sortino: r2(s.sortino),
+                meses_mas_largos_sin_recuperar: Math.round(s.longestUnderwaterDays / 21),
+              }
+            : null;
+        return {
+          desde: r.from,
+          hasta: r.to,
+          reparto: r.labels.map((l, i) => ({ activo: l, pct: pc1(r.weights[i]), riesgo_que_aporta_pct: pc1(r.riskShare[i]) })),
+          rebalanceo: r.rebalanceLabel,
+          pusiste_usd: r2(r.contributed),
+          terminarias_con_usd: r2(r.finalValue),
+          tu_cartera: st(r.stats),
+          referencia: { activo: r.bench.label, terminaria_con_usd: r2(r.bench.finalValue), numeros: st(r.bench.stats) },
+          otros_repartos: r.variants.map((v) => ({
+            nombre: v.label,
+            reparto: r.labels.map((l, i) => ({ activo: l, pct: pc1(v.weights[i]) })),
+            rendimiento_anual_pct: pc1(v.stats.cagr),
+            peor_caida_pct: pc1(v.stats.maxDrawdown),
+            volatilidad_pct: pc1(v.vol),
+          })),
+          aviso: "Probado con precios pasados; no es una recomendación.",
+        };
+      },
+    ),
   );
 
   server.registerTool(

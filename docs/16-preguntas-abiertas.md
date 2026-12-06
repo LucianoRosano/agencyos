@@ -36,6 +36,17 @@ Claude Code debe presentarle a Luciano **solo las preguntas de la fase que va a 
 - Exportar los diseños de LibreríaOS desde Claude Design **antes del 14/12/2026**.
 - Certificado de producción de ARCA (Librería Uno): **27/10/2028**.
 
+## Preguntas y dudas abiertas (decimonovena vuelta: inversiones para vivir de rentas y copias, 06/12/2026)
+Todo funciona con el valor por defecto. Respondé cuando quieras.
+
+1. **Dónde quedan las copias de la app.** *Por defecto:* en el mismo almacenamiento que los archivos (disco del VPS o S3 si lo configurás), cifradas. ¿Querés que además se suban solas a Google Drive (con rclone, junto con el backup del servidor)?
+2. **Retención.** *Por defecto:* 7 diarias, 4 semanales, 12 mensuales y 5 a mano. ¿Más o menos?
+3. **Riesgo por operación.** *Por defecto:* 1 % de la cartera y ninguna posición arriba del 20 %. ¿Otros números?
+4. **Tasa de retiro y horizonte.** *Por defecto:* 3,5 % por año durante 40 años, con 2,5 % de inflación en dólares. ¿Tu idea es retirarte a qué edad?
+5. **Gasto mensual para vivir de rentas.** *Por defecto:* vacío (lo cargás vos en Vivir de rentas). ¿Lo tomamos automáticamente del promedio de gastos personales de Finanzas o Vida?
+6. **Impuestos.** *Por defecto:* las simulaciones no descuentan Bienes Personales ni Ganancias. ¿Querés que los estime?
+7. **Resumen de la semana.** *Por defecto:* los sábados 10:20, como notificación. ¿Otro día u hora, o también por email?
+
 ## Preguntas y dudas abiertas (decimoctava vuelta: laboratorio de estrategias, 06/12/2026)
 Todo funciona con el valor por defecto. Respondé cuando quieras.
 

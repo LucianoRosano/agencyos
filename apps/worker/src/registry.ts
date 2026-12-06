@@ -9,6 +9,7 @@ import { refreshFxRates } from "@agencyos/modules/fx/service";
 import { investDaily } from "@agencyos/modules/invest/alerts";
 import { refreshInvestPrices } from "@agencyos/modules/invest/prices";
 import { dailySnapshots } from "@agencyos/modules/invest/snapshots";
+import { weeklyInvestSummaries } from "@agencyos/modules/invest/weekly";
 import { cleanupOrphanFiles } from "@agencyos/modules/library/jobs";
 import { lifeEvening, lifeMorning } from "@agencyos/modules/life/jobs";
 import { refreshMarketHistory, refreshMarketLive } from "@agencyos/modules/market/jobs";
@@ -67,6 +68,7 @@ export const JOBS: Job[] = [
   { name: "invest-daily", cron: "10 9 * * *", run: () => investDaily() },
   // Foto de la cartera al cierre del día (después de la última actualización de precios de las 23:37).
   { name: "invest-snapshot", cron: "45 23 * * *", run: () => dailySnapshots() },
+  { name: "invest-weekly", cron: "20 10 * * 6", run: () => weeklyInvestSummaries() },
   // Estrategias que seguís: qué dicen con el último cierre (después de la bolsa y a la mañana, para cripto).
   { name: "strategy-signals", cron: "55 18 * * 1-5", run: () => refreshStrategySignals() },
   { name: "strategy-signals-morning", cron: "50 8 * * *", run: () => refreshStrategySignals() },

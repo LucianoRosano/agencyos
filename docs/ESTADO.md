@@ -1,6 +1,6 @@
 # Estado de AGENCYOS
 
-**Actualizado:** 06/12/2026 · versión propuesta **v1.0.0-rc.1** · rama `claude/peaceful-faraday-j13pjv`
+**Actualizado:** 06/12/2026 (decimonovena vuelta) · versión propuesta **v1.0.0-rc.1** · rama `claude/peaceful-faraday-j13pjv`
 
 Leyenda: ✅ funcionando y probado · 🟡 parcial · ⏳ falta una credencial o compra externa · ⬜ no hecho (fase posterior)
 
@@ -207,6 +207,19 @@ Tu pedido: sumar un **StrategyQuant** a la agencia, pero más simple y mejor. Pe
 - ✅ **Guardar, seguir y avisos**: guardás la estrategia, la seguís y cada día hábil (18:55 y 8:50) el worker mira qué dice hoy; si cambia (comprar / vender) te llega una **notificación** sin repetidos. Ficha con «qué dice hoy», rendimiento desde que la seguís, notas, cambiar nombre/costo, volver a probar y papelera con deshacer.
 - ✅ Historia larga automática (10 años o lo que haya) de data912, Yahoo Finance y argentinadatos; costo por operación configurable (0,5 % por defecto), en dólares o en pesos.
 - ✅ MCP **`ver_estrategias`** y **`probar_estrategia`** (alcance `read:investments`). Migración 0028.
+
+### Decimonovena vuelta · vivir de las inversiones y copias de seguridad de todo (06/12/2026)
+Tu pedido: mejorar todo lo de inversiones con lo mejor que hay en internet, para poder vivir de eso, y que haga **backups**. Lo investigado (diarios de trading, gestión de riesgo, Portfolio Visualizer, regla del 4 % y barandas de retiro, calendarios de dividendos) quedó aplicado así:
+- ✅ **Copias de seguridad dentro de la app** (Configuración → Datos): cada noche a las 3:10 el worker hace una copia de **todo** tu espacio (también inversiones, estrategias, Vida, divisas y comercios), la **cifra** (AES-256-GCM), la guarda, **la vuelve a leer, la descifra y la abre** para verificar que sirve, y aplica retención (7 diarias, 4 semanales, 12 mensuales y las 5 últimas a mano). Botón «Hacer una copia ahora» y descarga con tu contraseña. Si una copia falla, aviso **urgente**. Recuperar sin pisar nada: `pnpm admin restaurar-copia <id>` (simula) y `--aplicar` (solo inserta lo que falta); también desde un ZIP (`restaurar-zip`). Funciona sin VPS ni rclone; el backup del servidor sigue aparte (`infra/scripts/backup.sh`).
+- ✅ **Arreglo importante:** la exportación total y los backups **no incluían inversiones, estrategias, divisas ni comercios**. Ahora la lista de tablas es automática (todo lo que cuelga del espacio), sin secretos ni datos que se regeneran. Lo personal solo sale para el dueño.
+- ✅ **Fotos diarias de la cartera** (23:45): cuánto valía cada posición, en dólares. En Cartera, «Cómo cambió»: desde ayer, 7 días, 30 días y en el año **sin contar lo que pusiste o sacaste**.
+- ✅ **Diario de operaciones** (Inversiones → Diario y riesgo): al cargar una compra, «Plan y diario» con **stop, objetivo, riesgo en vivo (1 R), tamaño sugerido**, setup, cómo te sentías y errores; al vender, si seguiste tu plan (1–5) y qué aprendiste. La pantalla muestra aciertos, cuánto ganás contra cuánto perdés, **profit factor, expectativa por operación (en US$ y en R)**, rachas, curva, por setup, por emoción, **cuánto te costó cada error** y «lo que dicen tus números» (efecto disposición, operaciones sin stop, error más caro…).
+- ✅ **Gestión de riesgo**: tus reglas (arriesgar 1 % por operación, tope por posición), **calculadora de tamaño de posición**, **Kelly fraccionado** (con 20 operaciones o más), cuánto te bajarían 10 pérdidas seguidas y el **riesgo abierto** si todo tocara su stop.
+- ✅ **Vivir de rentas** (pestaña nueva): lo que cobraste sin vender en 12 meses (dividendos, intereses, recompensas), **calendario estimado de los próximos 12 meses**, quién te paga, qué parte de tus gastos cubre, **número de libertad** (3 / 3,5 / 4 %) con barra de avance, **años para llegar** con tu ahorro real, y la simulación de retiro (1.000 caminos) **fijo vs. con barandas de Guyton-Klinger**: probabilidad de que alcance, lo que queda, el retiro más bajo en un caso malo y la tasa más alta que alcanzó 9 de cada 10 veces.
+- ✅ **Probar carteras con el pasado** (Simulador → Probar carteras): hasta 8 activos con su %, rebalanceo (nunca, mensual, trimestral, anual), aportes mensuales y referencia; rendimiento por año, volatilidad, peor caída, peor año, peores 12 meses, Sharpe, Sortino y tiempo de recuperación; **quién pone el riesgo**; y los repartos de **mínima volatilidad, paridad de riesgo y partes iguales** con un toque para probarlos. Arranques: 60/40, Permanente, Tres fondos, Todo clima o **tu cartera de hoy**.
+- ✅ **Excel completo de inversiones** (Cartera y Operaciones): cartera, operaciones con el diario, cerradas, fotos diarias, cobros y tus reglas.
+- ✅ **Resumen de la semana** los sábados 10:20 (cómo te fue sin contar aportes, ventas, cobros y ventas sin anotar).
+- ✅ MCP **`ver_diario`**, **`vivir_de_rentas`** y **`probar_cartera`** (alcance `read:investments`). Migración 0029.
 
 ### Infraestructura (lista, falta el VPS)
 - ✅ Docker Compose (producción + staging), Caddy con HTTPS automático, imágenes web/worker sin root, CI (lint, typecheck, tests, e2e, gitleaks, auditoría de dependencias), deploy a staging por push y a producción por tag con aprobación, rollback, backups cifrados con rclone + prueba de restauración, hardening del VPS, runbooks. Probado localmente con Docker; ⏳ falta ejecutarlo en el VPS real.

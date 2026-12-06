@@ -67,3 +67,24 @@ Entrar, revisar Hoy, un proyecto y un cliente. Anotar en `docs/incidentes/AAAA-M
 ## Staging
 
 Igual, con `--profile staging`, servicios `web-stg worker-stg postgres-stg` y volumen `agencyos_files_stg`. Staging no tiene backups automáticos (sus datos son de prueba).
+
+## Recuperar desde las copias de la app (sin tocar el servidor)
+
+Además del backup del servidor (pg_dump + rclone), la app hace **una copia cifrada por espacio cada noche** (3:10) y las que pidas a mano en Configuración → Datos. Sirven para recuperar **lo que se borró o se rompió**, sin pisar nada de lo que hay ahora.
+
+1. Ver las copias: Configuración → Datos → Copias de seguridad (o la tabla `backup_copy`). Cada una tiene un id.
+2. Simular (no cambia nada, solo cuenta qué filas faltan por tabla):
+   ```bash
+   pnpm admin restaurar-copia <id>
+   ```
+3. Aplicar (inserta solo las filas cuyo id ya no está; no modifica ni borra las existentes):
+   ```bash
+   pnpm admin restaurar-copia <id> --aplicar
+   ```
+4. Desde un ZIP descargado (por ejemplo, si se perdió el almacenamiento):
+   ```bash
+   pnpm admin restaurar-zip ./agencyos-copia.zip <workspaceId>           # simula
+   pnpm admin restaurar-zip ./agencyos-copia.zip <workspaceId> --aplicar
+   ```
+
+Notas: una copia de otro espacio de trabajo se rechaza. Lo que cambió (y no se borró) no se revierte: para volver todo a un momento exacto, usá el backup del servidor de arriba. Las copias se verifican al hacerse (se leen, se descifran y se abren); si una falla, llega un aviso urgente al dueño.

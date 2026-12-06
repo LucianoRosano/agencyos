@@ -193,16 +193,16 @@ export default async function RentasPage({ searchParams }: { searchParams: Promi
                     <ul className="flex flex-col gap-1 text-[13px]">
                       <li className="flex justify-between gap-3">
                         <span>Al final te queda (caso del medio)</span>
-                        <span className="tabular-nums">{usd(s.endReal.p50)}</span>
+                        <span className="whitespace-nowrap tabular-nums">{usd(s.endReal.p50)}</span>
                       </li>
                       <li className="flex justify-between gap-3">
                         <span>Retiro anual más bajo (caso malo)</span>
-                        <span className="tabular-nums">{usd(s.minSpendReal.p10)}</span>
+                        <span className="whitespace-nowrap tabular-nums">{s.minSpendReal.p10 < 1 ? "Se termina la plata" : usd(s.minSpendReal.p10)}</span>
                       </li>
                       {k === "barandas" ? (
                         <li className="flex justify-between gap-3">
                           <span>Caminos con algún recorte</span>
-                          <span className="tabular-nums">{pct(s.cutShare, 0)}</span>
+                          <span className="whitespace-nowrap tabular-nums">{pct(s.cutShare, 0)}</span>
                         </li>
                       ) : null}
                     </ul>

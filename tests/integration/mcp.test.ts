@@ -240,6 +240,23 @@ describe("servidor MCP · fechas escritas y abonos", () => {
         textOf(await (await connect(token)).client.callTool({ name: "probar_estrategia", arguments: { simbolo: "us:ZZMCP", reglas: '{"entry":[]}' } })),
       );
       expect(prBad.error).toMatch(/al menos una condición/);
+
+      // Diario, vivir de rentas y probar carteras: mismo alcance
+      for (const name of ["ver_diario", "vivir_de_rentas"]) expect((await (await connect(plain)).client.callTool({ name, arguments: {} })).isError).toBe(true);
+      const vd = JSON.parse(textOf(await (await connect(token)).client.callTool({ name: "ver_diario", arguments: {} })));
+      expect(vd.enlace).toBe("/inversiones/diario");
+      const vr = JSON.parse(textOf(await (await connect(token)).client.callTool({ name: "vivir_de_rentas", arguments: { escenario: "conservador" } })));
+      expect(vr.escenario).toBe("Conservador");
+      expect(vr.tasa_segura_9_de_10.fijo_pct).toBeGreaterThan(0);
+      const pc = JSON.parse(
+        textOf(
+          await (await connect(token)).client.callTool({
+            name: "probar_cartera",
+            arguments: { activos: [{ simbolo: "ZZMCP", pct: 100 }], referencia: "ZZMCP", rebalanceo: "anual" },
+          }),
+        ),
+      );
+      expect(pc.tu_cartera.rendimiento_anual_pct).toBe(pc.referencia.numeros.rendimiento_anual_pct);
     } finally {
       delete process.env.INVEST_PRICES_DISABLED;
     }

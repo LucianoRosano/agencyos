@@ -28,6 +28,14 @@
 - **Passkeys**: después del primer ingreso, agregá la huella o Face ID de tu celular y de tu PC en Configuración → Seguridad.
 - **Instalá AGENCYOS en el celular** (Chrome → "Agregar a pantalla principal"): así aparece en el menú **Compartir** de cualquier app (WhatsApp, Chrome, Instagram) y lo que compartís cae en la Bandeja. El ícono muestra cuántas notificaciones tenés sin leer.
 
+### Para probar (decimonovena vuelta: vivir de las inversiones y copias de seguridad)
+- **Configuración → Datos → Copias de seguridad**: tocá «Hacer una copia ahora» y descargala con tu contraseña. Guardá una en tu PC de vez en cuando (además de las automáticas de cada noche).
+- Al cargar tu próxima compra, abrí **«Plan y diario»**: poné el stop y mirá cuánto te sugiere comprar. Al vender, anotá cómo te fue. Después de 10–20 ventas, **Diario y riesgo** empieza a decirte en qué te equivocás más caro.
+- En **Diario y riesgo**, revisá tus reglas (1 % por operación, tope 20 %) y ajustalas si querés.
+- En **Vivir de rentas**, cargá **cuánto gastás por mes en dólares**: vas a ver tu número de libertad, cuánto te falta y en cuántos años llegás. Cargá los dividendos e intereses que cobres (en cada activo) para que el calendario de cobros sea real.
+- En **Simulador → Probar carteras con el pasado**, tocá «Mi cartera de hoy» y compará con la 60/40 o la Permanente.
+- Descargá el **Excel completo** desde Operaciones.
+
 ### Para probar (decimoctava vuelta: laboratorio de estrategias)
 - Entrá a **Inversiones → Estrategias** y probá una **clásica** sobre algo que te interese (por ejemplo, la media de 200 sobre el S&P 500 o Bitcoin). Leé el veredicto y las siete pruebas.
 - Tocá **Buscar estrategias**, elegí un activo y un estilo: en uno o dos segundos te muestra las 8 mejores, ordenadas por confianza.
