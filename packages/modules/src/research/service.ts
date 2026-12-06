@@ -277,7 +277,7 @@ export async function listResearch(ctx: Ctx, opts: { limit?: number } = {}) {
       collectedAt: R.collectedAt,
       createdAt: R.createdAt,
       hasConclusions: sql<boolean>`${R.conclusionsMd} is not null`,
-      sources: sql<number>`(select count(*)::int from research_source s where s.research_id = ${R.id})`,
+      sources: sql<number>`(select count(*)::int from research_source s where s.research_id = "research"."id")`,
     })
     .from(R)
     .where(scoped(R, ctx))

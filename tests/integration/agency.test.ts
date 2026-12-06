@@ -1,7 +1,7 @@
 import { todayAR } from "@agencyos/core";
 import { getDb, schema } from "@agencyos/db";
 import { listMemory, purgeExpiredMemory, remember } from "@agencyos/modules/agency/memory";
-import { createMission, executeMission, getMission, updateMissionPlan } from "@agencyos/modules/agency/missions";
+import { createMission, executeMission, getMission, listMissions, updateMissionPlan } from "@agencyos/modules/agency/missions";
 import { createOpportunity, listOpportunities, opportunityFromIntel, scanOpportunities } from "@agencyos/modules/agency/opportunities";
 import { centralOverview, observability } from "@agencyos/modules/agency/queries";
 import { agencyReportDoc, generateReport, listReports } from "@agencyos/modules/agency/reports";
@@ -9,7 +9,7 @@ import { refreshIntel, saveIntelSettings } from "@agencyos/modules/intel/service
 import { setIntelFetch } from "@agencyos/modules/intel/sources";
 import { buildMcpServer } from "@agencyos/modules/mcp/server";
 import { createMcpToken, ctxFromToken } from "@agencyos/modules/mcp/tokens";
-import { collectResearch, createResearch, getResearch, synthesizeResearch } from "@agencyos/modules/research/service";
+import { collectResearch, createResearch, getResearch, listResearch, synthesizeResearch } from "@agencyos/modules/research/service";
 import { getVenture, listVentures } from "@agencyos/modules/ventures/queries";
 import { addVentureContact, addVenturePrice, connectWoo, createVenture, disconnectWoo, saveVentureMonth } from "@agencyos/modules/ventures/service";
 import { setWooFetcher } from "@agencyos/modules/ventures/woo";
@@ -75,6 +75,9 @@ describe("Central: misiones", () => {
     d = await getMission(ws, m.id);
     expect(d?.tasks.every((t) => t.status === "done")).toBe(true);
     expect(d?.mission.reportMd).toContain("Quién intervino");
+    // La lista cuenta los agentes de cada misión (no los de otra fila).
+    const [listed] = await listMissions(ws);
+    expect(listed?.agents).toEqual(d?.tasks.map((t) => t.agentKey));
     await expect(updateMissionPlan(ws, m.id, { agents: ["cfo"] })).rejects.toMatchObject({ code: "VALIDATION" });
 
     // Plan con un agente de IA y uno inexistente.
@@ -246,6 +249,9 @@ describe("Informes, investigaciones e inteligencia", () => {
     const d = await getResearch(ws, r.id);
     const urls = d?.areas.flatMap((a) => a.sources.map((s) => s.url)) ?? [];
     expect(urls.filter((u) => u === "https://reuters.example/litio").length).toBe(1);
+    const [row] = await listResearch(ws);
+    expect(row?.sources).toBe(urls.length);
+    expect(row?.sources).toBeGreaterThan(0);
     expect(d?.research.collectErrors.length).toBeGreaterThan(0);
     await expect(synthesizeResearch(ws, r.id)).rejects.toMatchObject({ code: "VALIDATION" });
     expect(await getResearch(await makeWorkspace("Otro"), r.id)).toBeNull();

@@ -330,7 +330,7 @@ export async function listMissions(ctx: Ctx, opts: { limit?: number } = {}) {
       createdAt: M.createdAt,
       executedAt: M.executedAt,
       conflicts: sql<number>`jsonb_array_length(${M.conflicts})`,
-      agents: sql<string[]>`(select array_agg(t.agent_key order by t.index) from agency_mission_task t where t.mission_id = ${M.id})`,
+      agents: sql<string[]>`(select array_agg(t.agent_key order by t.index) from agency_mission_task t where t.mission_id = "agency_mission"."id")`,
     })
     .from(M)
     .where(scoped(M, ctx))
