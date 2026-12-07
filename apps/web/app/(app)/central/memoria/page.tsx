@@ -1,7 +1,7 @@
 import { formatDate } from "@agencyos/core";
 import { listMemory, MEMORY_SCOPE_HINT, MEMORY_SCOPE_LABEL, MEMORY_SCOPES, type MemoryScope } from "@agencyos/modules/agency/memory";
 import { departmentName } from "@agencyos/modules/agency/missions";
-import { DEPARTMENTS } from "@agencyos/modules/agency/registry";
+import { AGENCY_AGENTS, agencyAgent, DEPARTMENTS } from "@agencyos/modules/agency/registry";
 import { Badge, Button, Card, EmptyState, Input } from "@agencyos/ui";
 import { BookMarked, Pin, Search } from "lucide-react";
 import Link from "next/link";
@@ -25,9 +25,10 @@ export default async function MemoriaPage({ searchParams }: { searchParams: Prom
     hint: MEMORY_SCOPE_HINT[s],
   }));
   const departments = DEPARTMENTS.map((d) => ({ value: d.key, label: d.name }));
+  const agents = AGENCY_AGENTS.map((a) => ({ value: a.key, label: a.name }));
   const projectNames = [...new Set([...ventures.map((v) => v.label), ...projects.map((p) => p.label)])];
   const total = Object.values(mem.counts).reduce((s, n) => s + (n ?? 0), 0);
-  const sheet = <MemorySheet scopes={scopes} departments={departments} projects={projectNames} />;
+  const sheet = <MemorySheet scopes={scopes} departments={departments} agents={agents} projects={projectNames} />;
   const href = (s?: string) => {
     const p = new URLSearchParams();
     if (s) p.set("alcance", s);
@@ -85,7 +86,11 @@ export default async function MemoriaPage({ searchParams }: { searchParams: Prom
                 <Badge tone={m.scope === "personal" ? "accent" : m.scope === "task" ? "warning" : "neutral"}>
                   {MEMORY_SCOPE_LABEL[m.scope as MemoryScope] ?? m.scope}
                 </Badge>
-                {m.scopeRef ? <span className="text-[12px] text-text-muted">{m.scope === "department" ? departmentName(m.scopeRef) : m.scopeRef}</span> : null}
+                {m.scopeRef ? (
+                  <span className="text-[12px] text-text-muted">
+                    {m.scope === "department" ? departmentName(m.scopeRef) : m.scope === "agent" ? (agencyAgent(m.scopeRef)?.name ?? m.scopeRef) : m.scopeRef}
+                  </span>
+                ) : null}
               </div>
               <h2 className="font-semibold leading-snug">{m.title}</h2>
               <p className="whitespace-pre-line text-[14px] text-text-muted">{m.body}</p>
@@ -97,6 +102,7 @@ export default async function MemoriaPage({ searchParams }: { searchParams: Prom
                 memory={{ id: m.id, scope: m.scope, scopeRef: m.scopeRef, title: m.title, body: m.body, pinned: m.pinned, expiresOn: m.expiresOn }}
                 scopes={scopes}
                 departments={departments}
+                agents={agents}
                 projects={projectNames}
               />
             </Card>

@@ -148,12 +148,14 @@ export function MemorySheet({
   memory,
   scopes,
   departments,
+  agents = [],
   projects,
   trigger,
 }: {
   memory?: MemoryValues;
   scopes: (Opt & { hint: string })[];
   departments: Opt[];
+  agents?: Opt[];
   projects: string[];
   trigger?: ReactNode;
 }) {
@@ -178,6 +180,8 @@ export function MemorySheet({
           <SelectField label="Alcance" name="scope" value={scope} onChange={(e) => setScope(e.target.value)} options={scopes} hint={hint} />
           {scope === "department" ? (
             <SelectField label="Departamento" name="scopeRef" defaultValue={memory?.scopeRef ?? ""} options={departments} placeholder="Elegí uno" />
+          ) : scope === "agent" ? (
+            <SelectField label="Agente" name="scopeRef" defaultValue={memory?.scopeRef ?? ""} options={agents} placeholder="Elegí uno" />
           ) : scope === "project" ? (
             <>
               <TextField label="Proyecto o negocio" name="scopeRef" list="memory-projects" maxLength={80} defaultValue={memory?.scopeRef ?? ""} />
@@ -218,11 +222,13 @@ export function MemoryActions({
   memory,
   scopes,
   departments,
+  agents,
   projects,
 }: {
   memory: MemoryValues;
   scopes: (Opt & { hint: string })[];
   departments: Opt[];
+  agents?: Opt[];
   projects: string[];
 }) {
   const { exec } = useAction();
@@ -232,6 +238,7 @@ export function MemoryActions({
         memory={memory}
         scopes={scopes}
         departments={departments}
+        agents={agents}
         projects={projects}
         trigger={
           <Button variant="ghost" size="sm">

@@ -5,20 +5,21 @@ import { and, asc, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { askBrain } from "../brain/knowledge";
 import { getDb, scoped } from "../shared/db";
-import { DEPARTMENT_KEYS } from "./registry";
+import { AGENCY_AGENTS, DEPARTMENT_KEYS } from "./registry";
 
 /**
  * Memoria compartida de la Central (docs/20 §3): lo que vos o los agentes quieren que se recuerde.
- * Alcances: personal (solo el dueño), empresarial, por proyecto o negocio, por departamento y temporal (de una tarea o
+ * Alcances: personal (solo el dueño), empresarial, por proyecto o negocio, por departamento, por agente y temporal (de una tarea o
  * misión; vence sola). La no personal entra al Cerebro y se busca junto con notas y documentos.
  */
-export const MEMORY_SCOPES = ["personal", "business", "project", "department", "task"] as const;
+export const MEMORY_SCOPES = ["personal", "business", "project", "department", "agent", "task"] as const;
 export type MemoryScope = (typeof MEMORY_SCOPES)[number];
 export const MEMORY_SCOPE_LABEL: Record<MemoryScope, string> = {
   personal: "Personal",
   business: "Empresarial",
   project: "De un proyecto o negocio",
   department: "De un departamento",
+  agent: "De un agente",
   task: "Temporal",
 };
 export const MEMORY_SCOPE_HINT: Record<MemoryScope, string> = {
@@ -26,6 +27,7 @@ export const MEMORY_SCOPE_HINT: Record<MemoryScope, string> = {
   business: "Datos de tus negocios y de la agencia que todos los agentes pueden usar.",
   project: "Vale para un proyecto o un negocio puntual.",
   department: "Lo que un departamento tiene que saber siempre.",
+  agent: "Instrucciones o datos para un agente puntual (lo usa cuando trabaja).",
   task: "Para una tarea o misión: vence sola (por defecto, en 30 días).",
 };
 
@@ -51,6 +53,7 @@ export const memoryInput = z
   .superRefine((v, c) => {
     if (v.scope === "department" && !(DEPARTMENT_KEYS as string[]).includes(v.scopeRef ?? ""))
       c.addIssue({ code: "custom", path: ["scopeRef"], message: "Elegí el departamento" });
+    if (v.scope === "agent" && !AGENCY_AGENTS.some((a) => a.key === v.scopeRef)) c.addIssue({ code: "custom", path: ["scopeRef"], message: "Elegí el agente" });
     if (v.scope === "project" && !v.scopeRef) c.addIssue({ code: "custom", path: ["scopeRef"], message: "Elegí el proyecto o negocio" });
   });
 
