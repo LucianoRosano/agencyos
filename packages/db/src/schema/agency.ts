@@ -62,7 +62,7 @@ export const agencyMemory = pgTable(
   "agency_memory",
   {
     ...baseColumns(),
-    /** personal | business | project | department | task. */
+    /** personal | business | project | department | task | agent. */
     scope: text("scope").notNull(),
     /** A qué pertenece: id del negocio o proyecto, clave del departamento o id de la misión. */
     scopeRef: text("scope_ref"),
@@ -76,7 +76,7 @@ export const agencyMemory = pgTable(
   },
   (t) => [
     index("agency_memory_ws").on(t.workspaceId, t.scope),
-    check("agency_memory_scope", sql`${t.scope} in ('personal', 'business', 'project', 'department', 'task')`),
+    check("agency_memory_scope", sql`${t.scope} in ('personal', 'business', 'project', 'department', 'task', 'agent')`),
     check("agency_memory_source", sql`${t.source} in ('user', 'agent', 'mission')`),
   ],
 );
