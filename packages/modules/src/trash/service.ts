@@ -56,6 +56,13 @@ const RESOURCE: Partial<Record<EntityType, Resource>> = {
   agency_mission: "agency",
   research: "agency",
   invest_committee: "investment",
+  objective: "agency",
+  simulation: "agency",
+  risk: "agency",
+  incident: "agency",
+  supplier_quote: "agency",
+  purchase_order: "agency",
+  import_estimate: "agency",
 };
 
 // biome-ignore lint/suspicious/noExplicitAny: acceso genérico a columnas comunes
