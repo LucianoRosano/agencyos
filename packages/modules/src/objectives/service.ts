@@ -655,13 +655,14 @@ export async function advanceObjective(ctx: Ctx, id: string, opts: { today?: str
       steps = await stepsOf(ctx, id);
     }
 
-    // 2) Pasos listos (dependencias cumplidas), en orden, hasta el tope por corrida.
+    // 2) Pasos listos (dependencias cumplidas), en orden, hasta el tope por corrida. Lo que queda listo al terminar un
+    //    paso entra en la misma corrida (siempre dentro del tope).
     const status = new Map(steps.map((s) => [s.idx, s.status]));
-    const ready = steps.filter((s) => s.status === "pending" && s.dependsOn.every((d) => FINISHED.has(status.get(d) ?? "done")));
+    const nextReady = () => steps.find((s) => status.get(s.idx) === "pending" && s.dependsOn.every((d) => FINISHED.has(status.get(d) ?? "done")));
     let ran = 0;
     let stoppedBy: string | null = null;
     let iterations = o.iterations;
-    for (const s of ready) {
+    for (let s = nextReady(); s; s = nextReady()) {
       if (ran >= EXECUTION_LIMITS.stepsPerRun) {
         stoppedBy = `Tope de ${EXECUTION_LIMITS.stepsPerRun} pasos por corrida.`;
         break;
@@ -698,6 +699,7 @@ export async function advanceObjective(ctx: Ctx, id: string, opts: { today?: str
         })
         .where(eq(schema.objectiveStep.id, s.id));
       await logEvent(db, ctx, id, "step", `${s.title}: ${stepOutcome(set.status)}`, { step: s.idx, status: set.status });
+      status.set(s.idx, set.status ?? "failed");
       ran++;
       iterations++;
     }

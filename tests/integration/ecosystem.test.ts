@@ -99,10 +99,11 @@ describe("Objetivos con plan y ejecución controlada", () => {
     await expect(activateObjective(bot, o.id)).rejects.toMatchObject({ code: "FORBIDDEN" });
     await activateObjective(ws, o.id);
 
-    // Primera corrida: hasta 3 pasos (memoria, medición, …).
+    // Primera corrida: memoria → medición → situación. Lo que queda listo al terminar un paso entra en la misma
+    // corrida, hasta el tope de 3.
     const r1 = await advanceObjective(ws, o.id);
-    expect(r1.ran).toBeLessThanOrEqual(3);
-    expect(r1.ran).toBeGreaterThan(0);
+    expect(r1.ran).toBe(3);
+    expect(r1.stoppedBy).toContain("Tope de 3");
     // Corridas hasta que no quede nada listo.
     await drain(ws, o.id);
     d = await getObjective(ws, o.id);
@@ -501,7 +502,12 @@ describe("MCP del ecosistema 3.0", () => {
     await activateObjective(owner, prop.body.id);
     const adv = await call("avanzar_objetivo_de_negocio", { id: prop.body.id });
     expect(adv.error).toBe(false);
-    expect(adv.body.pasos_ejecutados).toBeGreaterThan(0);
+    // El token solo tiene alcance de agencia: el paso de memoria (lee notas) falla por permisos y frena a los que
+    // dependen de él. Se respeta el alcance del token, no el del dueño.
+    expect(adv.body.pasos_ejecutados).toBe(1);
+    const det = await call("ver_objetivo_de_negocio", { id: prop.body.id });
+    expect(det.body.pasos[0]).toMatchObject({ estado: "Falló" });
+    expect(det.body.pasos[0].resultado).toContain("alcance");
 
     const sim = await call("simular_negocio", { negocio_id: v.id, precio_pct: 10 });
     expect(sim.body.datos_reales.length).toBe(3);
