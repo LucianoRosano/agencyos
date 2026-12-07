@@ -17,7 +17,13 @@ export const CENTRAL_ACCENT = "#5B5BD6";
 
 export const CENTRAL_TABS = [
   { key: "resumen", label: "Resumen", href: "/central" },
+  { key: "objetivos", label: "Objetivos", href: "/central/objetivos" },
   { key: "misiones", label: "Misiones", href: "/central/misiones" },
+  { key: "simulador", label: "Simulador", href: "/central/simulador" },
+  { key: "predicciones", label: "Predicciones", href: "/central/predicciones" },
+  { key: "monitoreo", label: "Monitoreo", href: "/central/monitoreo" },
+  { key: "riesgos", label: "Riesgos", href: "/central/riesgos" },
+  { key: "compras", label: "Compras", href: "/central/compras" },
   { key: "agentes", label: "Agentes", href: "/central/agentes" },
   { key: "informes", label: "Informes", href: "/central/informes" },
   { key: "oportunidades", label: "Oportunidades", href: "/central/oportunidades" },
