@@ -1,8 +1,11 @@
 import { formatDate } from "@agencyos/core";
 import { centralOverview } from "@agencyos/modules/agency/queries";
 import { REPORT_KIND_LABEL, REPORT_KINDS } from "@agencyos/modules/agency/reports";
+import { objectivesOverview } from "@agencyos/modules/objectives/service";
+import { procurementOverview } from "@agencyos/modules/procurement/service";
+import { monitorSignals, riskOverview } from "@agencyos/modules/risk/service";
 import { Badge, BlockCard, Card, EmptyState } from "@agencyos/ui";
-import { Building2, FileText, KeyRound, Lightbulb, ListChecks, Sparkles } from "lucide-react";
+import { BellRing, Building2, FileText, KeyRound, Lightbulb, ListChecks, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { AskCentral, GenerateReportButtons } from "@/components/central/forms";
 import { CentralHeader, centralCtx, dateTime, MissionStatus, SignalBadge, Stat } from "@/components/central/server";
@@ -11,7 +14,41 @@ export const metadata = { title: "Central" };
 
 export default async function CentralPage() {
   const ctx = await centralCtx();
-  const o = await centralOverview(ctx);
+  const [o, objectives, signals, risks, purchases] = await Promise.all([
+    centralOverview(ctx),
+    objectivesOverview(ctx),
+    monitorSignals(ctx),
+    riskOverview(ctx),
+    procurementOverview(ctx),
+  ]);
+  const serious = signals.filter((s) => s.severity === "alta" || s.severity === "critica").length;
+  const pending = [
+    objectives.waiting
+      ? {
+          href: "/central/objetivos",
+          text: `${objectives.waiting} ${objectives.waiting === 1 ? "paso de un objetivo espera" : "pasos de objetivos esperan"} tu aprobación`,
+        }
+      : null,
+    objectives.drafts
+      ? { href: "/central/objetivos", text: `${objectives.drafts} ${objectives.drafts === 1 ? "plan para revisar" : "planes para revisar"}` }
+      : null,
+    objectives.overdue
+      ? { href: "/central/objetivos", text: `${objectives.overdue} ${objectives.overdue === 1 ? "objetivo vencido" : "objetivos vencidos"}` }
+      : null,
+    serious ? { href: "/central/monitoreo", text: `${serious} ${serious === 1 ? "señal grave" : "señales graves"} en el monitoreo` } : null,
+    risks.counts.critico
+      ? { href: "/central/riesgos", text: `${risks.counts.critico} ${risks.counts.critico === 1 ? "riesgo crítico" : "riesgos críticos"}` }
+      : null,
+    risks.counts.reviewDue
+      ? { href: "/central/riesgos", text: `${risks.counts.reviewDue} ${risks.counts.reviewDue === 1 ? "riesgo para revisar" : "riesgos para revisar"}` }
+      : null,
+    purchases.toApprove
+      ? {
+          href: "/central/compras",
+          text: `${purchases.toApprove} ${purchases.toApprove === 1 ? "orden de compra para aprobar" : "órdenes de compra para aprobar"}`,
+        }
+      : null,
+  ].filter((x): x is { href: string; text: string } => x !== null);
   const ready = o.agents.filter((a) => a.ready).length;
   const memoryTotal = Object.values(o.memory).reduce((s, n) => s + (n ?? 0), 0);
 
@@ -42,6 +79,25 @@ export default async function CentralPage() {
             </Link>
           </Card>
         ) : null}
+
+        <BlockCard icon={<BellRing />} title="Espera tu decisión">
+          {pending.length ? (
+            <ul className="flex flex-col divide-y divide-border">
+              {pending.map((p) => (
+                <li key={p.text}>
+                  <Link href={p.href} className="flex min-h-11 items-center text-[14px] text-accent underline underline-offset-2">
+                    {p.text}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-[14px] text-text-muted">
+              Nada pendiente: {objectives.active ? `${objectives.active} ${objectives.active === 1 ? "objetivo en marcha" : "objetivos en marcha"}, ` : ""}sin
+              señales graves ni aprobaciones.
+            </p>
+          )}
+        </BlockCard>
 
         <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
           <Stat title="Agentes listos" hint={`${o.departments.length} departamentos`}>
