@@ -111,7 +111,7 @@ export default async function ComprasPage() {
                             {q.score ? <span className="block text-[12px] text-text-muted">puntaje {Math.round(q.score.score)}</span> : null}
                           </span>
                         </div>
-                        {q.score?.notes.length ? <p className="text-[12px] text-text-faint">{q.score.notes.join(" ")}</p> : null}
+                        {q.score?.notes.length ? <p className="text-[12px] text-text-faint">{q.score.notes.join(" · ")}.</p> : null}
                         {q.url ? (
                           <a
                             href={q.url}

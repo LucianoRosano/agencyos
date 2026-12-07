@@ -142,7 +142,7 @@ export function RiskRowActions({ risk, options }: { risk: RiskValues; options: R
         size="sm"
         variant="ghost"
         loading={pending}
-        aria-label={`Marcar «${risk.title}» como revisado`}
+        aria-label={`Marcar como revisado «${risk.title}»`}
         onClick={() => exec(() => reviewRiskAction(risk.id), { success: "Revisado: próxima revisión en 30 días", onDone: () => router.refresh() })}
       >
         <CheckCheck className="size-4" aria-hidden />
@@ -209,7 +209,7 @@ export function SignalIncidentButton({ signalKey, incidentId, title }: { signalK
       size="sm"
       variant="secondary"
       loading={pending}
-      aria-label={`Abrir un incidente por «${title}»`}
+      aria-label={`Abrir incidente por «${title}»`}
       onClick={() =>
         exec(() => incidentFromSignalAction(signalKey), {
           onDone: (d) => {

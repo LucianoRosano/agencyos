@@ -135,7 +135,7 @@ export function QuoteActions({ quote, options }: { quote: QuoteValues; options: 
         size="sm"
         variant="secondary"
         loading={pending}
-        aria-label={`Armar una orden con «${name}»`}
+        aria-label={`Armar orden con «${name}»`}
         onClick={() =>
           exec(() => orderFromQuoteAction(quote.id), {
             success: "Orden en borrador: revisala y aprobala",
