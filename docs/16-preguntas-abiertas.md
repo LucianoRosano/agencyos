@@ -36,6 +36,15 @@ Claude Code debe presentarle a Luciano **solo las preguntas de la fase que va a 
 - Exportar los diseños de LibreríaOS desde Claude Design **antes del 14/12/2026**.
 - Certificado de producción de ARCA (Librería Uno): **27/10/2028**.
 
+## Preguntas y dudas abiertas (vigesimoprimera vuelta: ecosistema 3.0, 07/12/2026)
+Nada bloquea el uso: todo funciona con el valor por defecto indicado.
+
+1. **Nivel de autonomía de los objetivos.** *Por defecto:* 2 (analiza y crea tareas; guardar pronósticos o simulaciones y todo lo de dinero espera tu decisión). Con 4 avanzan solos cada mañana, de a 3 pasos. Lo sensible (dinero, enviar afuera, borrar, permisos) es siempre tuyo. ¿Querés otro nivel de arranque?
+2. **Tope de pasos.** *Por defecto:* 3 por tanda y 60 por objetivo (al llegar, se pausa para que lo revises). ¿Te parece bien?
+3. **Criterios de las cotizaciones.** *Por defecto:* precio 45 %, demora de entrega 20 %, calificación del proveedor 20 %, plazo de pago 15 % (si falta un dato, su peso se reparte entre los demás). ¿Algún criterio pesa más para vos (por ejemplo, la demora para la tienda)?
+4. **Alícuotas de importación.** Las que trae la calculadora son típicas y están marcadas «sin verificar». Si me pasás las de tus productos (posición arancelaria), las dejo como valor por defecto.
+5. **Riesgo crítico.** *Por defecto:* probabilidad × impacto ≥ 15 de 25 exige plan de contingencia; al marcarlo revisado, la próxima revisión queda a 30 días. ¿Más o menos estricto?
+
 ## Preguntas y dudas abiertas (vigésima vuelta: Central, departamentos e inteligencia, 06/12/2026)
 Todo funciona con el valor por defecto. Respondé cuando quieras.
 

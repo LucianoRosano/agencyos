@@ -28,6 +28,14 @@
 - **Passkeys**: después del primer ingreso, agregá la huella o Face ID de tu celular y de tu PC en Configuración → Seguridad.
 - **Instalá AGENCYOS en el celular** (Chrome → "Agregar a pantalla principal"): así aparece en el menú **Compartir** de cualquier app (WhatsApp, Chrome, Instagram) y lo que compartís cae en la Bandeja. El ícono muestra cuántas notificaciones tenés sin leer.
 
+### Para probar (vigesimoprimera vuelta: objetivos, simulador, predicciones, riesgos, monitoreo y compras)
+- En **Central → Objetivos**, creá uno real («vender 20 % más en la librería este trimestre», con el negocio y la meta). Leé el plan, quitá o sumá pasos y aprobalo. Tocá «Avanzar» y mirá qué hizo, qué quedó como tarea y qué espera tu decisión. Empezá con nivel 2; subilo a 4 solo si querés que avance solo cada mañana.
+- En **Central → Simulador**, elegí un negocio con meses cargados y probá «subo 10 % el precio» contra «bajo 5 % el costo». Guardá los dos y comparalos.
+- En **Central → Predicciones**, mirá las ventas de los próximos meses con su rango. Desde el día 2 de cada mes se guardan solas y vas a ver cuánto acertaron.
+- En **Central → Riesgos**, cargá los 3 o 4 que más te preocupan (proveedor único, dólar, un cliente grande) con su plan si pasa.
+- En **Central → Monitoreo**, revisá las señales. Si algo se cae, abrí un incidente y anotá qué hiciste.
+- En **Central → Compras**, cargá dos cotizaciones reales del mismo producto, mirá cuál conviene y armá la orden. Probá la **calculadora de importación** con una compra real y **confirmá las alícuotas con tu despachante** (las que trae son típicas, sin verificar).
+
 ### Para probar (vigésima vuelta: Central, negocios, inteligencia y comité)
 - Entrá a **Central** y pedile algo como «¿Cómo vienen las finanzas este mes y qué conviene priorizar?». Mirá quién intervino, dónde no coinciden y las tareas que dejó.
 - En **Central → Memoria**, cargá 3 o 4 reglas tuyas (márgenes mínimos, clientes con trato especial, cosas que no querés hacer): las misiones las tienen en cuenta.
@@ -209,6 +217,14 @@ Revisé qué ofrecen las herramientas de agencias más usadas (Teamwork, Product
 - **App de escritorio con instalador** (.exe/.dmg con Tauri): gratis de armar, pero firmarla cuesta (certificado de Windows / cuenta de Apple); sin firma funciona con un aviso. La PWA instalada ya se comporta como app.
 
 - **Inversiones (próximos pasos propuestos, no hechos):** datos fundamentales (P/E, márgenes, deuda) de una fuente gratuita estable; **bonos argentinos** (TIR y paridad de AL30/GD30 con data912) y **ONs**; **fondos comunes** con el valor cuota de la CAFCI; importar operaciones desde el **resumen del broker** (CSV de IOL, Balanz, Cocos); **backtest** del indicador (qué hubiera pasado siguiéndolo); alertas por RSI o por cruce de medias de una acción que no tenés.
+
+### Ecosistema 3.0: lo que falta (detalle en `docs/21-ecosistema-3.md` §5)
+- **Debate entre agentes** para decisiones de negocio: necesita la API key de Anthropic.
+- **Costos de IA por proveedor, modelo y departamento** con presupuesto global y recomendación de modelo.
+- **Menú por centros** (Comando, Agentes, Inteligencia, Operaciones, Conocimiento, Finanzas, Personal) sin duplicar pantallas.
+- **Autoevaluación** de motores y agentes con casos de prueba versionados.
+- Legal y normativa, reseñas, inmobiliario, energía, negociación, marketing y producto: necesitan fuentes oficiales verificadas o credenciales.
+- **Alibaba / 1688** conectados (hoy las cotizaciones se cargan a mano).
 
 ### Mejoras técnicas y de UX propuestas
 - **Next.js Cache Components / PPR** en Hoy y Negocio (cache por workspace con invalidación por etiqueta): baja el tiempo de servidor de cada pantalla. Pide una migración cuidadosa por la autenticación.

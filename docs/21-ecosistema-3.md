@@ -61,7 +61,7 @@ Stack: monorepo pnpm · Next.js 16 (App Router, Server Actions) · PostgreSQL 16
 | Prioridad | Módulo | Decisión |
 |---|---|---|
 | P0 | **Gobernanza** (nivel 5 y política única) | `core/autonomy.ts`: qué acción admite cada nivel; los servicios nuevos la consultan. |
-| P0 | **Objective-Driven Intelligence** | Extiende `goal` (no tabla nueva): subobjetivos, negocio, indicadores, presupuesto, fecha, pausa, iteraciones con tope. La Central **interpreta** el objetivo, arma el plan (investigación, oportunidades, riesgos, escenarios, estrategia, proyecto y tareas), lo ejecuta paso a paso con motores y deja lo humano como tareas y aprobaciones. |
+| P0 | **Objective-Driven Intelligence** | Tablas propias `objective` (ver §3, decisión 1): subobjetivos, negocio, indicadores, presupuesto, fecha, pausa, iteraciones con tope. La Central **interpreta** el objetivo, arma el plan (investigación, oportunidades, riesgos, escenarios, estrategia, proyecto y tareas), lo ejecuta paso a paso con motores y deja lo humano como tareas y aprobaciones. |
 | P0 | **Simulador (Gemelo digital + Planificación de escenarios)** | `core/twin.ts`: modelo de negocio con línea base **real** (meses cargados) y supuestos explícitos; escenarios pesimista/base/optimista, sensibilidad (qué variable pesa más), comparación e historial. |
 | P0 | **Predicciones** | `core/forecast.ts`: suavizado exponencial (Holt) y estacional ingenuo elegidos por backtest; intervalos; detección de anomalías (MAD); precisión medida y **comparación con lo real** cuando llega el dato. Fuentes: ventas de negocios, finanzas, comercios (stock y reposición). |
 | P0 | **Riesgos e incidentes + Centro de monitoreo** | Matriz 5×5, planes de contingencia, registro de incidentes con línea de tiempo; el centro junta señales reales (sitios caídos, copias fallidas, trabajos con error, ejecuciones de IA fallidas, stock crítico) agrupadas, con gravedad y sin repetidos. |
@@ -71,5 +71,37 @@ Stack: monorepo pnpm · Next.js 16 (App Router, Server Actions) · PostgreSQL 16
 | P1 | Centros (Command, Agents, Intelligence, Operations, Knowledge, Finance, Personal) | Navegación por centros que reúne lo existente; sin pantallas duplicadas. |
 | P1 | Autoevaluación | Casos de prueba versionados para motores y agentes, puntaje objetivo e historial; las mejoras se proponen y las aprueba una persona. |
 | P2 | Legal y normativa, reputación, clientes (reseñas), auditor de conocimiento, I+D, inmobiliario, energía, negociación, marketing, producto | Se documentan como pendientes con lo que necesita cada uno (fuentes oficiales verificadas, credenciales). |
+
+## 3. Decisiones tomadas durante la ejecución
+
+1. **Objetivos de negocio en tablas nuevas** (`objective`, `objective_step`, `objective_event`), no extendiendo `goal` de devos. Motivo: `goal` es un objetivo de **código** que ejecuta un agente externo por MCP (con repositorio, ramas y pruebas); los objetivos de negocio los ejecuta la Central con sus motores, miden indicadores reales y tienen presupuesto. Mezclarlos obligaba a columnas que no aplican a uno u otro y a romper las herramientas MCP existentes (`listar_objetivos`, etc.). Por eso las herramientas nuevas se llaman `…_objetivo_de_negocio`.
+2. **Política de autonomía en un solo lugar** (`core/autonomy.ts`): los servicios nuevos consultan `autonomyDecision(nivel, acción)`; activar, retomar, cerrar, decidir aprobaciones, fijar presupuesto y aprobar órdenes de compra son **solo de personas** (un token MCP recibe «prohibido»). Un paso corre con el **alcance de quien avanza**: si un token MCP no tiene permiso para leer notas, el paso de memoria falla y lo dice (probado).
+3. **Una tanda = hasta 3 pasos**, incluidos los que quedan listos al terminar uno; 60 pasos por objetivo y se pausa para revisión.
+4. **Sin datos inventados:** el simulador y la calculadora de importación marcan cada supuesto como «dato real», «tuyo» o «típico sin verificar»; las predicciones exigen al menos 4 meses seguidos y dicen cuándo no alcanza.
+5. **Sin dependencias nuevas ni servicios pagos:** los modelos (Holt, estacional, sensibilidad, matriz de riesgos, puntaje de cotizaciones) son TypeScript puro en `core`, con pruebas unitarias.
+
+## 4. Qué quedó hecho (07/12/2026)
+
+| Módulo | Servicio | Pantalla | MCP | Worker / avisos | Pruebas |
+|---|---|---|---|---|---|
+| Gobernanza (niveles 1–5) | `core/autonomy.ts` | Nivel y política por paso en cada objetivo | — | — | unitarias + integración |
+| Objetivos | `modules/objectives` | `/central/objetivos` | 4 herramientas | `objectives-daily` (nivel 4+), avisos de aprobación y vencimiento | integración + e2e |
+| Simulador (gemelo digital + escenarios) | `core/twin.ts`, `modules/twin` | `/central/simulador` (+ comparar) | `simular_negocio` | — | unitarias + integración + e2e |
+| Predicciones | `core/forecast.ts`, `modules/forecast` | `/central/predicciones` | `pronosticar_negocio` | `forecasts-monthly` (precisión medida) | unitarias + integración + e2e |
+| Riesgos | `core/risk.ts`, `modules/risk` | `/central/riesgos` | `listar_riesgos`, `registrar_riesgo` | — | unitarias + integración + e2e |
+| Monitoreo e incidentes | `modules/risk` (señales e incidentes) | `/central/monitoreo` | `senales_monitoreo` | `monitoring-alerts` (3 por día, uno por causa) | integración + e2e |
+| Compras e importación | `core/procurement.ts`, `modules/procurement` | `/central/compras`, órdenes, importación | 3 herramientas | — | unitarias + integración + e2e |
+| Memoria por agente | `modules/agency/memory.ts` | Central → Memoria | `buscar_memoria`, `recordar` | — | integración |
+
+Migración 0031 (11 tablas). MCP: 66 herramientas. Vitest: 755. E2E: `42-ecosistema` en los 4 proyectos.
+
+## 5. Lo que falta (en orden)
+
+- **P1 · Debate multiagente genérico:** necesita la API key de Anthropic (con un motor sin IA solo se repetiría el comité). Diseño en §2.
+- **P1 · Costos de API por proveedor/modelo/departamento** con presupuesto global y recomendación de modelo: los datos ya se guardan por ejecución (`agent_run`); falta la vista y el presupuesto global.
+- **P1 · Centros** (Command, Agents, Intelligence, Operations, Knowledge, Finance, Personal): hoy la Central reúne 15 pestañas; agrupar el menú por centros sin duplicar pantallas.
+- **P1 · Autoevaluación** de motores y agentes con casos versionados.
+- **P2 · Legal y normativa, reputación (reseñas), auditor de conocimiento, I+D, inmobiliario, energía, negociación, marketing y producto:** cada uno necesita fuentes oficiales verificadas o credenciales; no se muestran hasta tenerlas.
+- **Integraciones de compras:** Alibaba/1688 siguen «pendiente de configuración» (las cotizaciones se cargan a mano); las alícuotas de importación son típicas y conviene confirmarlas con tu despachante por posición arancelaria.
 
 Seguimiento vivo: `docs/ESTADO.md` (hecho / en curso / siguiente) y `docs/PENDIENTES-LUCIANO.md`.
