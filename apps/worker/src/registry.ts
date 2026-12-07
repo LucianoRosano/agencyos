@@ -23,6 +23,7 @@ import { purgeUptimeChecks, runDailyMonitoring, runUptimeChecks } from "@agencyo
 import { awarenessDaily } from "@agencyos/modules/notifications/awareness";
 import { digests, reminderAlerts, taskTimeReminders } from "@agencyos/modules/notifications/jobs";
 import { flushDeferred, purgeNotifications, wakeSnoozed } from "@agencyos/modules/notifications/service";
+import { monitoringAlerts, objectivesDaily, saveMonthlyForecasts } from "@agencyos/modules/objectives/jobs";
 import { reposDailySync, reposExecutePlans } from "@agencyos/modules/repos/jobs";
 import { issueDueRetainers } from "@agencyos/modules/retainers/service";
 import { dailySeoSchedules, processQueuedAudits } from "@agencyos/modules/seo/jobs";
@@ -106,6 +107,10 @@ export const JOBS: Job[] = [
   { name: "central-monthly-report", cron: "40 8 1 * *", run: () => generateAllReports("monthly"), leaseMs: 10 * 60_000 },
   { name: "central-missions-refresh", cron: "*/2 * * * *", run: () => refreshQueuedMissions(), quiet: true },
   { name: "memory-purge", cron: "55 4 * * *", run: () => purgeExpiredMemory() },
+  // Ecosistema 3.0 (docs/21): objetivos (nivel 4+ avanzan solos, con tope), monitoreo y pronósticos guardados.
+  { name: "objectives-daily", cron: "10 8 * * *", run: () => objectivesDaily(), leaseMs: 10 * 60_000 },
+  { name: "monitoring-alerts", cron: "25 7,13,19 * * *", run: () => monitoringAlerts() },
+  { name: "forecasts-monthly", cron: "10 7 2 * *", run: () => saveMonthlyForecasts(), leaseMs: 10 * 60_000 },
   { name: "job-run-purge", cron: "5 5 * * *", run: () => purgeJobRuns() },
   { name: "ai-agent-runs", cron: "* * * * *", run: () => processAgentRuns({ maxMs: 50_000, pollMs: 3_000 }), quiet: true, leaseMs: 2 * 60_000 },
 ];

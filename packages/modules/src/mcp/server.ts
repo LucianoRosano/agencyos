@@ -18,6 +18,7 @@ import {
 } from "@agencyos/core";
 import { COMMITTEE_VERDICT_LABEL, MEMBER_LABEL, VOTE_LABEL } from "@agencyos/core/committee";
 import { audit, recordEvent } from "@agencyos/core/events";
+import { FORECAST_METHOD_LABEL } from "@agencyos/core/forecast";
 import { ACTION_LABEL, nameOf, type Rules, rulesProblem, TEMPLATES } from "@agencyos/core/strategy";
 import { VERDICT_LABEL } from "@agencyos/core/strategy-lab";
 import { schema } from "@agencyos/db";
@@ -48,6 +49,7 @@ import {
   STEP_KINDS,
   updateStep,
 } from "../devos/service";
+import { forecastVenture } from "../forecast/service";
 import { fxOverview, worldCurrencies } from "../fx/queries";
 import { capture } from "../inbox/service";
 import { topIntel } from "../intel/service";
@@ -60,11 +62,15 @@ import { STUDYABLE_KINDS, studyAsset } from "../invest/study";
 import { lifeOverview } from "../life/queries";
 import { logHabit } from "../life/service";
 import { marketOverview, marketSymbolDetail, portfolioAnalysis } from "../market/queries";
+import { OBJECTIVE_KIND_LABEL, OBJECTIVE_STATUS_LABEL, type ObjectiveStatus, STEP_STATUS_LABEL, type StepStatus } from "../objectives/plan";
+import { advanceObjective, createObjective, getObjective, listObjectives } from "../objectives/service";
+import { compareQuotes, createQuote, previewImport } from "../procurement/service";
 import { getProject, listProjects } from "../projects/queries";
 import { addDecision } from "../projects/service";
 import { getRepo, listRepos } from "../repos/queries";
 import { generatePlan } from "../repos/service";
 import { listRetainers, retainerMrr } from "../retainers/service";
+import { createRisk, listRisks, monitorSignals, SIGNAL_SOURCE_LABEL } from "../risk/service";
 import { globalSearch } from "../search/service";
 import { getDb, scoped } from "../shared/db";
 import { defaultCostPct, normalizeSymbol, SYMBOL_RE, symbolLabel } from "../strategy/data";
@@ -74,6 +80,7 @@ import { listTasks } from "../tasks/queries";
 import { createTask, setTaskStatus, updateTask } from "../tasks/service";
 import { getToday, moneySummary } from "../today/queries";
 import { moveToTrash } from "../trash/service";
+import { previewSimulation } from "../twin/service";
 import { listVentures } from "../ventures/queries";
 
 const streakText = (n: number, unit: string) => `${n} ${n === 1 ? unit.replace(/s$/, "") : unit}`;
@@ -1722,6 +1729,360 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
         falta_saber: x.missing,
         conclusion: x.conclusion,
         enlace: r.id ? `/inversiones/comite/${r.id}` : "/inversiones/comite",
+      };
+    }),
+  );
+
+  // ——— Ecosistema 3.0 (docs/21): objetivos, simulador, predicciones, riesgos, monitoreo y compras ———
+
+  server.registerTool(
+    "listar_objetivos_de_negocio",
+    {
+      title: "Listar objetivos",
+      description: "Objetivos abiertos (o cerrados) con su avance, indicadores y pasos que esperan una decisión humana.",
+      inputSchema: { estado: z.enum(["abiertos", "cerrados", "todos"]).optional() },
+    },
+    wrap("listar_objetivos_de_negocio", async ({ estado }: { estado?: string }) => {
+      const rows = await listObjectives(ctx, { status: estado === "cerrados" ? "closed" : estado === "todos" ? "all" : "open" });
+      return rows.map((o) => ({
+        id: o.id,
+        objetivo: o.title,
+        tipo: OBJECTIVE_KIND_LABEL[o.kind as keyof typeof OBJECTIVE_KIND_LABEL] ?? o.kind,
+        estado: OBJECTIVE_STATUS_LABEL[o.status as ObjectiveStatus] ?? o.status,
+        negocio: o.ventureName,
+        avance_pct: o.progress.pct,
+        meta_pct: o.kpiPct,
+        esperan_decision: o.waiting,
+        fecha_limite: o.dueOn,
+        enlace: `/central/objetivos/${o.id}`,
+      }));
+    }),
+  );
+
+  server.registerTool(
+    "ver_objetivo_de_negocio",
+    {
+      title: "Ver un objetivo",
+      description: "Plan, estado de cada paso (con lo que dice la política de autonomía), indicadores, presupuesto y bitácora de un objetivo.",
+      inputSchema: { id: z.string().uuid() },
+    },
+    wrap("ver_objetivo_de_negocio", async ({ id }: { id: string }) => {
+      const d = await getObjective(ctx, id);
+      if (!d) throw notFound("El objetivo");
+      const o = d.objective;
+      return {
+        objetivo: o.title,
+        estado: OBJECTIVE_STATUS_LABEL[o.status as ObjectiveStatus] ?? o.status,
+        autonomia: o.autonomyLevel,
+        indicadores: o.kpis,
+        presupuesto: o.budget,
+        gastado: o.spent,
+        pasos: d.steps.map((s) => ({
+          n: s.idx,
+          paso: s.title,
+          tipo: s.kindLabel,
+          estado: STEP_STATUS_LABEL[s.status as StepStatus] ?? s.status,
+          politica: s.decision.reason,
+          resultado: s.resultMd?.slice(0, 1500) ?? null,
+        })),
+        bitacora: d.events.slice(0, 20).map((e) => ({ cuando: e.at, quien: e.actorName, que: e.message })),
+        enlace: `/central/objetivos/${id}`,
+      };
+    }),
+  );
+
+  server.registerTool(
+    "proponer_objetivo_de_negocio",
+    {
+      title: "Proponer un objetivo",
+      description:
+        "Crea un objetivo con su plan en borrador (la Central lo interpreta y arma los pasos). Lo activa siempre una persona; desde acá la autonomía queda en planificación (nivel 2) como máximo.",
+      inputSchema: {
+        titulo: z.string().min(3).max(200),
+        descripcion: z.string().max(4000).optional(),
+        negocio_id: z.string().uuid().optional(),
+        fecha_limite: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .optional(),
+      },
+    },
+    wrap("proponer_objetivo_de_negocio", async (a: { titulo: string; descripcion?: string; negocio_id?: string; fecha_limite?: string }) => {
+      const o = await createObjective(ctx, { title: a.titulo, descriptionMd: a.descripcion, ventureId: a.negocio_id, dueOn: a.fecha_limite, autonomyLevel: 2 });
+      return {
+        id: o.id,
+        tipo: OBJECTIVE_KIND_LABEL[o.kind as keyof typeof OBJECTIVE_KIND_LABEL],
+        estado: "Plan para revisar",
+        enlace: `/central/objetivos/${o.id}`,
+      };
+    }),
+  );
+
+  server.registerTool(
+    "avanzar_objetivo_de_negocio",
+    {
+      title: "Avanzar un objetivo",
+      description:
+        "Ejecuta los próximos pasos listos (hasta 3) según la autonomía del objetivo. Lo que necesita aprobación queda esperando a una persona: desde acá nunca se aprueba nada.",
+      inputSchema: { id: z.string().uuid() },
+    },
+    wrap("avanzar_objetivo_de_negocio", async ({ id }: { id: string }) => {
+      const r = await advanceObjective(ctx, id);
+      return { pasos_ejecutados: r.ran, esperan_decision: r.waiting, terminado: r.finished, frenado_por: r.stoppedBy, enlace: `/central/objetivos/${id}` };
+    }),
+  );
+
+  server.registerTool(
+    "simular_negocio",
+    {
+      title: "Simular un cambio en un negocio",
+      description:
+        "Gemelo digital: parte de los meses reales del negocio y aplica cambios (precio, demanda, costo, gastos fijos, publicidad). Devuelve escenarios pesimista/base/optimista, la variable que más pesa y qué es dato real y qué es supuesto. No guarda nada.",
+      inputSchema: {
+        negocio_id: z.string().uuid(),
+        precio_pct: z.number().min(-90).max(500).optional(),
+        elasticidad: z.number().min(-5).max(0).optional(),
+        demanda_pct: z.number().min(-90).max(500).optional(),
+        costo_pct: z.number().min(-90).max(500).optional(),
+        gastos_fijos_pct: z.number().min(-90).max(500).optional(),
+        publicidad_mensual: z.number().min(0).optional(),
+        ventas_por_peso_de_publicidad: z.number().min(0).max(100).optional(),
+        meses: z.number().int().min(1).max(36).optional(),
+      },
+    },
+    wrap("simular_negocio", async (a: Record<string, number | string | undefined>) => {
+      const r = await previewSimulation(ctx, {
+        ventureId: a.negocio_id,
+        priceChangePct: a.precio_pct,
+        elasticity: a.elasticidad,
+        demandChangePct: a.demanda_pct,
+        cogsChangePct: a.costo_pct,
+        fixedCostsChangePct: a.gastos_fijos_pct,
+        adSpend: a.publicidad_mensual,
+        adReturn: a.ventas_por_peso_de_publicidad,
+        horizonMonths: a.meses,
+      });
+      if (r.empty) return { aviso: "El negocio no tiene meses cargados: no hay línea base real para simular." };
+      const sc = r.scenarios;
+      return {
+        resultado_del_periodo: {
+          pesimista: sc.pesimista.totalNet,
+          base: sc.base.totalNet,
+          optimista: sc.optimista.totalNet,
+          sin_cambios: sc.sinCambios.totalNet,
+        },
+        recupero_mes: sc.base.paybackMonth,
+        lo_que_mas_pesa: r.sensitivity.slice(0, 3).map((x) => ({ variable: x.label, paso: x.step, impacto: x.impact })),
+        datos_reales: r.assumptions.real,
+        supuestos: r.assumptions.supuestos,
+        aviso: "Es una estimación con supuestos explícitos, no una predicción segura.",
+      };
+    }),
+  );
+
+  server.registerTool(
+    "pronosticar_negocio",
+    {
+      title: "Pronosticar ventas o resultado de un negocio",
+      description:
+        "Pronóstico mensual con rango del 80 % y 95 %, método elegido por cómo le fue prediciendo el pasado y valores fuera de lo normal. Con menos de 4 meses seguidos no pronostica.",
+      inputSchema: { negocio_id: z.string().uuid(), tema: z.enum(["ventas", "resultado"]).optional(), meses: z.number().int().min(1).max(12).optional() },
+    },
+    wrap("pronosticar_negocio", async (a: { negocio_id: string; tema?: string; meses?: number }) => {
+      const f = await forecastVenture(ctx, a.negocio_id, a.tema === "resultado" ? "venture_net" : "venture_sales", { horizon: a.meses ?? 3 });
+      if (!f.result.ok) return { negocio: f.venture.name, sin_pronostico: f.result.reason, avisos: f.warnings };
+      const res = f.result;
+      return {
+        negocio: f.venture.name,
+        moneda: f.venture.currency,
+        metodo: FORECAST_METHOD_LABEL[res.method],
+        meses_usados: res.n,
+        pronostico: res.points.map((p, i) => ({
+          mes: f.periods[i],
+          valor: Math.round(p.value),
+          rango_80: [Math.round(p.lo80), Math.round(p.hi80)],
+          rango_95: [Math.round(p.lo95), Math.round(p.hi95)],
+        })),
+        fuera_de_lo_normal: f.anomalies.map((x) => ({ mes: x.month, valor: x.value, direccion: x.direction })),
+        avisos: f.warnings,
+      };
+    }),
+  );
+
+  server.registerTool(
+    "senales_monitoreo",
+    {
+      title: "Señales del centro de monitoreo",
+      description: "Lo que está fallando o por vencer ahora (sitios, copias, procesos, IA, stock, vencimientos, riesgos), agrupado y por gravedad.",
+      inputSchema: {},
+    },
+    wrap("senales_monitoreo", async () => {
+      const sig = await monitorSignals(ctx);
+      return sig.map((s) => ({
+        gravedad: s.severity,
+        fuente: SIGNAL_SOURCE_LABEL[s.source],
+        que: s.title,
+        detalle: s.detail,
+        veces: s.count,
+        incidente: s.incidentId,
+        enlace: s.href,
+      }));
+    }),
+  );
+
+  server.registerTool(
+    "listar_riesgos",
+    {
+      title: "Listar riesgos",
+      description: "Riesgos activos (abiertos o mitigando) con probabilidad, impacto, nivel y si tienen plan.",
+      inputSchema: {},
+    },
+    wrap("listar_riesgos", async () => {
+      const rows = await listRisks(ctx, { status: "activos" });
+      return rows.map((r) => ({
+        riesgo: r.title,
+        categoria: r.category,
+        probabilidad: r.probability,
+        impacto: r.impact,
+        nivel: r.level,
+        mitigacion: r.mitigation,
+        contingencia: r.contingency,
+        negocio: r.ventureName,
+      }));
+    }),
+  );
+
+  server.registerTool(
+    "registrar_riesgo",
+    {
+      title: "Registrar un riesgo",
+      description: "Agrega un riesgo a la matriz (probabilidad e impacto de 1 a 5). Si es crítico (15 o más) necesita plan de contingencia.",
+      inputSchema: {
+        titulo: z.string().min(3).max(160),
+        categoria: z.enum(["financiero", "operativo", "legal", "tecnologico", "comercial", "reputacional", "personal"]),
+        probabilidad: z.number().int().min(1).max(5),
+        impacto: z.number().int().min(1).max(5),
+        mitigacion: z.string().max(4000).optional(),
+        contingencia: z.string().max(4000).optional(),
+        negocio_id: z.string().uuid().optional(),
+      },
+    },
+    wrap(
+      "registrar_riesgo",
+      async (a: {
+        titulo: string;
+        categoria: string;
+        probabilidad: number;
+        impacto: number;
+        mitigacion?: string;
+        contingencia?: string;
+        negocio_id?: string;
+      }) => {
+        const r = await createRisk(ctx, {
+          title: a.titulo,
+          category: a.categoria,
+          probability: a.probabilidad,
+          impact: a.impacto,
+          mitigation: a.mitigacion,
+          contingency: a.contingencia,
+          ventureId: a.negocio_id,
+        });
+        return { id: r.id, enlace: "/central/riesgos" };
+      },
+    ),
+  );
+
+  server.registerTool(
+    "comparar_cotizaciones",
+    {
+      title: "Comparar cotizaciones de proveedores",
+      description:
+        "Agrupa las cotizaciones por producto y las puntúa (precio 45, demora 20, calificación 20, plazo de pago 15) solo dentro de la misma moneda.",
+      inputSchema: { negocio_id: z.string().uuid().optional() },
+    },
+    wrap("comparar_cotizaciones", async (a: { negocio_id?: string }) => {
+      const groups = await compareQuotes(ctx, { ventureId: a.negocio_id });
+      return groups.map((g) => ({
+        producto: g.product,
+        cotizaciones: g.quotes.map((q) => ({
+          proveedor: q.supplierName,
+          moneda: q.currency,
+          precio: q.unitPrice,
+          demora_dias: q.leadTimeDays,
+          plazo_pago_dias: q.paymentTermsDays,
+          puntaje: q.score?.score ?? null,
+          puesto: q.score?.rank ?? null,
+          notas: q.score?.notes ?? [],
+        })),
+      }));
+    }),
+  );
+
+  server.registerTool(
+    "cargar_cotizacion",
+    {
+      title: "Cargar una cotización",
+      description: "Guarda la cotización de un proveedor para compararla. No contacta a nadie ni compra nada.",
+      inputSchema: {
+        proveedor: z.string().min(2).max(160),
+        producto: z.string().min(2).max(200),
+        moneda: z.enum(["ARS", "USD", "CNY", "EUR"]),
+        precio_unitario: z.string().max(20),
+        demora_dias: z.number().int().min(0).max(730).optional(),
+        plazo_pago_dias: z.number().int().min(0).max(365).optional(),
+        minimo: z.number().int().min(1).optional(),
+        origen: z.enum(["manual", "alibaba", "1688", "otro"]).optional(),
+        negocio_id: z.string().uuid().optional(),
+      },
+    },
+    wrap("cargar_cotizacion", async (a: Record<string, string | number | undefined>) => {
+      const q = await createQuote(ctx, {
+        supplierName: a.proveedor,
+        product: a.producto,
+        currency: a.moneda,
+        unitPrice: a.precio_unitario,
+        leadTimeDays: a.demora_dias,
+        paymentTermsDays: a.plazo_pago_dias,
+        minQty: a.minimo,
+        origin: a.origen,
+        ventureId: a.negocio_id,
+      });
+      return { id: q.id, enlace: "/central/compras" };
+    }),
+  );
+
+  server.registerTool(
+    "estimar_importacion",
+    {
+      title: "Estimar el costo de importar",
+      description:
+        "Costo puesto en depósito: CIF, derechos, tasa de estadística, IVA y percepciones (recuperables si sos responsable inscripto) y gastos locales. Las alícuotas que no pases quedan con valores típicos SIN verificar: confirmalas con tu despachante.",
+      inputSchema: {
+        fob_usd: z.number().positive(),
+        flete_usd: z.number().min(0).optional(),
+        tipo_de_cambio: z.number().positive(),
+        cantidad: z.number().int().positive().optional(),
+        derecho_pct: z.number().min(0).max(100).optional(),
+        despachante_ars: z.number().min(0).optional(),
+      },
+    },
+    wrap("estimar_importacion", async (a: Record<string, number | undefined>) => {
+      const r = await previewImport(ctx, {
+        fobUsd: a.fob_usd,
+        freightUsd: a.flete_usd,
+        fxRate: a.tipo_de_cambio,
+        quantity: a.cantidad,
+        dutyPct: a.derecho_pct,
+        brokerArs: a.despachante_ars,
+      });
+      return {
+        cif_usd: r.cifUsd,
+        lineas: r.lines.map((l) => ({ concepto: l.label, ars: l.ars, recuperable: l.recoverable })),
+        plata_necesaria_ars: r.cashArs,
+        costo_real_ars: r.landedArs,
+        costo_por_unidad_ars: r.landedPerUnitArs,
+        multiplicador_sobre_fob: r.multiplier,
+        supuestos: r.assumptions,
       };
     }),
   );
