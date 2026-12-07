@@ -472,3 +472,16 @@ export async function procurementOverview(ctx: Ctx) {
     awaiting: orders.filter((o) => ["enviada", "recibida_parcial"].includes(o.order.status)).length,
   };
 }
+
+/** Proveedores cargados en tus negocios (para vincular cotizaciones y órdenes; la calificación suma al puntaje). */
+export async function supplierOptions(ctx: Ctx) {
+  assertCan(ctx, "read", "agency");
+  const C = schema.ventureContact;
+  return getDb()
+    .select({ id: C.id, name: C.name, rating: C.rating, ventureId: C.ventureId, ventureName: schema.venture.name })
+    .from(C)
+    .leftJoin(schema.venture, eq(schema.venture.id, C.ventureId))
+    .where(and(eq(C.kind, "supplier"), scoped(C, ctx)))
+    .orderBy(asc(C.name))
+    .limit(500);
+}

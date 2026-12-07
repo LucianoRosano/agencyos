@@ -1,7 +1,7 @@
 import { INCIDENT_SEVERITIES, INCIDENT_SEVERITY_LABEL } from "@agencyos/core/risk";
 import { incidentStats, listIncidents, listRisks, monitorSignals, SIGNAL_SOURCE_LABEL } from "@agencyos/modules/risk/service";
 import { listVentures } from "@agencyos/modules/ventures/queries";
-import { BlockCard, Card, EmptyState } from "@agencyos/ui";
+import { BlockCard, EmptyState } from "@agencyos/ui";
 import { Activity, CircleCheck, Siren } from "lucide-react";
 import Link from "next/link";
 import { IncidentSheet, SignalIncidentButton } from "@/components/central/risk-forms";
