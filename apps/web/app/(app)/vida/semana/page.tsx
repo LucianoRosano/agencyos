@@ -1,8 +1,9 @@
 import { todayAR } from "@agencyos/core";
 import { LOAD_LABEL, minutesText } from "@agencyos/core/lifeplan";
+import { weeklyLifeReviewView } from "@agencyos/modules/life/intel";
 import { WEEK_REVIEW_FIELDS, weekView } from "@agencyos/modules/life/plan";
 import { Badge, BlockCard, Card } from "@agencyos/ui";
-import { CalendarRange, ChevronLeft, ChevronRight, Compass, Lightbulb, MoveRight, NotebookPen, Trophy } from "lucide-react";
+import { CalendarRange, ChevronLeft, ChevronRight, Compass, Lightbulb, MoveRight, NotebookPen, ScanSearch, Trophy } from "lucide-react";
 import Link from "next/link";
 import { AddBigForm, BigItem, MoveTaskButton, WeekForm, WeekReviewForm } from "@/components/life/plan-forms";
 import { LifeHeader, lifeCtx, shortDay } from "@/components/life/server";
@@ -20,6 +21,7 @@ export default async function SemanaPage({ searchParams }: { searchParams: Promi
   const totalUsed = w.days.reduce((s, d) => s + d.load.committedMinutes + d.load.taskMinutes, 0);
   const review = w.plan?.review ?? {};
   const reviewable = w.isCurrent || today > w.sunday;
+  const lifeReview = w.isCurrent ? await weeklyLifeReviewView(ctx, today) : null;
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -142,6 +144,41 @@ export default async function SemanaPage({ searchParams }: { searchParams: Promi
             />
           </BlockCard>
         </div>
+
+        {lifeReview && (lifeReview.wins.length || lifeReview.attention.length) ? (
+          <BlockCard icon={<ScanSearch />} title="Tu semana, con tus datos">
+            <div className="grid gap-4 md:grid-cols-2">
+              <div>
+                <p className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-text-faint">Salió bien</p>
+                {lifeReview.wins.length ? (
+                  <ul className="flex list-disc flex-col gap-1 pl-5 text-[14px]">
+                    {lifeReview.wins.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-[14px] text-text-muted">Todavía no hay datos para decirlo.</p>
+                )}
+              </div>
+              <div>
+                <p className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-text-faint">Pide atención</p>
+                {lifeReview.attention.length ? (
+                  <ul className="flex list-disc flex-col gap-1 pl-5 text-[14px]">
+                    {lifeReview.attention.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-[14px] text-text-muted">Nada que marque tus datos.</p>
+                )}
+              </div>
+            </div>
+            <p className="mt-4 border-t border-border pt-3 text-[14px]">
+              <span className="text-text-muted">Para pensar: </span>
+              {lifeReview.question}
+            </p>
+          </BlockCard>
+        ) : null}
 
         {reviewable ? (
           <BlockCard icon={<NotebookPen />} title={w.plan?.reviewedAt ? "Revisión de la semana (hecha)" : "Revisión de la semana"}>

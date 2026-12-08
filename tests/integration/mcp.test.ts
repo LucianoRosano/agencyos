@@ -293,6 +293,14 @@ describe("servidor MCP · fechas escritas y abonos", () => {
     expect(after.hechos).toBe("1 de 2");
     expect(after.habitos_de_hoy.find((h: { nombre: string }) => h.nombre === "Tomar agua").cantidad).toEqual({ hoy: 6, meta: 8, unidad: "vasos" });
     expect((await client.callTool({ name: "registrar_habito", arguments: { habito: "nadar" } })).isError).toBe(true);
+
+    // Perfil, oportunidades y equilibrio: con read:life; sin, rechazado
+    expect((await (await connect(plain)).client.callTool({ name: "ver_vida_inteligente", arguments: {} })).isError).toBe(true);
+    const intel = JSON.parse(textOf(await (await connect(ro)).client.callTool({ name: "ver_vida_inteligente", arguments: {} })));
+    expect(intel).toHaveProperty("perfil.validado");
+    expect(Array.isArray(intel.oportunidades)).toBe(true);
+    expect(intel.equilibrio.dimensiones.length).toBeGreaterThan(0);
+    expect(intel.aviso).toContain("no hay nada corriendo en segundo plano");
   });
 
   it("divisas: ver_dolar y convertir_moneda con read:all; sin alcance, rechazado", async () => {

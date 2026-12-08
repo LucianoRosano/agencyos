@@ -119,6 +119,18 @@ test("vida: perfil con lo derivado y lo propio, oportunidades con motivo, equili
   await page.reload();
   await expect(main.getByRole("combobox", { name: "Disfrute" })).toHaveValue("3");
 
+  // Mi día: lo de fuera del trabajo; Semana: cierre con tus datos y una pregunta
+  await page.goto("/vida/dia");
+  await expect(main.getByText("Fuera del trabajo", { exact: true })).toBeVisible();
+  // La primera oportunidad depende de todos los datos (otras pruebas cargan sueño, hogar…): alcanza con que haya algo con enlace
+  await expect(main.getByRole("listitem").filter({ has: page.locator('a[href^="/vida/"]') }).first()).toBeVisible();
+  await check(page, "vida-dia-fuera-del-trabajo", info.project.name);
+  await page.goto("/vida/semana");
+  await expect(main.getByText("Tu semana, con tus datos")).toBeVisible();
+  await expect(main.getByText(/Hace \d+ días que no hacés algo de tu lista de disfrute/)).toBeVisible();
+  await expect(main.getByText("Para pensar:")).toBeVisible();
+  await check(page, "vida-semana-con-datos", info.project.name);
+
   // Privacidad: apagar Experiencias saca su pestaña y sus sugerencias
   await page.goto("/vida/ajustes");
   await expect(main.getByText("Privacidad", { exact: true })).toBeVisible();

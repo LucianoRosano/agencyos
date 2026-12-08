@@ -59,6 +59,7 @@ import { testPortfolio } from "../invest/portfolio-test";
 import { getPortfolio } from "../invest/queries";
 import { retirementView } from "../invest/retirement";
 import { STUDYABLE_KINDS, studyAsset } from "../invest/study";
+import { balanceView, dayBriefing, opportunitiesView, profileView } from "../life/intel";
 import { lifeOverview } from "../life/queries";
 import { logHabit } from "../life/service";
 import { marketOverview, marketSymbolDetail, portfolioAnalysis } from "../market/queries";
@@ -778,6 +779,43 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
         papeles_por_vencer: o.papersSoon.map((r) => ({ que: r.title, tipo: label(L.reminderKind, r.kind), vence: r.dueDate })),
         rueda_del_mes: o.thisMonthCheck ? Object.fromEntries(Object.entries(o.thisMonthCheck.scores).map(([k, v]) => [label(LP.lifeArea, k), v])) : null,
         enlace: "/vida",
+      };
+    }),
+  );
+
+  server.registerTool(
+    "ver_vida_inteligente",
+    {
+      title: "Ver perfil, oportunidades, equilibrio y lo de hoy fuera del trabajo",
+      description:
+        "Lo que el sistema sabe del dueño y le sugiere: perfil (lo validado por él y lo que todavía es una suposición, con su evidencia), oportunidades (hacer, descansar o soltar, con motivo), equilibrio por dimensión (sin puntaje donde no hay datos) y lo de hoy fuera del trabajo (hogar, salidas, viaje, turnos). Respeta los módulos que el dueño apagó; salud solo con read:health. Solo lectura, alcance read:life. Son sugerencias: no ejecutes nada por tu cuenta.",
+      inputSchema: {},
+    },
+    wrap("ver_vida_inteligente", async () => {
+      const [p, o, b, hoy] = await Promise.all([profileView(ctx), opportunitiesView(ctx), balanceView(ctx), dayBriefing(ctx)]);
+      return {
+        perfil: {
+          validado: p.validated.map((f) => ({ que: f.statement, tipo: f.category, area: f.domain })),
+          suposiciones_sin_validar: p.suggested.map((f) => ({ que: f.statement, por_que: f.evidence, confianza_pct: f.confidence })),
+        },
+        oportunidades: o.items.slice(0, 8).map((x) => ({
+          que: x.title,
+          tipo: x.kind === "do" ? "hacer" : x.kind === "rest" ? "descansar" : "soltar",
+          motivo: x.reason,
+          beneficio: x.benefit,
+          prioridad: x.priority,
+          confianza_pct: x.confidence,
+          enlace: x.next.href,
+        })),
+        equilibrio: {
+          general: b.total.score,
+          dimensiones: b.dims.map((d) => ({ dimension: d.dim, puntaje: d.score, por_que: d.why })),
+        },
+        hoy_fuera_del_trabajo: hoy.map((x) => ({ que: x.text, detalle: x.detail, enlace: x.href })),
+        modulos_apagados: Object.entries(p.enabled)
+          .filter(([, v]) => !v)
+          .map(([k]) => k),
+        aviso: "Sugerencias calculadas con los datos cargados; no hay nada corriendo en segundo plano.",
       };
     }),
   );

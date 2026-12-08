@@ -1,5 +1,6 @@
 import { addDays, todayAR } from "@agencyos/core";
 import { LOAD_LABEL, minutesText } from "@agencyos/core/lifeplan";
+import { dayBriefing } from "@agencyos/modules/life/intel";
 import { decisionsDue } from "@agencyos/modules/life/journal";
 import { dueCount } from "@agencyos/modules/life/learning";
 import { BLOCK_KIND_LABEL, BLOCK_KINDS, dayView, EVENT_KIND_LABEL, EVENT_KINDS, REPEAT_LABEL, REPEATS } from "@agencyos/modules/life/plan";
@@ -7,6 +8,7 @@ import { todayLife } from "@agencyos/modules/life/queries";
 import { Badge, BlockCard, Card, Progress } from "@agencyos/ui";
 import { AlertTriangle, BookOpenCheck, CalendarClock, ChevronLeft, ChevronRight, Hourglass, ListChecks, Scale, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { BriefingBlock } from "@/components/life/briefing";
 import {
   AddPriorityForm,
   BlockSheet,
@@ -32,11 +34,12 @@ export default async function MiDiaPage({ searchParams }: { searchParams: Promis
   const ctx = await lifeCtx();
   const today = todayAR();
   const day = sp.dia && /^\d{4}-\d{2}-\d{2}$/.test(sp.dia) ? sp.dia : today;
-  const [v, life, due, cards] = await Promise.all([
+  const [v, life, due, cards, briefing] = await Promise.all([
     dayView(ctx, day),
     day === today ? todayLife(ctx, today) : null,
     day === today ? decisionsDue(ctx, today) : Promise.resolve([]),
     day === today ? dueCount(ctx) : Promise.resolve(0),
+    day === today ? dayBriefing(ctx, today) : Promise.resolve([]),
   ]);
   const kinds = EVENT_KINDS.map((k) => ({ value: k, label: EVENT_KIND_LABEL[k] }));
   const repeats = REPEATS.map((r) => ({ value: r, label: REPEAT_LABEL[r] }));
@@ -274,6 +277,8 @@ export default async function MiDiaPage({ searchParams }: { searchParams: Promis
           </Card>
 
           {life ? <LifeTodayBlock life={life} /> : null}
+
+          <BriefingBlock items={briefing} />
 
           {cards ? (
             <Card className="flex flex-wrap items-center gap-3 p-4">

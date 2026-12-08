@@ -7,6 +7,7 @@ import {
   type BalanceWeights,
   balanceDims,
   balanceScore,
+  buildBriefing,
   deriveFacts,
   FACT_CATEGORIES,
   FACT_STATUS,
@@ -15,15 +16,16 @@ import {
   type LifeSnapshot,
   type Opportunity,
   scanOpportunities,
+  weeklyLifeReview,
 } from "@agencyos/core/lifeintel";
 import { schema } from "@agencyos/db";
 import { and, asc, desc, eq, gte, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { weekKey } from "../review/service";
 import { getDb, scoped } from "../shared/db";
-import { experiencesOverview } from "./experiences";
-import { healthOverview } from "./health";
-import { homeOverview } from "./home";
+import { experiencesOverview, experiencesToday } from "./experiences";
+import { healthOverview, healthToday } from "./health";
+import { homeOverview, homeToday } from "./home";
 import { journalStats } from "./journal";
 import { learningOverview } from "./learning";
 import { moneyOverview } from "./money";
@@ -302,7 +304,8 @@ export async function setFactStatus(ctx: Ctx, id: string, status: (typeof FACT_S
 export async function profileView(ctx: Ctx) {
   assertCan(ctx, "read", "life");
   const snap = await lifeSnapshot(ctx);
-  const sync = await syncDerivedFacts(ctx, snap);
+  // Un agente de solo lectura ve lo que hay; traer lo derivado al perfil es escribir.
+  const sync = can(ctx, "update", "life") ? await syncDerivedFacts(ctx, snap) : { added: 0, updated: 0 };
   const enabled = snap.enabled;
   const rows = await getDb()
     .select()
@@ -418,6 +421,32 @@ export async function lifeIntelSummary(ctx: Ctx, today = todayAR()) {
   const snap = await lifeSnapshot(ctx, today);
   const [opps, bal] = await Promise.all([opportunitiesView(ctx, today, snap), balanceView(ctx, today, snap)]);
   return { opportunities: opps.items.slice(0, 3), balance: bal.total, dims: bal.dims };
+}
+
+// ---------------------------------------------------------------- revisión semanal de vida
+
+/** Cierre de la semana: qué salió bien, qué pide atención y una pregunta. Se calcula al mirar. */
+export async function weeklyLifeReviewView(ctx: Ctx, today = todayAR()) {
+  assertCan(ctx, "read", "life");
+  const snap = await lifeSnapshot(ctx, today);
+  const b = await balanceView(ctx, today, snap);
+  return weeklyLifeReview(snap, b.total);
+}
+
+// ---------------------------------------------------------------- briefing del día (Mi día)
+
+/** Lo de fuera del trabajo para hoy (hogar, salidas, viaje, turnos, la mejor oportunidad), según los módulos prendidos. */
+export async function dayBriefing(ctx: Ctx, today = todayAR()) {
+  assertCan(ctx, "read", "life");
+  const enabled = await getLifeModules(ctx);
+  const skip = Promise.resolve(null);
+  const [home, experiences, health, opps] = await Promise.all([
+    enabled.home ? homeToday(ctx, today) : skip,
+    enabled.experiences ? experiencesToday(ctx, today) : skip,
+    enabled.health ? healthToday(ctx, today) : skip,
+    opportunitiesView(ctx, today),
+  ]);
+  return buildBriefing({ today, enabled, home, experiences, health, opportunity: opps.items[0] ?? null });
 }
 
 // ---------------------------------------------------------------- privacidad: exportar

@@ -615,3 +615,149 @@ export function balanceScore(dims: DimScore[], weights: BalanceWeights = {}, hid
   const sorted = [...usable].sort((a, b) => (b.score as number) - (a.score as number));
   return { score, used: usable.length, strongest: sorted[0]?.dim ?? null, weakest: sorted.at(-1)?.dim ?? null };
 }
+
+// ---------------------------------------------------------------- briefing del día (fase 12)
+
+export type BriefingInput = {
+  today: string;
+  enabled: Record<LifeModule, boolean>;
+  home: {
+    maintenance: { id: string; title: string; due: { status: string; text: string } }[];
+    warranties: { id: string; name: string; warranty: { text: string } }[];
+  } | null;
+  experiences: {
+    soon: { id: string; title: string; plannedOn: string | null }[];
+    nextTrip: { id: string; title: string; daysUntil: number | null } | null;
+  } | null;
+  health: { checkups: { id: string; title: string; dueOn: string | null }[] } | null;
+  opportunity: { key: string; title: string; reason: string; next: { href: string } } | null;
+};
+
+export type BriefingItem = { key: string; domain: LifeModule | "opportunity"; text: string; detail: string; href: string };
+
+/**
+ * Lo de fuera del trabajo que conviene tener a la vista hoy: mantenimiento que toca, garantías por vencer, salidas
+ * de esta semana, el próximo viaje, turnos de salud cercanos y la oportunidad más importante. Respeta los módulos
+ * apagados. Como mucho 6 cosas: es un vistazo, no otra lista de pendientes.
+ */
+export function buildBriefing(b: BriefingInput): BriefingItem[] {
+  const out: BriefingItem[] = [];
+  const on = (m: LifeModule) => b.enabled[m];
+  if (on("health") && b.health) {
+    for (const c of b.health.checkups.slice(0, 2)) {
+      const d = c.dueOn ? Math.round((Date.parse(c.dueOn) - Date.parse(b.today)) / 86_400_000) : null;
+      out.push({
+        key: `health.${c.id}`,
+        domain: "health",
+        text: c.title,
+        detail:
+          d === null ? "Control pendiente" : d < 0 ? `Atrasado ${-d} ${d === -1 ? "día" : "días"}` : d === 0 ? "Hoy" : `En ${d} ${d === 1 ? "día" : "días"}`,
+        href: "/vida/salud",
+      });
+    }
+  }
+  if (on("experiences") && b.experiences) {
+    for (const e of b.experiences.soon.slice(0, 2)) {
+      out.push({
+        key: `exp.${e.id}`,
+        domain: "experiences",
+        text: e.title,
+        detail: e.plannedOn === b.today ? "Hoy" : e.plannedOn ? `Planeado para el ${e.plannedOn.slice(8, 10)}/${e.plannedOn.slice(5, 7)}` : "Esta semana",
+        href: "/vida/experiencias",
+      });
+    }
+    const t = b.experiences.nextTrip;
+    if (t && t.daysUntil !== null && t.daysUntil <= 30) {
+      out.push({
+        key: `trip.${t.id}`,
+        domain: "experiences",
+        text: t.title,
+        detail: t.daysUntil === 0 ? "El viaje empieza hoy" : `Faltan ${t.daysUntil} ${t.daysUntil === 1 ? "día" : "días"} para el viaje`,
+        href: `/vida/experiencias/viajes/${t.id}`,
+      });
+    }
+  }
+  if (on("home") && b.home) {
+    for (const m of b.home.maintenance.slice(0, 2)) {
+      out.push({ key: `home.m.${m.id}`, domain: "home", text: m.title, detail: m.due.text, href: "/vida/hogar" });
+    }
+    const w = b.home.warranties[0];
+    if (w) out.push({ key: `home.w.${w.id}`, domain: "home", text: w.name, detail: w.warranty.text, href: `/vida/hogar/${w.id}` });
+  }
+  if (b.opportunity && !out.some((x) => b.opportunity?.key.endsWith(x.key.split(".").at(-1) ?? "~"))) {
+    out.push({
+      key: `opp.${b.opportunity.key}`,
+      domain: "opportunity",
+      text: b.opportunity.title,
+      detail: b.opportunity.reason,
+      href: b.opportunity.next.href,
+    });
+  }
+  return out.slice(0, 6);
+}
+
+// ---------------------------------------------------------------- revisión semanal de vida (fase 12)
+
+export type WeeklyLifeReview = {
+  wins: string[];
+  attention: string[];
+  question: string;
+};
+
+const QUESTION: Record<BalanceDim, string> = {
+  rest: "¿Qué vas a sacar de la semana que viene para que entre lo importante sin apretar?",
+  sleep: "¿Qué cambiarías a la noche para dormir un poco más?",
+  movement: "¿Qué día y a qué hora te movés la semana que viene?",
+  fun: "¿Qué cosa que disfrutás vas a hacer la semana que viene?",
+  relationships: "¿A quién querés ver o llamar esta semana?",
+  growth: "¿Qué vas a aprender o practicar, aunque sean 20 minutos?",
+  habits: "¿Qué hábito vas a cuidar primero, y cuál podés soltar?",
+  money: "¿Qué gasto o ahorro querés mirar con calma?",
+  home: "¿Qué arreglo de la casa te sacarías de encima?",
+};
+
+/**
+ * Cierre de la semana con tus datos: qué salió bien, qué pide atención y una sola pregunta para la que viene.
+ * Sin datos de un módulo, no dice nada de ese módulo. Nada de reproches: es para decidir, no para sentirse mal.
+ */
+export function weeklyLifeReview(s: LifeSnapshot, balance: { strongest: BalanceDim | null; weakest: BalanceDim | null }): WeeklyLifeReview {
+  const wins: string[] = [];
+  const attention: string[] = [];
+  const on = (m: LifeModule) => s.enabled[m];
+
+  // Primero la carga de la semana que viene: es lo que más se puede cambiar.
+  if (on("plan") && s.week) {
+    if (s.week.overloaded >= 2) attention.push(`${s.week.overloaded} días de la semana que viene están sobrecargados.`);
+    if (s.week.restBroken) attention.push("Tu día de descanso tiene cosas agendadas.");
+  }
+  if (on("habits")) {
+    const solid = s.habits.filter((h) => !h.paused && h.rate30 !== null && h.rate30 >= 0.8);
+    if (solid.length) wins.push(`Sostuviste ${solid.length === 1 ? `«${solid[0]?.name}»` : `${solid.length} hábitos`} en el último mes.`);
+    const weak = s.habits.filter((h) => !h.paused && h.rate30 !== null && h.rate30 < 0.3);
+    if (weak.length >= 2) attention.push(`${weak.length} hábitos casi no se cumplen: quizás sean demasiados a la vez.`);
+  }
+  if (on("goals")) {
+    const ok = s.goals.filter((g) => g.status === "active" && g.onTrack === true);
+    if (ok.length) wins.push(`${ok.length === 1 ? "Una meta va" : `${ok.length} metas van`} al día.`);
+    const stalled = s.goals.filter((g) => g.status === "active" && g.onTrack !== true && g.daysSinceUpdate >= 21);
+    if (stalled[0]) attention.push(`«${stalled[0].title}» no se mueve hace ${stalled[0].daysSinceUpdate} días. ¿Sigue siendo importante?`);
+  }
+  if (on("journal") && s.journal && s.journal.streak >= 3) wins.push(`Escribiste en el diario ${s.journal.streak} días seguidos.`);
+  if (on("health") && s.health) {
+    const h = s.health;
+    if (h.workoutsTarget !== null && h.workoutsWeek >= h.workoutsTarget) wins.push(`Cumpliste tus ${h.workoutsTarget} entrenamientos de la semana.`);
+    if (h.sleepAvg !== null && h.sleepTarget !== null && h.sleepDays >= 5 && h.sleepTarget - h.sleepAvg >= 0.5)
+      attention.push(`Dormiste ${h.sleepAvg.toFixed(1).replace(".", ",")} h de promedio, menos que tus ${h.sleepTarget} h.`);
+    if (h.checkupsOverdue[0]) attention.push(`Tenés pendiente: ${h.checkupsOverdue[0].title}.`);
+  }
+  if (on("experiences") && s.fun) {
+    if (s.fun.sinceLastFun !== null && s.fun.sinceLastFun <= 7) wins.push("Hiciste algo que disfrutás esta semana.");
+    else if (s.fun.sinceLastFun !== null && s.fun.sinceLastFun >= 21)
+      attention.push(`Hace ${s.fun.sinceLastFun} días que no hacés algo de tu lista de disfrute.`);
+  }
+  if (on("home") && s.home?.maintenanceOverdue[0]) attention.push(`En casa está atrasado: ${s.home.maintenanceOverdue[0].title}.`);
+  if (balance.strongest) wins.push(`Lo que más te sostiene: ${BALANCE_LABEL[balance.strongest].toLowerCase()}.`);
+
+  const question = balance.weakest ? QUESTION[balance.weakest] : "¿Qué querés que sea distinto la semana que viene?";
+  return { wins: wins.slice(0, 5), attention: attention.slice(0, 5), question };
+}

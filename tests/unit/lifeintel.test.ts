@@ -1,4 +1,13 @@
-import { balanceDims, balanceScore, deriveFacts, LIFE_MODULES, type LifeSnapshot, scanOpportunities } from "@agencyos/core/lifeintel";
+import {
+  balanceDims,
+  balanceScore,
+  buildBriefing,
+  deriveFacts,
+  LIFE_MODULES,
+  type LifeSnapshot,
+  scanOpportunities,
+  weeklyLifeReview,
+} from "@agencyos/core/lifeintel";
 import { describe, expect, it } from "vitest";
 
 const today = "2026-12-08";
@@ -122,5 +131,43 @@ describe("vida inteligente · equilibrio", () => {
     const only = balanceScore(dims, { rest: 3, sleep: 0 });
     expect(only.score).not.toBe(s.score);
     expect(balanceScore(dims.slice(0, 2)).score).toBeNull(); // con menos de 3 no hay general
+  });
+});
+
+describe("vida inteligente · briefing y revisión semanal", () => {
+  const input = {
+    today,
+    enabled: all,
+    home: {
+      maintenance: [{ id: "m1", title: "Limpiar filtro del aire", due: { status: "overdue", text: "Atrasado 3 días" } }],
+      warranties: [{ id: "i1", name: "Heladera", warranty: { text: "La garantía vence en 20 días" } }],
+    },
+    experiences: { soon: [{ id: "e1", title: "Asado con amigos", plannedOn: today }], nextTrip: { id: "t1", title: "Bariloche", daysUntil: 12 } },
+    health: { checkups: [{ id: "c1", title: "Dentista", dueOn: "2026-12-10" }] },
+    opportunity: { key: "do.warranty.i1", title: "Revisá la heladera", reason: "Garantía", next: { href: "/vida/hogar" } },
+  };
+
+  it("briefing: junta lo de hoy, sin repetir la oportunidad que ya está y con tope de 6", () => {
+    const b = buildBriefing(input);
+    expect(b.map((x) => x.key)).toEqual(["health.c1", "exp.e1", "trip.t1", "home.m.m1", "home.w.i1"]);
+    expect(b[0]?.detail).toBe("En 2 días");
+    expect(b[1]?.detail).toBe("Hoy");
+    expect(b[2]?.detail).toBe("Faltan 12 días para el viaje");
+  });
+
+  it("briefing: respeta los módulos apagados", () => {
+    const b = buildBriefing({ ...input, enabled: { ...all, health: false, home: false }, opportunity: { ...input.opportunity, key: "rest.fun_gap" } });
+    expect(b.map((x) => x.domain)).toEqual(["experiences", "experiences", "opportunity"]);
+  });
+
+  it("revisión semanal: sin datos no inventa logros; con datos, logros, alertas y una pregunta", () => {
+    const none = weeklyLifeReview(empty, { strongest: null, weakest: null });
+    expect(none.wins).toEqual([]);
+    expect(none.attention).toEqual([]);
+    const r = weeklyLifeReview(full, { strongest: "habits", weakest: "sleep" });
+    expect(r.wins).toContain("Sostuviste «Leer» en el último mes.");
+    expect(r.attention).toContain("2 hábitos casi no se cumplen: quizás sean demasiados a la vez.");
+    expect(r.attention.some((a) => a.includes("sobrecargados"))).toBe(true);
+    expect(r.question).toBe("¿Qué cambiarías a la noche para dormir un poco más?");
   });
 });
