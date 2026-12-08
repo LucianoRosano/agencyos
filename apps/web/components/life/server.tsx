@@ -14,11 +14,15 @@ export async function lifeCtx() {
 
 export const LIFE_TABS = [
   { key: "resumen", label: "Resumen", href: "/vida" },
+  { key: "dia", label: "Mi día", href: "/vida/dia" },
+  { key: "semana", label: "Semana", href: "/vida/semana" },
+  { key: "agenda", label: "Agenda", href: "/vida/agenda" },
   { key: "habitos", label: "Hábitos", href: "/vida/habitos" },
   { key: "metas", label: "Metas", href: "/vida/metas" },
   { key: "personas", label: "Personas", href: "/vida/personas" },
   { key: "papeles", label: "Papeles", href: "/vida/papeles" },
   { key: "presupuesto", label: "Presupuesto", href: "/vida/presupuesto" },
+  { key: "ajustes", label: "Ajustes", href: "/vida/ajustes" },
 ] as const;
 
 export const LIFE_ACCENT = "#B5566B";
@@ -44,6 +48,18 @@ export function LifeHeader({
 
 export function AreaChip({ area }: { area: string }) {
   return <EntityChip color={LIFE_AREA_COLORS[area as LifeArea] ?? "#5F574D"}>{label(LP.lifeArea, area)}</EntityChip>;
+}
+
+/** «martes 8 de diciembre» a partir de «2026-12-08». */
+export function longDay(iso: string) {
+  return new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+}
+
+/** «mar 8/12». */
+export function shortDay(iso: string) {
+  const d = new Date(`${iso}T12:00:00Z`);
+  const wd = new Intl.DateTimeFormat("es-AR", { weekday: "short", timeZone: "UTC" }).format(d).replace(".", "");
+  return `${wd} ${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
 }
 
 /** Días que faltan, en palabras. */

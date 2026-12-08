@@ -791,3 +791,14 @@ export async function timeUsage(ctx: Ctx, today = todayAR()) {
     today,
   );
 }
+
+/** Compromisos guardados (sin expandir) que tienen alguna ocurrencia entre `from` y `to`. */
+export async function listEventRows(ctx: Ctx, from: string, to: string) {
+  assertCan(ctx, "read", "life");
+  const E = schema.lifeEvent;
+  return getDb()
+    .select()
+    .from(E)
+    .where(and(scoped(E, ctx), lte(E.day, to), or(gte(E.day, from), and(sql`${E.repeat} <> 'none'`, or(isNull(E.repeatUntil), gte(E.repeatUntil, from))))))
+    .orderBy(asc(E.day), asc(E.startTime));
+}

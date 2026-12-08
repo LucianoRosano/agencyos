@@ -1,7 +1,7 @@
 import { can, diffDays, formatDate, HABIT_MOMENTS, LP, label, monthName, wheelSummary } from "@agencyos/core";
 import { budgetMonth, lifeOverview } from "@agencyos/modules/life/queries";
 import { Badge, BlockCard, Button, Card, EmptyState, Progress } from "@agencyos/ui";
-import { Cake, CircleGauge, FileClock, HeartPulse, PhoneCall, PiggyBank, Printer, Repeat, Target } from "lucide-react";
+import { Cake, CalendarCheck, CircleGauge, FileClock, HeartPulse, PhoneCall, PiggyBank, Printer, Repeat, Target } from "lucide-react";
 import Link from "next/link";
 import { GoalSheet } from "@/components/life/goal-form";
 import { HabitIdeas } from "@/components/life/habit-actions";
@@ -70,12 +70,20 @@ export default async function VidaPage() {
             : "Tu lado personal. Solo lo ves vos."
         }
         actions={
-          <Button asChild variant="secondary" size="sm">
-            <a href="/informes/vida/pdf">
-              <Printer className="size-4" aria-hidden />
-              Informe del mes (PDF)
-            </a>
-          </Button>
+          <>
+            <Button asChild size="sm">
+              <Link href="/vida/dia">
+                <CalendarCheck className="size-4" aria-hidden />
+                Planear mi día
+              </Link>
+            </Button>
+            <Button asChild variant="secondary" size="sm">
+              <a href="/informes/vida/pdf">
+                <Printer className="size-4" aria-hidden />
+                Informe del mes (PDF)
+              </a>
+            </Button>
+          </>
         }
       />
 
