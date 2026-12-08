@@ -11,6 +11,7 @@ export * from "./extras";
 export * from "./finance";
 export * from "./fx";
 export * from "./health";
+export * from "./home";
 export * from "./invest";
 export * from "./knowledge";
 export * from "./learning";
