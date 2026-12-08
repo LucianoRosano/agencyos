@@ -55,6 +55,8 @@ export const ENTITIES = {
   life_goal: { table: schema.lifeGoal, title: "title", href: (_id: string) => `/vida/metas` },
   person: { table: schema.person, title: "name", href: (_id: string) => `/vida/personas` },
   life_event: { table: schema.lifeEvent, title: "title", href: (_id: string) => `/vida/agenda` },
+  journal_entry: { table: schema.journalEntry, title: "day", href: (_id: string) => `/vida/diario` },
+  life_decision: { table: schema.lifeDecision, title: "title", href: (id: string) => `/vida/decisiones/${id}` },
   budget: { table: schema.budget, title: "amount", href: (_id: string) => `/vida/presupuesto` },
   fx_alert: { table: schema.fxAlert, title: "source", href: (_id: string) => `/divisas/alertas` },
   strategy: { table: schema.strategy, title: "name", href: (id: string) => `/inversiones/estrategias/${id}` },
@@ -77,4 +79,22 @@ export const ENTITIES = {
 
 export type EntityType = keyof typeof ENTITIES;
 export const isEntityType = (t: string): t is EntityType => t in ENTITIES;
+/**
+ * Entidades personales del dueño: nadie más las ve, enlaza, comenta ni ve su título (papelera, «Conectado con», IA).
+ */
+const PERSONAL: Partial<Record<EntityType, "life" | "investment">> = {
+  habit: "life",
+  life_goal: "life",
+  person: "life",
+  life_event: "life",
+  budget: "life",
+  journal_entry: "life",
+  life_decision: "life",
+  invest_asset: "investment",
+  invest_tx: "investment",
+  invest_committee: "investment",
+  strategy: "investment",
+};
+export const personalResource = (type: string) => (isEntityType(type) ? (PERSONAL[type] ?? null) : null);
+
 export const entityHref = (type: string, id: string) => (isEntityType(type) ? ENTITIES[type].href(id) : "/hoy");

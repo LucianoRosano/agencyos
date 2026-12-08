@@ -5,7 +5,7 @@ import { and, asc, desc, eq, inArray, isNull, or } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import { assertEntityAccess, isProjectScoped, scoped } from "../shared/db";
-import { ENTITIES, type EntityType, entityHref, isEntityType } from "../shared/entities";
+import { ENTITIES, type EntityType, entityHref, isEntityType, personalResource } from "../shared/entities";
 
 /** Etiquetas (N6), comentarios (N10), enlaces universales "Conectado con" (N5) y vistas guardadas (N11). */
 
@@ -14,12 +14,11 @@ export const TAG_COLORS = ["#857B70", "#A9471F", "#7A4E7E", "#4F7A52", "#B7791F"
 // biome-ignore lint/suspicious/noExplicitAny: tabla genérica del registro de entidades
 type AnyTable = PgTable & Record<string, any>;
 
-/** Inversiones: personales del dueño; nadie más las enlaza, comenta ni ve su nombre en «Conectado con». */
-const isPrivateType = (type: string) => type.startsWith("invest_");
-
 async function assertEntity(ctx: Ctx, type: string, id: string) {
   if (!isEntityType(type)) throw validation("Tipo inválido");
-  if (isPrivateType(type)) assertCan(ctx, "read", "investment");
+  // Vida e inversiones: personales del dueño; nadie más las enlaza, comenta ni ve su nombre en «Conectado con».
+  const personal = personalResource(type);
+  if (personal) assertCan(ctx, "read", personal);
   const t = ENTITIES[type].table as unknown as AnyTable;
   const [row] = await getDb()
     .select({ id: t.id })
@@ -158,7 +157,8 @@ async function titles(ctx: Ctx, refs: { type: string; id: string }[]) {
   const out = new Map<string, string>();
   const byType = new Map<string, string[]>();
   for (const r of refs)
-    if (isEntityType(r.type) && (!isPrivateType(r.type) || can(ctx, "read", "investment"))) byType.set(r.type, [...(byType.get(r.type) ?? []), r.id]);
+    if (isEntityType(r.type) && (!personalResource(r.type) || can(ctx, "read", personalResource(r.type) as "life" | "investment")))
+      byType.set(r.type, [...(byType.get(r.type) ?? []), r.id]);
   for (const [type, ids] of byType) {
     const def = ENTITIES[type as EntityType];
     const t = def.table as unknown as AnyTable;

@@ -1,4 +1,4 @@
-import { assertCan, type Ctx, L, label, notFound, type Resource, validation } from "@agencyos/core";
+import { assertCan, type Ctx, can, L, label, notFound, type Resource, validation } from "@agencyos/core";
 import { recordEvent } from "@agencyos/core/events";
 import { schema } from "@agencyos/db";
 import { and, desc, eq, isNotNull, lt, sql } from "drizzle-orm";
@@ -46,6 +46,8 @@ const RESOURCE: Partial<Record<EntityType, Resource>> = {
   life_goal: "life",
   person: "life",
   life_event: "life",
+  journal_entry: "life",
+  life_decision: "life",
   budget: "life",
   fx_alert: "fx",
   strategy: "investment",
@@ -117,6 +119,8 @@ export async function listTrash(ctx: Ctx) {
   const out: { type: EntityType; id: string; title: string; deletedAt: Date }[] = [];
   for (const [type, def] of Object.entries(ENTITIES) as [EntityType, (typeof ENTITIES)[EntityType]][]) {
     if (type === "space" || type === "account") continue;
+    // Lo personal (Vida, inversiones) solo aparece en la papelera de quien puede verlo.
+    if (!can(ctx, "read", RESOURCE[type] ?? "settings")) continue;
     const table = def.table as unknown as AnyTable;
     const rows = await db
       .select({ id: table.id, title: table[def.title], deletedAt: table.deletedAt })

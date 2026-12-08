@@ -5,7 +5,7 @@ import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { encryptSecret } from "../shared/crypto";
 import { assertOwned, type DbOrTx, getDb } from "../shared/db";
-import { ENTITIES, type EntityType } from "../shared/entities";
+import { ENTITIES, type EntityType, personalResource } from "../shared/entities";
 import { AGENTS, agentDef, ENTRY_POINTS, type EntryEntity } from "./agents";
 import { MODEL_IDS, microToUsd, usdToMicro } from "./pricing";
 import { loadProvider, makeAiClient, type ProviderConfig, providerApiKey } from "./provider";
@@ -331,6 +331,8 @@ export async function startRun(ctx: Ctx, raw: unknown, trigger: "manual" | "auto
   let entityTitle: string | null = null;
   if (input.entityType && input.entityId) {
     const entity = ENTITIES[input.entityType as EntityType];
+    const personal = personalResource(input.entityType);
+    if (personal) assertCan(ctx, "read", personal);
     await assertOwned(db, ctx, entity.table, input.entityId, "El elemento");
     // biome-ignore lint/suspicious/noExplicitAny: título genérico del registro de entidades
     const tbl = entity.table as any;
