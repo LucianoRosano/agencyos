@@ -1,9 +1,11 @@
 import { addDays, todayAR } from "@agencyos/core";
 import { LOAD_LABEL, minutesText } from "@agencyos/core/lifeplan";
+import { decisionsDue } from "@agencyos/modules/life/journal";
+import { dueCount } from "@agencyos/modules/life/learning";
 import { BLOCK_KIND_LABEL, BLOCK_KINDS, dayView, EVENT_KIND_LABEL, EVENT_KINDS, REPEAT_LABEL, REPEATS } from "@agencyos/modules/life/plan";
 import { todayLife } from "@agencyos/modules/life/queries";
 import { Badge, BlockCard, Card, Progress } from "@agencyos/ui";
-import { AlertTriangle, CalendarClock, ChevronLeft, ChevronRight, Hourglass, ListChecks, Sparkles } from "lucide-react";
+import { AlertTriangle, BookOpenCheck, CalendarClock, ChevronLeft, ChevronRight, Hourglass, ListChecks, Scale, Sparkles } from "lucide-react";
 import Link from "next/link";
 import {
   AddPriorityForm,
@@ -30,7 +32,12 @@ export default async function MiDiaPage({ searchParams }: { searchParams: Promis
   const ctx = await lifeCtx();
   const today = todayAR();
   const day = sp.dia && /^\d{4}-\d{2}-\d{2}$/.test(sp.dia) ? sp.dia : today;
-  const [v, life] = await Promise.all([dayView(ctx, day), day === today ? todayLife(ctx, today) : null]);
+  const [v, life, due, cards] = await Promise.all([
+    dayView(ctx, day),
+    day === today ? todayLife(ctx, today) : null,
+    day === today ? decisionsDue(ctx, today) : Promise.resolve([]),
+    day === today ? dueCount(ctx) : Promise.resolve(0),
+  ]);
   const kinds = EVENT_KINDS.map((k) => ({ value: k, label: EVENT_KIND_LABEL[k] }));
   const repeats = REPEATS.map((r) => ({ value: r, label: REPEAT_LABEL[r] }));
   const blockKinds = BLOCK_KINDS.map((k) => ({ value: k, label: BLOCK_KIND_LABEL[k] }));
@@ -267,6 +274,34 @@ export default async function MiDiaPage({ searchParams }: { searchParams: Promis
           </Card>
 
           {life ? <LifeTodayBlock life={life} /> : null}
+
+          {cards ? (
+            <Card className="flex flex-wrap items-center gap-3 p-4">
+              <BookOpenCheck className="size-5 shrink-0 text-text-muted" aria-hidden />
+              <p className="min-w-0 flex-1 text-[14px] text-text">
+                {cards} {cards === 1 ? "tarjeta para repasar" : "tarjetas para repasar"}{" "}
+                <span className="text-text-muted">· unos minutos hoy ahorran horas antes del examen</span>
+              </p>
+              <Link href="/vida/aprender/repasar" className="inline-flex min-h-11 items-center text-[14px] font-medium text-accent-2 hover:underline">
+                Repasar
+              </Link>
+            </Card>
+          ) : null}
+
+          {due.length ? (
+            <BlockCard icon={<Scale />} title="Decisiones para revisar">
+              <ul className="flex flex-col divide-y divide-border">
+                {due.map((d) => (
+                  <li key={d.id} className="flex min-h-11 items-center py-1.5">
+                    <Link href={`/vida/decisiones/${d.id}`} className="hover:underline">
+                      {d.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1 text-[12px] text-text-faint">Mirar cómo salió lo que decidiste es la forma más barata de decidir mejor.</p>
+            </BlockCard>
+          ) : null}
 
           {v.postponed.length ? (
             <BlockCard icon={<Hourglass />} title="Lo venís pateando">

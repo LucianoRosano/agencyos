@@ -239,6 +239,20 @@
       "when": 1796692800433,
       "tag": "0033_vida_diario",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796693610873,
+      "tag": "0034_aprender",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796694836466,
+      "tag": "0035_plata_personal",
+      "breakpoints": true
     }
   ]
 }

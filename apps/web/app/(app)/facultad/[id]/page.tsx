@@ -1,5 +1,6 @@
-import { dowShort, formatDate, formatDayMonth, L, label, relativeFromDate, todayAR } from "@agencyos/core";
+import { can, dowShort, formatDate, formatDayMonth, L, label, relativeFromDate, todayAR } from "@agencyos/core";
 import { listActivity } from "@agencyos/modules/activity/queries";
+import { ownerStudy } from "@agencyos/modules/life/learning";
 import { getCourse, isTaken } from "@agencyos/modules/study/queries";
 import { topicsFromMarkdown } from "@agencyos/modules/study/service";
 import { Badge, Button, Card, Dot, EmptyState, PageHeader, Progress, SectionLabel } from "@agencyos/ui";
@@ -7,6 +8,7 @@ import { CalendarClock, Clock, FileText, NotebookPen, Pencil, Plus } from "lucid
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActivityList } from "@/components/activity-list";
+import { StudyPanel } from "@/components/life/study-panel";
 import { MarkdownView } from "@/components/markdown";
 import { AssessmentActions, CourseMenu, NewAssessmentSheet, StudyPlanSheet } from "@/components/study/assessment-ui";
 import { Countdown } from "@/components/study/countdown";
@@ -33,7 +35,11 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
   const today = todayAR();
   const color = c.color ?? ACCENT;
   const schedule = [...c.schedule].sort((a, b) => ((a.day + 6) % 7) - ((b.day + 6) % 7) || a.from.localeCompare(b.from));
-  const activity = await listActivity(ctx, { entityType: "course", entityId: id, limit: 30 });
+  const [activity, study] = await Promise.all([
+    listActivity(ctx, { entityType: "course", entityId: id, limit: 30 }),
+    // El estudio (tarjetas, simulacros, errores) es personal: solo lo ve el dueño.
+    can(ctx, "read", "life") ? ownerStudy(ctx, { courseId: id, skillId: null }) : Promise.resolve(null),
+  ]);
   const nameOf = (a: { title: string | null; kind: string }) => a.title?.trim() || label(L.assessmentKind, a.kind);
 
   return (
@@ -208,6 +214,8 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
               />
             )}
           </Card>
+
+          {study ? <StudyPanel s={study} /> : null}
 
           <Card className="p-4 md:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
