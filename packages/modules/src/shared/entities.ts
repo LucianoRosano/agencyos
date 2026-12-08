@@ -66,6 +66,8 @@ export const ENTITIES = {
   savings_goal: { table: schema.savingsGoal, title: "title", href: (_id: string) => `/vida/plata` },
   life_asset: { table: schema.lifeAsset, title: "name", href: (_id: string) => `/vida/plata` },
   planned_purchase: { table: schema.plannedPurchase, title: "title", href: (_id: string) => `/vida/plata` },
+  health_log: { table: schema.healthLog, title: "kind", href: (_id: string) => `/vida/salud` },
+  health_checkup: { table: schema.healthCheckup, title: "title", href: (_id: string) => `/vida/salud` },
   fx_alert: { table: schema.fxAlert, title: "source", href: (_id: string) => `/divisas/alertas` },
   strategy: { table: schema.strategy, title: "name", href: (id: string) => `/inversiones/estrategias/${id}` },
   venture: { table: schema.venture, title: "name", href: (id: string) => `/negocios/${id}` },
@@ -90,7 +92,7 @@ export const isEntityType = (t: string): t is EntityType => t in ENTITIES;
 /**
  * Entidades personales del dueño: nadie más las ve, enlaza, comenta ni ve su título (papelera, «Conectado con», IA).
  */
-const PERSONAL: Partial<Record<EntityType, "life" | "investment">> = {
+const PERSONAL: Partial<Record<EntityType, "life" | "investment" | "health">> = {
   habit: "life",
   life_goal: "life",
   person: "life",
@@ -106,6 +108,8 @@ const PERSONAL: Partial<Record<EntityType, "life" | "investment">> = {
   savings_goal: "life",
   life_asset: "life",
   planned_purchase: "life",
+  health_log: "health",
+  health_checkup: "health",
   invest_asset: "investment",
   invest_tx: "investment",
   invest_committee: "investment",

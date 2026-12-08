@@ -56,6 +56,8 @@ const RESOURCE: Partial<Record<EntityType, Resource>> = {
   savings_goal: "life",
   life_asset: "life",
   planned_purchase: "life",
+  health_log: "health",
+  health_checkup: "health",
   budget: "life",
   fx_alert: "fx",
   strategy: "investment",

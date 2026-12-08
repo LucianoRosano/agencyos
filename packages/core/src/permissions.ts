@@ -35,6 +35,8 @@ export type Resource =
   | "investment"
   /** Vida (hábitos, metas, personas, rueda, papeles y presupuesto personal): solo el dueño. */
   | "life"
+  /** Salud (sueño, actividad, entrenamientos, turnos): solo el dueño; separado de Vida, con su propio alcance MCP. */
+  | "health"
   /** «¿Conviene?»: evaluaciones de ventas, compras, cuotas y negocios (dueño y admin). */
   | "evaluation"
   /** Divisas: dólares, monedas, qué conviene y alertas (dueño y admin; datos públicos más tu exposición). */
@@ -85,6 +87,8 @@ const SCOPE_GRANTS: Record<string, [Resource, Action[]][]> = {
   "read:life": [["life", ["read"]]],
   /** Registrar hábitos y avances de metas desde Claude. */
   "write:life": [["life", ["update"]]],
+  /** Ver salud (sueño, actividad, entrenamientos, controles): fuera de «read:all» y de «read:life». Nunca por defecto. */
+  "read:health": [["health", ["read"]]],
   /** Ver la Central: departamentos, misiones, memoria (no personal), oportunidades, negocios, inteligencia e informes. */
   "read:agency": [["agency", ["read"]]],
   /** Pedirle cosas a la Central (misiones con motores, sin gastar en IA), guardar memoria y oportunidades. */
@@ -141,8 +145,8 @@ export function can(ctx: Ctx, action: Action, resource: Resource): boolean {
     case "owner":
       return true;
     case "admin":
-      // Las inversiones y la vida personal son del dueño: un administrador de la agencia no las ve.
-      return !(resource === "workspace" && action === "delete") && resource !== "investment" && resource !== "life";
+      // Las inversiones, la vida personal y la salud son del dueño: un administrador de la agencia no las ve.
+      return !(resource === "workspace" && action === "delete") && resource !== "investment" && resource !== "life" && resource !== "health";
     case "member":
       // Colaborador (docs/08 §2, M15): solo sus proyectos asignados y lo que cuelga de ellos.
       // El alcance por proyecto lo aplican projectScope/assertProjectAccess (modules/shared/db).

@@ -157,7 +157,7 @@ async function titles(ctx: Ctx, refs: { type: string; id: string }[]) {
   const out = new Map<string, string>();
   const byType = new Map<string, string[]>();
   for (const r of refs)
-    if (isEntityType(r.type) && (!personalResource(r.type) || can(ctx, "read", personalResource(r.type) as "life" | "investment")))
+    if (isEntityType(r.type) && (!personalResource(r.type) || can(ctx, "read", personalResource(r.type) as "life" | "investment" | "health")))
       byType.set(r.type, [...(byType.get(r.type) ?? []), r.id]);
   for (const [type, ids] of byType) {
     const def = ENTITIES[type as EntityType];
