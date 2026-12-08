@@ -1,7 +1,9 @@
 import { can, diffDays, formatDate, HABIT_MOMENTS, LP, label, monthName, wheelSummary } from "@agencyos/core";
+import { BALANCE_LABEL, OPP_KIND_LABEL } from "@agencyos/core/lifeintel";
+import { lifeIntelSummary } from "@agencyos/modules/life/intel";
 import { budgetMonth, lifeOverview } from "@agencyos/modules/life/queries";
 import { Badge, BlockCard, Button, Card, EmptyState, Progress } from "@agencyos/ui";
-import { Cake, CalendarCheck, CircleGauge, FileClock, HeartPulse, PhoneCall, PiggyBank, Printer, Repeat, Target } from "lucide-react";
+import { Cake, CalendarCheck, CircleGauge, Compass, FileClock, HeartPulse, PhoneCall, PiggyBank, Printer, Repeat, Scale, Target } from "lucide-react";
 import Link from "next/link";
 import { GoalSheet } from "@/components/life/goal-form";
 import { HabitIdeas } from "@/components/life/habit-actions";
@@ -21,9 +23,33 @@ const SeeAll = ({ href, children = "Ver todo" }: { href: string; children?: stri
   </Link>
 );
 
+type Opp = Awaited<ReturnType<typeof lifeIntelSummary>>["opportunities"];
+
+function OppBlock({ items }: { items: Opp }) {
+  return (
+    <BlockCard icon={<Compass />} title="Oportunidades" action={<SeeAll href="/vida/oportunidades" />}>
+      {items.length ? (
+        <ul className="flex flex-col divide-y divide-border">
+          {items.map((x) => (
+            <li key={x.key} className="flex flex-col gap-0.5 py-2 first:pt-0 last:pb-0">
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-text-faint">{OPP_KIND_LABEL[x.kind]}</span>
+              <Link href={x.next.href} className="text-[14px] font-medium hover:text-accent">
+                {x.title}
+              </Link>
+              <span className="text-[12px] text-text-muted">{x.reason}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-[14px] text-text-muted">Nada para sugerirte hoy. Cuando tus datos muestren algo, aparece acá con el motivo.</p>
+      )}
+    </BlockCard>
+  );
+}
+
 export default async function VidaPage() {
   const ctx = await lifeCtx();
-  const o = await lifeOverview(ctx);
+  const [o, intel] = await Promise.all([lifeOverview(ctx), lifeIntelSummary(ctx)]);
   const today = o.today;
   const month = today.slice(0, 7);
   const monthTitle = monthName(Number(today.slice(5, 7)));
@@ -55,6 +81,11 @@ export default async function VidaPage() {
             }
           />
         </Card>
+        {intel.opportunities.length ? (
+          <div className="mt-5">
+            <OppBlock items={intel.opportunities} />
+          </div>
+        ) : null}
       </div>
     );
   }
@@ -193,6 +224,29 @@ export default async function VidaPage() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-5">
+          <OppBlock items={intel.opportunities} />
+
+          <BlockCard icon={<Scale />} title="Equilibrio" action={<SeeAll href="/vida/equilibrio" />}>
+            {intel.balance.score !== null ? (
+              <div className="flex flex-col gap-2">
+                <p className="text-[14px] text-text-muted">
+                  <strong className="font-mono text-[22px] tabular-nums text-text">{intel.balance.score}</strong> / 100 este mes, con {intel.balance.used} áreas
+                  con datos.
+                </p>
+                {intel.balance.weakest && intel.balance.strongest && intel.balance.weakest !== intel.balance.strongest ? (
+                  <p className="text-[13px] text-text-muted">
+                    Mejor: <strong className="text-text">{BALANCE_LABEL[intel.balance.strongest]}</strong> · Más flojo:{" "}
+                    <strong className="text-text">{BALANCE_LABEL[intel.balance.weakest]}</strong>
+                  </p>
+                ) : null}
+              </div>
+            ) : (
+              <p className="text-[14px] text-text-muted">
+                Sin datos suficientes todavía (hacen falta al menos 3 áreas con registros). Mirá qué falta en Equilibrio.
+              </p>
+            )}
+          </BlockCard>
+
           <BlockCard icon={<Cake />} title="Cumpleaños" action={o.people.length ? <SeeAll href="/vida/personas" /> : <PersonSheet />}>
             {o.birthdaysSoon.length ? (
               <ul className="flex flex-col gap-2">

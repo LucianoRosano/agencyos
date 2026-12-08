@@ -150,7 +150,7 @@ test("vida: Mi día con prioridades sugeridas, choques y cierre; semana, agenda 
   await expect(page.getByRole("heading", { name: "Ajustes de Vida", level: 1 })).toBeVisible();
   await expect(main.getByText("1 sumadas · 0 descartadas").first()).toBeVisible();
   await main.getByLabel("Prioridades por día").selectOption("2");
-  await main.getByRole("button", { name: "Guardar" }).click();
+  await main.getByRole("button", { name: "Guardar", exact: true }).click();
   await expect(page.getByText("Ajustes guardados").first()).toBeVisible();
   await expect(main.getByLabel("Prioridades por día")).toHaveValue("2");
   await check(page, "vida-ajustes", info.project.name);

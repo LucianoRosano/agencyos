@@ -105,6 +105,7 @@ test("vida: experiencias con deseos, plata para salidas, recuerdos y un viaje co
   await main.getByLabel("Ya está pagado").check();
   await main.getByRole("button", { name: "Sumar gasto" }).click();
   await expect(main.getByText("Pasajes")).toBeVisible();
+  await expect(main.getByRole("textbox", { name: "Gasto *" })).toHaveValue("");
   await main.getByRole("textbox", { name: "Gasto *" }).fill("Cabaña");
   await main.getByLabel("Rubro").selectOption("lodging");
   await main.getByRole("textbox", { name: "Monto *" }).fill("150.000");

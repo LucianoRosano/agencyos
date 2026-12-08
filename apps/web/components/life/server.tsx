@@ -1,5 +1,7 @@
 import "server-only";
 import { can, LIFE_AREA_COLORS, type LifeArea, LP, label } from "@agencyos/core";
+import type { LifeModule } from "@agencyos/core/lifeintel";
+import { getLifeModules } from "@agencyos/modules/life/intel";
 import { EntityChip, PageHeader, Tabs } from "@agencyos/ui";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -29,12 +31,41 @@ export const LIFE_TABS = [
   { key: "hogar", label: "Hogar", href: "/vida/hogar" },
   { key: "experiencias", label: "Experiencias", href: "/vida/experiencias" },
   { key: "presupuesto", label: "Presupuesto", href: "/vida/presupuesto" },
+  { key: "perfil", label: "Perfil", href: "/vida/perfil" },
   { key: "ajustes", label: "Ajustes", href: "/vida/ajustes" },
 ] as const;
 
+/** Módulo de Privacidad del que depende cada pestaña (sin módulo: siempre visible). */
+const TAB_MODULE: Partial<Record<(typeof LIFE_TABS)[number]["key"], LifeModule>> = {
+  dia: "plan",
+  semana: "plan",
+  agenda: "plan",
+  habitos: "habits",
+  metas: "goals",
+  diario: "journal",
+  decisiones: "journal",
+  aprender: "learning",
+  personas: "people",
+  plata: "money",
+  presupuesto: "money",
+  salud: "health",
+  hogar: "home",
+  experiencias: "experiences",
+};
+
 export const LIFE_ACCENT = "#B5566B";
 
-export function LifeHeader({
+/** Pestañas de los módulos prendidos (la activa siempre se muestra, aunque su módulo esté apagado). */
+async function visibleTabs(active: string) {
+  const ctx = await requireCtx();
+  const on = await getLifeModules(ctx);
+  return LIFE_TABS.filter((t) => {
+    const m = TAB_MODULE[t.key];
+    return !m || on[m] || t.key === active;
+  });
+}
+
+export async function LifeHeader({
   active,
   title,
   description,
@@ -48,7 +79,7 @@ export function LifeHeader({
   return (
     <>
       <PageHeader eyebrow="Personal · Vida" title={title} description={description} accent={LIFE_ACCENT} actions={actions} />
-      <Tabs items={[...LIFE_TABS]} active={active} />
+      <Tabs items={await visibleTabs(active)} active={active} />
     </>
   );
 }

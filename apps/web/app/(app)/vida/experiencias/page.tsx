@@ -42,8 +42,8 @@ const meta = (e: Exp) =>
 function Stars({ n }: { n: number }) {
   return (
     <span className="inline-flex items-center gap-0.5 text-accent" role="img" aria-label={`${n} de 5`}>
-      {Array.from({ length: 5 }, (_, i) => (
-        <Star key={i} className={`size-3.5 ${i < n ? "fill-current" : "opacity-30"}`} aria-hidden />
+      {[1, 2, 3, 4, 5].map((k) => (
+        <Star key={k} className={`size-3.5 ${k <= n ? "fill-current" : "opacity-30"}`} aria-hidden />
       ))}
     </span>
   );

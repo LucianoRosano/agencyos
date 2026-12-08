@@ -17,7 +17,7 @@ import {
   scanOpportunities,
 } from "@agencyos/core/lifeintel";
 import { schema } from "@agencyos/db";
-import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { weekKey } from "../review/service";
 import { getDb, scoped } from "../shared/db";
@@ -36,7 +36,6 @@ import { lifeOverview } from "./queries";
  */
 
 const days = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
-const n = (v: string | null | undefined) => (v === null || v === undefined ? null : Number(v));
 
 // ---------------------------------------------------------------- preferencias
 
@@ -117,7 +116,7 @@ export async function lifeSnapshot(ctx: Ctx, today = todayAR()): Promise<LifeSna
         ? life.goals.map((g) => ({
             id: g.id,
             title: g.title,
-            pct: g.progress.pct,
+            pct: g.progress.pct === null ? null : Math.round(g.progress.pct * 100),
             onTrack: g.progress.onTrack,
             daysSinceUpdate: days(g.updatedAt.toISOString().slice(0, 10), today),
             status: g.status,
@@ -429,6 +428,7 @@ export async function exportPersonal(ctx: Ctx) {
   const db = getDb();
   const tables = {
     habitos: schema.habit,
+    habitos_registro: schema.habitLog,
     metas: schema.lifeGoal,
     personas: schema.person,
     hogar_objetos: schema.homeItem,
@@ -439,20 +439,20 @@ export async function exportPersonal(ctx: Ctx) {
     viajes: schema.trip,
     perfil: schema.profileFact,
     ahorro: schema.savingsGoal,
+    ahorro_movimientos: schema.savingsMove,
+    diario: schema.journalEntry,
     bienes: schema.lifeAsset,
     compras_planeadas: schema.plannedPurchase,
     habilidades: schema.learnSkill,
     decisiones: schema.lifeDecision,
-  } as const;
+    ...(can(ctx, "read", "health") ? { salud_registro: schema.healthLog, salud_objetivos: schema.healthTarget, salud_chequeos: schema.healthCheckup } : {}),
+  };
   const out: Record<string, unknown> = { exportado: new Date().toISOString(), aviso: "Datos personales de AGENCYOS. Guardalo en un lugar seguro." };
   for (const [name, table] of Object.entries(tables)) {
     // biome-ignore lint/suspicious/noExplicitAny: tablas con workspace_id y papelera
-    out[name] = await db
-      .select()
-      .from(table as any)
-      .where(scoped(table as any, ctx));
+    const t = table as any;
+    out[name] = await db.select().from(t).where(scoped(t, ctx));
   }
-  out.diario_dias = (await db.select({ n: sql<number>`count(*)::int` }).from(schema.journalEntry).where(scoped(schema.journalEntry, ctx)))[0]?.n ?? 0;
   await db.transaction((t) =>
     recordEvent(t, ctx, { type: "vida.privacidad.exportar", entityType: "life", entityId: null, summary: "Exportó sus datos personales" }),
   );

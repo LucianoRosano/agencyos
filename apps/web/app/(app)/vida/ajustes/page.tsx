@@ -1,7 +1,10 @@
+import { can } from "@agencyos/core";
 import { minutesText } from "@agencyos/core/lifeplan";
+import { getLifeModules } from "@agencyos/modules/life/intel";
 import { getFeedback, getLifePrefs, timeUsage } from "@agencyos/modules/life/plan";
 import { BlockCard } from "@agencyos/ui";
-import { Brain, Clock, SlidersHorizontal } from "lucide-react";
+import { Brain, Clock, Lock, SlidersHorizontal } from "lucide-react";
+import { ExportLifeButton, ModulesForm } from "@/components/life/intel-forms";
 import { PrefsForm, ResetFeedbackButton } from "@/components/life/plan-forms";
 import { LifeHeader, lifeCtx } from "@/components/life/server";
 
@@ -19,7 +22,8 @@ const REASON_LABEL: Record<string, string> = {
 
 export default async function AjustesPage() {
   const ctx = await lifeCtx();
-  const [prefs, fb, time] = await Promise.all([getLifePrefs(ctx), getFeedback(ctx), timeUsage(ctx)]);
+  const [prefs, fb, time, modules] = await Promise.all([getLifePrefs(ctx), getFeedback(ctx), timeUsage(ctx), getLifeModules(ctx)]);
+  const canHealth = can(ctx, "read", "health");
   const answers = Object.values(fb).reduce((s, f) => s + (f?.accepted ?? 0) + (f?.dismissed ?? 0), 0);
   const pct = (x: number) => `${Math.round(x * 100)} %`;
 
@@ -90,6 +94,22 @@ export default async function AjustesPage() {
               No hay horas registradas en las últimas 4 semanas. Si querés saber en qué se te va el tiempo, usá el Modo foco o cargá horas en tus proyectos.
             </p>
           )}
+        </BlockCard>
+
+        <BlockCard icon={<Lock />} title="Privacidad">
+          <p className="mb-3 text-[13px] text-text-muted">
+            Lo que apagás deja de mostrarse en las pestañas y no se usa para sugerencias, tu perfil ni el equilibrio. Tus datos no se borran: si lo volvés a
+            prender, está todo como lo dejaste.
+          </p>
+          <ModulesForm key={JSON.stringify(modules)} enabled={modules} canHealth={canHealth} />
+          <div className="mt-5 border-t border-border pt-4">
+            <p className="mb-2 text-[14px] font-medium">Tus datos</p>
+            <p className="mb-3 text-[13px] text-text-muted">
+              Descargá lo personal (hábitos, metas, personas, diario, hogar, experiencias, perfil, plata, aprender, decisiones
+              {canHealth ? " y salud" : ""}) en un archivo JSON. Incluye texto íntimo: guardalo en un lugar seguro.
+            </p>
+            <ExportLifeButton />
+          </div>
         </BlockCard>
       </div>
     </div>
