@@ -117,7 +117,8 @@ export function recommendExperiences(
     const day = good.find((d) => d.freeMinutes >= need) ?? null;
     if (day) {
       score += 3;
-      reasons.push(day.isRest ? `Entra en tu día de descanso (${dayName(day.day)})` : `El ${dayName(day.day)} tenés un día liviano`);
+      const when = day.day === opts.today ? "hoy" : `el ${dayName(day.day)}`;
+      reasons.push(day.isRest ? `Entra en tu día de descanso (${when})` : `${when === "hoy" ? "Hoy" : `El ${dayName(day.day)}`} tenés un día liviano`);
     }
     if (opts.leisureLeft !== null && w.cost !== null) {
       score += 2;
