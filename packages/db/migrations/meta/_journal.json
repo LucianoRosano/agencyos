@@ -232,6 +232,13 @@
       "when": 1796690318857,
       "tag": "0032_vida_agenda",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796692800433,
+      "tag": "0033_vida_diario",
+      "breakpoints": true
     }
   ]
 }

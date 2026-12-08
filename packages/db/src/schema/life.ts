@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, date, index, integer, jsonb, numeric, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { check, customType, date, index, integer, jsonb, numeric, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { baseColumns, pk, tz } from "./_common";
 
 // --- Vida (personal, solo el dueño): hábitos, metas, personas, rueda de la vida y presupuesto mensual ---
@@ -230,4 +230,78 @@ export const weekPlan = pgTable(
     reviewedAt: tz("reviewed_at"),
   },
   (t) => [uniqueIndex("week_plan_week").on(t.workspaceId, t.week).where(sql`${t.deletedAt} is null`)],
+);
+
+// --- Desarrollo personal: diario y decisiones (el texto va cifrado con APP_ENCRYPTION_KEY) ---
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
+
+/**
+ * Entrada del diario. Varias por día. El texto va cifrado (`bodyEnc`); ánimo, energía y etiquetas quedan en claro
+ * porque son lo que alimenta los patrones.
+ */
+export const journalEntry = pgTable(
+  "journal_entry",
+  {
+    ...baseColumns(),
+    day: date("day", { mode: "string" }).notNull(),
+    /** free (libre) | reflection (respondiendo una pregunta) | gratitude | lesson (algo que aprendiste). */
+    kind: text("kind").notNull().default("free"),
+    /** La pregunta que respondiste, si fue una reflexión. */
+    prompt: text("prompt"),
+    bodyEnc: bytea("body_enc").notNull(),
+    mood: integer("mood"),
+    energy: integer("energy"),
+    tags: jsonb("tags").$type<string[]>().notNull().default([]),
+  },
+  (t) => [
+    index("journal_entry_ws_day").on(t.workspaceId, t.day),
+    check("journal_entry_kind", sql`${t.kind} in ('free','reflection','gratitude','lesson')`),
+    check("journal_entry_mood", sql`${t.mood} is null or ${t.mood} between 1 and 5`),
+    check("journal_entry_energy", sql`${t.energy} is null or ${t.energy} between 1 and 5`),
+  ],
+);
+
+export type DecisionOption = { id: string; title: string; pros: string; cons: string };
+/** Lo que va cifrado de una decisión: contexto, opciones con pros y contras, por qué, qué esperás, cómo salió y qué aprendiste. */
+export type DecisionDetails = {
+  context?: string;
+  options: DecisionOption[];
+  reasoning?: string;
+  expected?: string;
+  outcome?: string;
+  lesson?: string;
+};
+
+/**
+ * Decisión personal (mudarme, cambiar de carrera, comprar un auto, dejar algo). Se piensa, se decide con una
+ * confianza y algo esperado, y se revisa en una fecha para aprender cómo decidís. Distinta de `decision_eval`
+ * (cuentas de plata del negocio).
+ */
+export const lifeDecision = pgTable(
+  "life_decision",
+  {
+    ...baseColumns(),
+    title: text("title").notNull(),
+    area: text("area"),
+    /** open (pensándola) | decided (decidida, esperando revisión) | reviewed. */
+    status: text("status").notNull().default("open"),
+    detailsEnc: bytea("details_enc").notNull(),
+    /** Opción elegida (id dentro de las opciones). */
+    chosen: text("chosen"),
+    /** Qué tan seguro estabas al decidir, 1–5. */
+    confidence: integer("confidence"),
+    decidedOn: date("decided_on", { mode: "string" }),
+    reviewOn: date("review_on", { mode: "string" }),
+    /** Cómo salió frente a lo que esperabas: 1 mucho peor … 3 como esperaba … 5 mucho mejor. */
+    outcomeRating: integer("outcome_rating"),
+    reviewedAt: tz("reviewed_at"),
+  },
+  (t) => [
+    index("life_decision_ws").on(t.workspaceId, t.status),
+    check("life_decision_area", sql`${t.area} is null or ${t.area} in ${AREAS}`),
+    check("life_decision_status", sql`${t.status} in ('open','decided','reviewed')`),
+    check("life_decision_confidence", sql`${t.confidence} is null or ${t.confidence} between 1 and 5`),
+    check("life_decision_outcome", sql`${t.outcomeRating} is null or ${t.outcomeRating} between 1 and 5`),
+  ],
 );
