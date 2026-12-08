@@ -65,6 +65,7 @@ export const MENU_ROUTES = [
   "/vida/diario",
   "/vida/decisiones",
   "/vida/aprender",
+  "/vida/plata",
   "/vida/ajustes",
   "/conviene",
   "/conviene/nueva",

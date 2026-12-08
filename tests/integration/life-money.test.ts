@@ -31,8 +31,22 @@ describe("Vida · Plata personal", () => {
     expect(personal?.name).toMatch(/personal/i);
     const agency = ws.ledgers.find((l) => l.id !== ledgers[0]);
 
-    const acc = await createAccount(ws, { ledgerId: personal?.id, name: "Caja de ahorro", kind: "bank", currency: "ARS", openingBalance: "2500000", openingDate: monthsAgo(4) });
-    const other = await createAccount(ws, { ledgerId: agency?.id, name: "Cuenta agencia", kind: "bank", currency: "ARS", openingBalance: "9000000", openingDate: monthsAgo(4) });
+    const acc = await createAccount(ws, {
+      ledgerId: personal?.id,
+      name: "Caja de ahorro",
+      kind: "bank",
+      currency: "ARS",
+      openingBalance: "2500000",
+      openingDate: monthsAgo(4),
+    });
+    const other = await createAccount(ws, {
+      ledgerId: agency?.id,
+      name: "Cuenta agencia",
+      kind: "bank",
+      currency: "ARS",
+      openingBalance: "9000000",
+      openingDate: monthsAgo(4),
+    });
     for (const k of [1, 2, 3]) {
       await createTransaction(ws, { kind: "income", accountId: acc.id, date: monthsAgo(k), amount: "1000000", description: "Sueldo" });
       await createTransaction(ws, { kind: "expense", accountId: acc.id, date: monthsAgo(k), amount: "700000", description: "Gastos" });
@@ -40,7 +54,13 @@ describe("Vida · Plata personal", () => {
     // Lo de la agencia no cuenta.
     await createTransaction(ws, { kind: "income", accountId: other.id, date: monthsAgo(1), amount: "5000000", description: "Cobro" });
 
-    const goal = await createSavingsGoal(ws, { title: "Fondo de emergencia", target: "2.100.000", currency: "ARS", monthly: "100000", dueDate: addDays(today, 365) });
+    const goal = await createSavingsGoal(ws, {
+      title: "Fondo de emergencia",
+      target: "2.100.000",
+      currency: "ARS",
+      monthly: "100000",
+      dueDate: addDays(today, 365),
+    });
     await expect(createSavingsGoal(ws, { title: "x", target: "0" })).rejects.toMatchObject({ name: "ZodError" });
     await addSavingsMove(ws, goal?.id as string, { amount: "300.000" });
     const back = await addSavingsMove(ws, goal?.id as string, { amount: "-50000" });

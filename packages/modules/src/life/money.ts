@@ -1,4 +1,19 @@
-import { addDays, assertCan, type Ctx, can, notFound, startOfMonth, todayAR, validation, zDate, zMoney, zOptDate, zOptText, zOptUuid, zRequired } from "@agencyos/core";
+import {
+  addDays,
+  assertCan,
+  type Ctx,
+  can,
+  notFound,
+  startOfMonth,
+  todayAR,
+  validation,
+  zDate,
+  zMoney,
+  zOptDate,
+  zOptText,
+  zOptUuid,
+  zRequired,
+} from "@agencyos/core";
 import { recordEvent } from "@agencyos/core/events";
 import { ASSET_KINDS, affordability, coolingDays, type ExpenseLite, isLiability, savingsPace, unusualExpenses } from "@agencyos/core/lifemoney";
 import { schema, type Tx } from "@agencyos/db";
@@ -166,7 +181,12 @@ export async function addSavingsMove(ctx: Ctx, id: string, raw: unknown) {
       .insert(schema.savingsMove)
       .values({ workspaceId: ctx.workspaceId, goalId: id, day: v.day ?? today, amount: value, note: v.note ?? null })
       .returning();
-    await recordEvent(t, ctx, { type: "vida.ahorro.aporte", entityType: "savings_goal", entityId: id, summary: v.amount.neg ? "Sacó de un objetivo de ahorro" : "Sumó a un objetivo de ahorro" });
+    await recordEvent(t, ctx, {
+      type: "vida.ahorro.aporte",
+      entityType: "savings_goal",
+      entityId: id,
+      summary: v.amount.neg ? "Sacó de un objetivo de ahorro" : "Sumó a un objetivo de ahorro",
+    });
     return row;
   });
 }
@@ -200,7 +220,12 @@ export async function createAsset(ctx: Ctx, raw: unknown) {
       .insert(schema.lifeAsset)
       .values({ workspaceId: ctx.workspaceId, createdBy: ctx.userId, ...v, note: v.note ?? null, valuedOn: v.valuedOn ?? todayAR() })
       .returning();
-    await recordEvent(t, ctx, { type: "vida.patrimonio.cargado", entityType: "life_asset", entityId: row?.id ?? "", summary: isLiability(v.kind) ? "Anotó una deuda" : "Anotó un bien" });
+    await recordEvent(t, ctx, {
+      type: "vida.patrimonio.cargado",
+      entityType: "life_asset",
+      entityId: row?.id ?? "",
+      summary: isLiability(v.kind) ? "Anotó una deuda" : "Anotó un bien",
+    });
     return row;
   });
 }
@@ -264,7 +289,12 @@ export async function createPurchase(ctx: Ctx, raw: unknown) {
         alternatives,
       })
       .returning();
-    await recordEvent(t, ctx, { type: "vida.compra.anotada", entityType: "planned_purchase", entityId: row?.id ?? "", summary: "Anotó una compra para pensar" });
+    await recordEvent(t, ctx, {
+      type: "vida.compra.anotada",
+      entityType: "planned_purchase",
+      entityId: row?.id ?? "",
+      summary: "Anotó una compra para pensar",
+    });
     return row;
   });
 }
@@ -392,7 +422,13 @@ async function upcoming30(ctx: Ctx, ledgers: string[], today: string) {
   const db = getDb();
   const [pays, subs] = await Promise.all([
     db
-      .select({ concept: schema.payable.concept, amount: schema.payable.amount, paid: schema.payable.paidAmount, currency: schema.payable.currency, due: schema.payable.dueDate })
+      .select({
+        concept: schema.payable.concept,
+        amount: schema.payable.amount,
+        paid: schema.payable.paidAmount,
+        currency: schema.payable.currency,
+        due: schema.payable.dueDate,
+      })
       .from(schema.payable)
       .where(
         and(
@@ -403,9 +439,21 @@ async function upcoming30(ctx: Ctx, ledgers: string[], today: string) {
         ),
       ),
     db
-      .select({ concept: schema.subscription.vendor, amount: schema.subscription.amount, currency: schema.subscription.currency, due: schema.subscription.nextDue })
+      .select({
+        concept: schema.subscription.vendor,
+        amount: schema.subscription.amount,
+        currency: schema.subscription.currency,
+        due: schema.subscription.nextDue,
+      })
       .from(schema.subscription)
-      .where(and(scoped(schema.subscription, ctx), inArray(schema.subscription.ledgerId, ledgers), eq(schema.subscription.status, "active"), lte(schema.subscription.nextDue, until))),
+      .where(
+        and(
+          scoped(schema.subscription, ctx),
+          inArray(schema.subscription.ledgerId, ledgers),
+          eq(schema.subscription.status, "active"),
+          lte(schema.subscription.nextDue, until),
+        ),
+      ),
   ]);
   return [
     ...pays.map((p) => ({ concept: p.concept, amount: n(p.amount) - n(p.paid), currency: p.currency, due: p.due })),
@@ -503,7 +551,12 @@ export async function moneyOverview(ctx: Ctx, today = todayAR()) {
   const moveBy = new Map(moves.map((m) => [m.goalId, m]));
   const savings = goals.map((g) => {
     const saved = g.accountId ? (accountBal.get(g.accountId) ?? 0) : n(moveBy.get(g.id)?.total);
-    return { ...g, saved, lastMove: moveBy.get(g.id)?.last ?? null, pace: savingsPace({ target: n(g.target), saved, startDate: g.startDate, dueDate: g.dueDate }, today) };
+    return {
+      ...g,
+      saved,
+      lastMove: moveBy.get(g.id)?.last ?? null,
+      pace: savingsPace({ target: n(g.target), saved, startDate: g.startDate, dueDate: g.dueDate }, today),
+    };
   });
   const sumBy = (cur: Cur) => {
     const cash = accs.filter((a) => a.currency === cur).reduce((s, a) => s + n(a.balance), 0);
@@ -524,7 +577,14 @@ export async function moneyOverview(ctx: Ctx, today = todayAR()) {
     stats: { ARS: ars, USD: usd },
     unusual: unusualExpenses(
       expenses.map(
-        (e): ExpenseLite => ({ id: e.id, date: e.date, amount: n(e.amount), categoryId: e.categoryId, category: e.category ?? "Sin categoría", description: e.description }),
+        (e): ExpenseLite => ({
+          id: e.id,
+          date: e.date,
+          amount: n(e.amount),
+          categoryId: e.categoryId,
+          category: e.category ?? "Sin categoría",
+          description: e.description,
+        }),
       ),
       today,
     ),

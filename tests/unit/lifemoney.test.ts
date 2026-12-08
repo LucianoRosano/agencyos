@@ -56,7 +56,14 @@ describe("¿me lo puedo permitir?", () => {
 
 describe("gastos inusuales", () => {
   it("un gasto 3 veces lo habitual y una categoría 1,5 veces su promedio", () => {
-    const old = (m: string, amount: number, i: number) => ({ id: `o${m}${i}`, date: `2026-${m}-10`, amount, categoryId: "super", category: "Súper", description: null });
+    const old = (m: string, amount: number, i: number) => ({
+      id: `o${m}${i}`,
+      date: `2026-${m}-10`,
+      amount,
+      categoryId: "super",
+      category: "Súper",
+      description: null,
+    });
     const hist = ["03", "04", "05"].flatMap((m) => [old(m, 100, 1), old(m, 110, 2)]);
     const r = unusualExpenses(
       [

@@ -213,7 +213,8 @@ export function unusualExpenses(all: ExpenseLite[], today: string, recentDays = 
     if (prev.filter((v) => v > 0).length < 3) continue;
     const avg = prev.reduce((a, b) => a + b, 0) / 3;
     const now = inner.get(month) ?? 0;
-    if (avg > 0 && now >= avg * 1.5) categories.push({ categoryId: k, category: names.get(k) ?? "", thisMonth: round(now), avg: round(avg), ratio: round(now / avg) });
+    if (avg > 0 && now >= avg * 1.5)
+      categories.push({ categoryId: k, category: names.get(k) ?? "", thisMonth: round(now), avg: round(avg), ratio: round(now / avg) });
   }
   return { single: single.sort((a, b) => b.amount / b.typical - a.amount / a.typical).slice(0, 8), categories: categories.sort((a, b) => b.ratio - a.ratio) };
 }
