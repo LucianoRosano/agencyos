@@ -95,3 +95,14 @@ describe("salud: importación", () => {
     expect(nextCheckup("2026-06-15", 12)).toBe("2027-06-15");
   });
 });
+
+describe("salud: entrenamiento semanal", () => {
+  it("suma la semana y la compara con el promedio semanal anterior", async () => {
+    const { weeklyTrend } = await import("@agencyos/core/health");
+    expect(weeklyTrend(Array(28).fill(0)).last).toBeNull();
+    const m = [...Array(21).fill(0), 30, 0, 30, 0, 30, 0, 0];
+    expect(weeklyTrend(m)).toMatchObject({ last: 90, direction: null });
+    const m2 = [...Array(14).fill(0), 60, 0, 0, 0, 0, 0, 0, 30, 0, 30, 0, 30, 0, 0];
+    expect(weeklyTrend(m2)).toMatchObject({ last: 90, prev: 20, direction: "up" });
+  });
+});

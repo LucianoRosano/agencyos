@@ -100,6 +100,18 @@ export function trendOf(values: (number | null)[]): Trend {
   return { last: r1(last), prev: r1(prev), days, direction: Math.abs(ch) < 0.05 ? "flat" : ch > 0 ? "up" : "down" };
 }
 
+/** Minutos de entrenamiento: total de los últimos 7 días contra el promedio semanal de los 21 anteriores. */
+export function weeklyTrend(minutes: number[]): Trend {
+  const last = minutes.slice(-7).reduce((a, b) => a + b, 0);
+  const before = minutes.slice(-28, -7);
+  const prev = before.length >= 21 ? Math.round(before.reduce((a, b) => a + b, 0) / 3) : null;
+  const days = minutes.filter((m) => m > 0).length;
+  if (!days) return { last: null, prev: null, days, direction: null };
+  if (prev === null || !before.some((m) => m > 0)) return { last, prev, days, direction: null };
+  const ch = (last - prev) / prev;
+  return { last, prev, days, direction: Math.abs(ch) < 0.05 ? "flat" : ch > 0 ? "up" : "down" };
+}
+
 export type TargetLite = { kind: TargetKind; value: number };
 export type TargetStatus = { kind: TargetKind; target: number; actual: number | null; daysWithData: number; met: boolean | null; text: string };
 

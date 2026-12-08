@@ -14,6 +14,7 @@ import {
   type TargetKind,
   targetStatus,
   trendOf,
+  weeklyTrend,
 } from "@agencyos/core/health";
 import { schema } from "@agencyos/db";
 import { and, asc, eq, gte, isNull, lte, sql } from "drizzle-orm";
@@ -390,7 +391,7 @@ export async function healthOverview(ctx: Ctx, today = todayAR()) {
     trends: {
       sleep: { values: series((d) => d.sleep), trend: trendOf(series((d) => d.sleep)) },
       steps: { values: series((d) => d.steps), trend: trendOf(series((d) => d.steps)) },
-      workout: { values: series((d) => (d.workouts ? d.workoutMin : null)), trend: trendOf(series((d) => d.workoutMin)) },
+      workout: { values: series((d) => (d.workouts ? d.workoutMin : null)), trend: weeklyTrend(days28.map((d) => d.workoutMin)) },
       water: { values: series((d) => d.water), trend: trendOf(series((d) => d.water)) },
       weight: { values: series((d) => d.weight), trend: trendOf(series((d) => d.weight)) },
     },
