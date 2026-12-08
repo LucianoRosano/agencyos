@@ -55,7 +55,7 @@ export function WeekdayPicker({ name, legend, defaultDays }: { name: string; leg
         {DAY_NAMES.map(([d, n]) => (
           <label
             key={d}
-            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-border px-2 text-[13px] has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-accent md:min-h-9 md:min-w-9"
+            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-border px-2 text-[13px] has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:font-medium has-[:checked]:text-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent md:min-h-9 md:min-w-9"
           >
             <input type="checkbox" name={name} value={d} defaultChecked={defaultDays.includes(d)} className="sr-only" />
             {n}
@@ -230,7 +230,7 @@ export function AddPriorityForm({ day }: { day: string }) {
     <ActionForm action={addPriorityAction.bind(null, day)} successMessage="Prioridad agregada" resetOnSuccess>
       <div className="flex items-end gap-2">
         <div className="min-w-0 flex-1">
-          <TextField label="Agregar una prioridad" name="title" maxLength={200} placeholder="Ej.: Caminar 30 minutos" />
+          <TextField label="Agregar una prioridad" name="title" id="priority-title" maxLength={200} placeholder="Ej.: Caminar 30 minutos" />
         </div>
         <SubmitButton variant="secondary" aria-label="Agregar la prioridad">
           <Plus className="size-4" aria-hidden />
@@ -377,7 +377,7 @@ export function AddBigForm({ week }: { week: string }) {
     <ActionForm action={addBigAction.bind(null, week)} successMessage="Agregado" resetOnSuccess>
       <div className="flex items-end gap-2">
         <div className="min-w-0 flex-1">
-          <TextField label="Algo grande para esta semana" name="title" maxLength={200} placeholder="Ej.: Entregar el TP de Bases de datos" />
+          <TextField label="Algo grande para esta semana" name="title" id="big-title" maxLength={200} placeholder="Ej.: Entregar el TP de Bases de datos" />
         </div>
         <SubmitButton variant="secondary" aria-label="Agregar a las 3 grandes">
           <Plus className="size-4" aria-hidden />

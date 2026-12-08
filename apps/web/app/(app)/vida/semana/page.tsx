@@ -134,7 +134,12 @@ export default async function SemanaPage({ searchParams }: { searchParams: Promi
           </BlockCard>
 
           <BlockCard icon={<Compass />} title="Foco y descanso">
-            <WeekForm week={w.week} focus={w.plan?.focus ?? null} restDays={w.plan?.restDays.length ? w.plan.restDays : w.prefs.restDays} />
+            <WeekForm
+              key={`${w.week}:${w.plan?.focus ?? ""}:${(w.plan?.restDays ?? []).join(",")}`}
+              week={w.week}
+              focus={w.plan?.focus ?? null}
+              restDays={w.plan?.restDays.length ? w.plan.restDays : w.prefs.restDays}
+            />
           </BlockCard>
         </div>
 
@@ -143,7 +148,7 @@ export default async function SemanaPage({ searchParams }: { searchParams: Promi
             <p className="mb-3 text-[13px] text-text-muted">
               Cinco preguntas para mirar la semana con honestidad: qué funcionó, qué no y qué soltar. Lo que escribas alimenta los patrones de tu diario.
             </p>
-            <WeekReviewForm week={w.week} fields={WEEK_REVIEW_FIELDS} values={review} />
+            <WeekReviewForm key={`${w.week}:${JSON.stringify(review)}`} week={w.week} fields={WEEK_REVIEW_FIELDS} values={review} />
           </BlockCard>
         ) : null}
       </div>

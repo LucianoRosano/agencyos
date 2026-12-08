@@ -32,7 +32,7 @@ export default async function AjustesPage() {
       />
       <div className="flex flex-col gap-5">
         <BlockCard icon={<SlidersHorizontal />} title="Tu día">
-          <PrefsForm prefs={prefs} />
+          <PrefsForm key={JSON.stringify(prefs)} prefs={prefs} />
         </BlockCard>
 
         <BlockCard icon={<Brain />} title="Lo que aprendí de tus respuestas" action={<ResetFeedbackButton count={answers} />}>

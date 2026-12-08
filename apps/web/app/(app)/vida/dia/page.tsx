@@ -147,7 +147,7 @@ export default async function MiDiaPage({ searchParams }: { searchParams: Promis
                 </ul>
                 {v.learned ? (
                   <p className="mt-1 text-[12px] text-text-faint">
-                    El orden se ajusta con tus {v.learned} respuestas anteriores (Ajustes → olvidar lo aprendido).
+                    El orden ya tiene en cuenta lo que sumaste y descartaste antes (en Ajustes podés hacer que lo olvide).
                   </p>
                 ) : null}
               </div>
@@ -246,7 +246,7 @@ export default async function MiDiaPage({ searchParams }: { searchParams: Promis
                 <dd className="font-medium tabular-nums">{minutesText(v.load.taskMinutes)}</dd>
               </div>
               <div>
-                <dt className="text-text-muted">Te queda</dt>
+                <dt className="text-text-muted">Sin ocupar</dt>
                 <dd className="font-medium tabular-nums">{minutesText(v.load.freeMinutes)}</dd>
               </div>
             </dl>
@@ -256,7 +256,12 @@ export default async function MiDiaPage({ searchParams }: { searchParams: Promis
             </p>
             {!closed ? (
               <div className="mt-4 border-t border-border pt-4">
-                <DayHeaderForm day={day} intention={v.plan?.intention ?? null} energy={v.plan?.energy ?? null} />
+                <DayHeaderForm
+                  key={`${day}:${v.plan?.intention ?? ""}:${v.plan?.energy ?? ""}`}
+                  day={day}
+                  intention={v.plan?.intention ?? null}
+                  energy={v.plan?.energy ?? null}
+                />
               </div>
             ) : null}
           </Card>
