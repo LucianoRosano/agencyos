@@ -8,6 +8,7 @@ export * from "./decide";
 export * from "./devos";
 export * from "./ecosystem";
 export * from "./experiences";
+export * from "./lifeintel";
 export * from "./extras";
 export * from "./finance";
 export * from "./fx";

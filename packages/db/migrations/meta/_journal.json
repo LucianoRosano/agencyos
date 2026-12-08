@@ -274,6 +274,13 @@
       "when": 1796710216445,
       "tag": "0038_experiencias",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796711093130,
+      "tag": "0039_perfil_equilibrio",
+      "breakpoints": true
     }
   ]
 }
