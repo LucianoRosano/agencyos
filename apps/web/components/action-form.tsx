@@ -38,22 +38,26 @@ export function ActionForm<T>({
   const ref = useRef<HTMLFormElement>(null);
   const msgRef = useRef(successMessage);
   msgRef.current = successMessage;
-  // El aviso sale apenas responde el servidor, no en un efecto: si al revalidar la pantalla cambia (p. ej. de «vacío» a
-  // la lista) y este formulario se desmonta, el aviso igual se ve.
+  const toRef = useRef(redirectTo);
+  toRef.current = redirectTo;
+  const router = useRouter();
+  // El aviso y la navegación salen apenas responde el servidor, no en un efecto: si al revalidar la pantalla cambia
+  // (p. ej. de «vacío» a la lista) y este formulario se desmonta, igual se ve el aviso y se llega a destino.
   const notified = useCallback(
     async (prev: Result<T> | null, fd: FormData) => {
       const r = await action(prev, fd);
       if (r.ok) {
         const msg = typeof msgRef.current === "function" ? msgRef.current(r.data) : msgRef.current;
         if (msg) toast.success(msg);
+        const to = typeof toRef.current === "function" ? toRef.current(r.data) : toRef.current;
+        if (to) router.push(to);
       } else toast.error(r.error.message);
       return r;
     },
-    [action],
+    [action, router],
   );
   // Con error, lo escrito vuelve al formulario (React 19 lo vacía después de cada envío).
   const [state, formAction] = useKeptActionState(notified, ref);
-  const router = useRouter();
   const last = useRef<unknown>(null);
 
   useEffect(() => {
@@ -62,15 +66,13 @@ export function ActionForm<T>({
     if (state.ok) {
       if (resetOnSuccess) ref.current?.reset();
       onSuccess?.(state.data);
-      const to = typeof redirectTo === "function" ? redirectTo(state.data) : redirectTo;
-      if (to) router.push(to);
     } else {
       if (state.error.fields) {
         const first = Object.keys(state.error.fields)[0];
         if (first) ref.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       }
     }
-  }, [state, redirectTo, onSuccess, resetOnSuccess, router]);
+  }, [state, onSuccess, resetOnSuccess]);
 
   const errors = state && !state.ok ? state.error.fields : undefined;
   return (
