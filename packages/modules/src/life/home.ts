@@ -506,11 +506,15 @@ export async function removeLog(ctx: Ctx, id: string, logId: string) {
 export async function homeOverview(ctx: Ctx, today = todayAR()) {
   assertCan(ctx, "read", "life");
   const db = getDb();
-  const [items, maint, repairs, projects] = await Promise.all([
+  const [items, maint, repairs, projects, skills] = await Promise.all([
     db.select().from(schema.homeItem).where(scoped(schema.homeItem, ctx)).orderBy(asc(schema.homeItem.room), asc(schema.homeItem.name)),
     db.select().from(schema.homeMaintenance).where(scoped(schema.homeMaintenance, ctx)).orderBy(asc(schema.homeMaintenance.nextDue)),
     db.select().from(schema.homeRepair).where(scoped(schema.homeRepair, ctx)).orderBy(asc(schema.homeRepair.status), desc(schema.homeRepair.openedOn)),
     db.select().from(schema.diyProject).where(scoped(schema.diyProject, ctx)).orderBy(asc(schema.diyProject.status), desc(schema.diyProject.updatedAt)),
+    db
+      .select({ id: schema.learnSkill.id, title: schema.learnSkill.title })
+      .from(schema.learnSkill)
+      .where(and(scoped(schema.learnSkill, ctx), isNull(schema.learnSkill.archivedAt))),
   ]);
   const ids = projects.map((p) => p.id);
   const openProblems = ids.length
@@ -542,6 +546,7 @@ export async function homeOverview(ctx: Ctx, today = todayAR()) {
     })),
     warrantiesSoon: items.filter((i) => warrantyStatus(i.warrantyUntil, today).status === "expiring").length,
     maintenanceDue: maint.filter((m) => m.nextDue <= addDays(today, 14)).length,
+    skills,
   };
 }
 export type HomeOverview = Awaited<ReturnType<typeof homeOverview>>;

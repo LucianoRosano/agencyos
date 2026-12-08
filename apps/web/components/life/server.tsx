@@ -26,6 +26,7 @@ export const LIFE_TABS = [
   { key: "papeles", label: "Papeles", href: "/vida/papeles" },
   { key: "plata", label: "Plata", href: "/vida/plata" },
   { key: "salud", label: "Salud", href: "/vida/salud" },
+  { key: "hogar", label: "Hogar", href: "/vida/hogar" },
   { key: "presupuesto", label: "Presupuesto", href: "/vida/presupuesto" },
   { key: "ajustes", label: "Ajustes", href: "/vida/ajustes" },
 ] as const;

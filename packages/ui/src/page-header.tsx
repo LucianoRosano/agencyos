@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "./lib/cn";
+import { TabsScroll } from "./tabs-scroll";
 
 export function PageHeader({
   eyebrow,
@@ -51,6 +52,7 @@ export function Tabs({ items, active }: { items: { href: string; label: string; 
           {it.count !== undefined ? <span className="font-mono text-[11px] text-text-faint">{it.count}</span> : null}
         </Link>
       ))}
+      <TabsScroll key={active} />
     </nav>
   );
 }
