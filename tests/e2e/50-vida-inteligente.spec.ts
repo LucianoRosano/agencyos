@@ -57,7 +57,8 @@ test("vida: perfil con lo derivado y lo propio, oportunidades con motivo, equili
   // Resumen: bloques nuevos
   await page.goto("/vida");
   await expect(main.getByText("Oportunidades", { exact: true })).toBeVisible();
-  await expect(main.getByRole("link", { name: FUN })).toBeVisible();
+  // El Resumen muestra las 3 principales; con datos de otras pruebas la nuestra puede quedar afuera
+  await expect(main.locator('a[href="/vida/oportunidades"]')).toBeVisible();
   await expect(main.getByText("Equilibrio", { exact: true })).toBeVisible();
 
   // Oportunidades: motivo, posponer y deshacer
