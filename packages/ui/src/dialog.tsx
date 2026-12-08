@@ -48,16 +48,19 @@ export function Sheet({
     if (open === undefined) setInner(o);
     onOpenChange?.(o);
   };
-  const warm = () => void load().then((m) => setImpl(() => m));
-  // Abierto desde afuera (atajo, botón propio) antes de cargar: cargar ya.
+  // Al pasar el mouse o enfocar solo se precarga: cambiar el botón por el de Radix en ese momento reemplaza el nodo
+  // entre el mousedown y el mouseup y el clic se pierde. El cambio se hace recién al abrir.
+  const warm = () => void load();
+  // Abierto (por el disparador, un atajo o un botón propio) antes de cargar: cargar ya.
   useEffect(() => {
     if (isOpen && !impl) void load().then((m) => setImpl(() => m));
   }, [isOpen, impl]);
 
-  if (impl) {
+  const active = impl ?? (isOpen ? loaded : null);
+  if (active) {
     return (
-      <ImplCtx.Provider value={impl}>
-        <impl.RadixSheet {...rest} trigger={trigger} open={isOpen} onOpenChange={setOpen} />
+      <ImplCtx.Provider value={active}>
+        <active.RadixSheet {...rest} trigger={trigger} open={isOpen} onOpenChange={setOpen} />
       </ImplCtx.Provider>
     );
   }
