@@ -1,6 +1,6 @@
 # Pendientes de Luciano
 
-**Actualizado:** 06/12/2026. Dos listas: lo que tenés que hacer vos (cuentas, compras, datos) y lo que falta del programa para una próxima pasada.
+**Actualizado:** 08/12/2026. Dos listas: lo que tenés que hacer vos (cuentas, compras, datos) y lo que falta del programa para una próxima pasada.
 
 ## A. Lo que tenés que hacer vos
 
@@ -27,6 +27,16 @@
 - **Portal de clientes**: con Brevo configurado, las invitaciones se mandan solas y los clientes pueden entrar con "Recibir enlace por email". Sin Brevo, copiá el enlace de invitación (Configuración → Usuarios) y mandalo por WhatsApp. Para compartir archivos con un cliente, en la ficha del archivo activá "Compartir con el cliente" (el archivo tiene que estar vinculado al cliente o a un proyecto suyo).
 - **Passkeys**: después del primer ingreso, agregá la huella o Face ID de tu celular y de tu PC en Configuración → Seguridad.
 - **Instalá AGENCYOS en el celular** (Chrome → "Agregar a pantalla principal"): así aparece en el menú **Compartir** de cualquier app (WhatsApp, Chrome, Instagram) y lo que compartís cae en la Bandeja. El ícono muestra cuántas notificaciones tenés sin leer.
+
+### Para probar (vigesimosegunda vuelta: Vida inteligente)
+- **Vida → Ajustes → Privacidad**: apagá lo que no vayas a usar (por ejemplo Salud o Aprender). Desaparecen sus pestañas y no se usan para sugerencias; tus datos quedan. Probá **Exportar mis datos** con tu contraseña y guardá el JSON en un lugar seguro (incluye el diario).
+- **Mi día**: armá tus 3 prioridades una mañana y cerrá el día a la noche. Mirá el bloque **Fuera del trabajo** (hogar, salidas, viaje, turnos).
+- **Semana**: el domingo, leé **Tu semana, con tus datos** y contestá la revisión.
+- **Hogar**: cargá 3 o 4 cosas con garantía (heladera, notebook) y un mantenimiento que repitas (filtro del aire, matafuego).
+- **Experiencias**: anotá 5 cosas que quieras hacer y poné cuánta plata querés para salidas por mes. Cuando hagas algo, marcalo y puntualo: así aprende qué disfrutás.
+- **Perfil**: en unas semanas van a aparecer sugerencias («Disfrutás especialmente…», «Dormís en promedio…»). Validá o descartá: nada se da por cierto sin vos. Agregá 2 o 3 cosas tuyas («rindo mejor a la mañana»).
+- **Oportunidades** y **Equilibrio** (desde el Resumen de Vida): leelas una vez por semana; posponé o descartá lo que no te sirva. Si una dimensión no te importa, ponela en «No cuenta».
+- Todo se calcula **cuando lo mirás**: no hay nada corriendo en segundo plano ni avisos nuevos.
 
 ### Para probar (vigesimoprimera vuelta: objetivos, simulador, predicciones, riesgos, monitoreo y compras)
 - En **Central → Objetivos**, creá uno real («vender 20 % más en la librería este trimestre», con el negocio y la meta). Leé el plan, quitá o sumá pasos y aprobalo. Tocá «Avanzar» y mirá qué hizo, qué quedó como tarea y qué espera tu decisión. Empezá con nivel 2; subilo a 4 solo si querés que avance solo cada mañana.
@@ -182,6 +192,13 @@ Todo lo de las fases F1–F6 está construido y probado, más una tercera vuelta
 - **Repositorios**: probados con GitHub simulado; falta crear la GitHub App con el dominio. Los planes tienen su pantalla propia (no aparecen en `/aprobaciones`).
 - **Almacenamiento S3 y varias instancias**: listo para activar (`STORAGE_DRIVER=s3`, réplicas en Compose); conviene cuando uses más de un servidor o quieras los archivos fuera del VPS (Cloudflare R2 tiene 10 GB gratis).
 - **Organización inicial de tus repos** (doc 15 §4): desde Claude Code en tu PC.
+
+### Vida inteligente: lo que falta (doc 22)
+- **Fotos privadas** en Hogar (objetos, facturas, garantías) y en Experiencias (recuerdos): hoy se guarda el enlace; falta subirlas a la Biblioteca como archivo privado de Vida (no visible para admins).
+- **Apple Health**: importador del `export.zip` del iPhone (pasos, sueño, entrenamientos). Mientras tanto, CSV.
+- **Borrar todo un módulo** de una vez (con confirmación y papelera) y **retención** configurable (p. ej. borrar el diario de más de N años). Hoy se borra elemento por elemento.
+- **Avisos** de turnos de salud y mantenimiento del hogar por el worker (hoy se ven en Mi día y en su pantalla, sin aviso propio).
+- **Tutor con IA** en Aprender: necesita la API key de Anthropic.
 
 ### Ideas para hacer crecer el negocio (propuestas, no hechas)
 1. **Cobrar online con Mercado Pago**: link de pago en cada cobro, abono y presupuesto aceptado; el webhook lo marca como cobrado y registra el ingreso. Necesita tu cuenta de Mercado Pago y credenciales de producción.

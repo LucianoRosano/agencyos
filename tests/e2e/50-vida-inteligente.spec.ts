@@ -123,7 +123,12 @@ test("vida: perfil con lo derivado y lo propio, oportunidades con motivo, equili
   await page.goto("/vida/dia");
   await expect(main.getByText("Fuera del trabajo", { exact: true })).toBeVisible();
   // La primera oportunidad depende de todos los datos (otras pruebas cargan sueño, hogar…): alcanza con que haya algo con enlace
-  await expect(main.getByRole("listitem").filter({ has: page.locator('a[href^="/vida/"]') }).first()).toBeVisible();
+  await expect(
+    main
+      .getByRole("listitem")
+      .filter({ has: page.locator('a[href^="/vida/"]') })
+      .first(),
+  ).toBeVisible();
   await check(page, "vida-dia-fuera-del-trabajo", info.project.name);
   await page.goto("/vida/semana");
   await expect(main.getByText("Tu semana, con tus datos")).toBeVisible();

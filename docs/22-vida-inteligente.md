@@ -87,4 +87,20 @@ Diario personal, reflexión guiada, habilidades y planes de aprendizaje, tarjeta
 | 11 | Equilibrio | Dimensiones independientes, **sin dato = sin puntaje**, ponderación y dimensiones configurables, evolución mensual, qué la sostiene. |
 | 12 | Integración | Informe diario y revisión semanal de la vida, Central (motores personales), MCP con alcances, avisos configurables, trabajos del worker con frecuencia, límites, registro y pausa. |
 
-Seguimiento vivo: `docs/ESTADO.md` y `docs/PENDIENTES-LUCIANO.md`.
+### Estado de las fases (08/12/2026)
+| Fase | Estado | Dónde |
+|---|---|---|
+| 1 | ✅ | Este documento, `docs/INTEGRATIONS.md` |
+| 2 | ✅ | `/vida/dia`, `/vida/semana`, `/vida/agenda`, `/vida/ajustes` |
+| 3 | ✅ | `/vida/diario`, `/vida/decisiones` |
+| 4 | ✅ | `/vida/aprender`, Facultad |
+| 5 | ✅ | `/vida/plata` |
+| 6 | ✅ | `/vida/salud` (permiso propio `health`) |
+| 7 | ✅ | `/vida/hogar` |
+| 8 | ✅ | `/vida/experiencias` |
+| 9 | ✅ | `/vida/perfil` |
+| 10 | ✅ | `/vida/oportunidades` (y Resumen) |
+| 11 | ✅ | `/vida/equilibrio` (y Resumen) |
+| 12 | 🟡 | ✅ «Fuera del trabajo» en Mi día, ✅ «Tu semana, con tus datos» en Semana, ✅ Central (Life Advisor, Home Manager, Experiences Planner), ✅ MCP `ver_vida_inteligente`, ✅ Privacidad (módulos y exportar). ⬜ Avisos configurables por motor y trabajos del worker: **no se hicieron a propósito**; todo se calcula al mirar y no hay nada corriendo en segundo plano. Los avisos diarios que ya existían (hábitos, cumpleaños, papeles) siguen igual; turnos de salud y mantenimiento del hogar todavía no avisan solos (se ven en Mi día y en su pantalla). |
+
+Seguimiento vivo: `docs/ESTADO.md`, `docs/IMPLEMENTATION_STATUS.md` y `docs/PENDIENTES-LUCIANO.md`.

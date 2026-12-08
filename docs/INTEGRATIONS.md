@@ -28,4 +28,6 @@ Qué está conectado, qué está listo esperando una credencial y qué se evalu�
 | OCR (Tesseract) | En el servidor, para facturas y garantías escaneadas. | Gratis (~100 MB de imagen) | Candidata. |
 | Embeddings para búsqueda semántica | Modelo local o API. | Variable | Pendiente (doc 21). |
 
+**Perfil, oportunidades y equilibrio** (fases 9–11) no usan ninguna integración externa: salen solo de lo que cargás en AGENCYOS. Claude los puede leer por MCP con `ver_vida_inteligente` (alcance `read:life`; lo de salud solo con `read:health`).
+
 Ninguna integración de Vida mueve plata, compra, reserva ni manda mensajes: solo lee o importa lo que vos elegís.

@@ -27,6 +27,24 @@ Cada caso de uso: `assertCan(ctx, acción, recurso)` → Zod → transacción �
 | `packages/ui` | design system: tokens oscuro/claro, componentes, gráficos SVG. |
 | `packages/pdf` | HTML → PDF con Chromium (playwright-core), A4, Geist embebida. |
 
+## Vida inteligente (doc 22)
+Lo personal vive en `packages/modules/src/life/` (`plan`, `journal`, `learning`, `money`, `health`, `home`, `experiences`, `intel`) y sus motores puros en `packages/core/src/` (`lifeplan`, `home`, `experiences`, `lifeintel`).
+
+```
+lifeSnapshot(ctx)  ── junta lo que ya calculan Semana, Mi día, Hábitos, Metas, Diario, Aprender, Plata, Salud, Hogar y Experiencias
+   │                   (solo de los módulos prendidos en Ajustes › Privacidad; salud además exige permiso `health`)
+   ├─ deriveFacts()        → profile_fact como «sugerido» (nunca pisa lo validado ni revive lo descartado)
+   ├─ scanOpportunities()  → hacer / descansar / soltar, con motivo; feedback en user_preference `life_opp_feedback`
+   ├─ balanceDims/Score()  → equilibrio por dimensión; sin dato = sin puntaje; foto mensual en `life_balance_month`
+   ├─ buildBriefing()      → Mi día › «Fuera del trabajo»
+   └─ weeklyLifeReview()   → Semana › «Tu semana, con tus datos»
+```
+
+- **Todo se calcula al mirar** (pantalla o herramienta MCP). No hay ningún trabajo del worker para esto: nada corre 24/7.
+- Un agente de solo lectura (`read:life`) ve lo mismo pero **no escribe**: no trae lo derivado al perfil ni guarda la foto del mes.
+- Módulos apagados: ocultan su pestaña (`LifeHeader` filtra con `getLifeModules`) y no alimentan perfil, oportunidades, equilibrio ni briefing. Los datos no se borran.
+- Exportar: `POST /api/vida/exportar` con la contraseña → JSON de todo lo personal (salud solo si podés leerla).
+
 ## Contexto y permisos
 - `requireCtx()` (`apps/web/lib/session.ts`): sesión Better Auth + 2FA activo + membresía → `Ctx { workspaceId, userId, role, actor }`.
 - Roles `owner · admin · member · client` (docs/08 §3). `client` no tiene acceso a la app (portal en F6).
