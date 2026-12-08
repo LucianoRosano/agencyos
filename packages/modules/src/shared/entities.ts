@@ -54,6 +54,7 @@ export const ENTITIES = {
   habit: { table: schema.habit, title: "name", href: (id: string) => `/vida/habitos/${id}` },
   life_goal: { table: schema.lifeGoal, title: "title", href: (_id: string) => `/vida/metas` },
   person: { table: schema.person, title: "name", href: (_id: string) => `/vida/personas` },
+  life_event: { table: schema.lifeEvent, title: "title", href: (_id: string) => `/vida/agenda` },
   budget: { table: schema.budget, title: "amount", href: (_id: string) => `/vida/presupuesto` },
   fx_alert: { table: schema.fxAlert, title: "source", href: (_id: string) => `/divisas/alertas` },
   strategy: { table: schema.strategy, title: "name", href: (id: string) => `/inversiones/estrategias/${id}` },

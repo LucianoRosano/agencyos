@@ -261,7 +261,11 @@ export async function snoozeTask(ctx: Ctx, id: string, rawDays = 1) {
     if (!task) throw notFound("La tarea");
     const base = !task.dueDate || task.dueDate < todayAR() ? todayAR() : task.dueDate;
     const due = addDays(base, days);
-    const [row] = await t.update(schema.task).set({ dueDate: due, snoozedFrom: task.dueDate }).where(eq(schema.task.id, id)).returning();
+    const [row] = await t
+      .update(schema.task)
+      .set({ dueDate: due, snoozedFrom: task.dueDate, postponeCount: sql`${schema.task.postponeCount} + 1` })
+      .where(eq(schema.task.id, id))
+      .returning();
     await recordEvent(t, ctx, {
       type: "tarea.pospuesta",
       entityType: "task",

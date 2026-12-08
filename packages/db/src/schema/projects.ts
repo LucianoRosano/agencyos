@@ -67,6 +67,8 @@ export const task = pgTable(
     assigneeId: text("assignee_id"),
     completedAt: tz("completed_at"),
     snoozedFrom: date("snoozed_from"),
+    /** Cuántas veces se pospuso (Vida → Mi día: «lo venís pateando»). */
+    postponeCount: integer("postpone_count").notNull().default(0),
     sort: integer("sort").notNull().default(0),
   },
   (t) => [
