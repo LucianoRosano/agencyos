@@ -6,7 +6,8 @@ import { BlockCard, Card, cn, EmptyState, Progress, SectionLabel } from "@agency
 import { CalendarRange, Gauge, Scale, Timer } from "lucide-react";
 import Link from "next/link";
 import { Fragment } from "react";
-import { RegisterTimeButton, TimeEntryList, type TimeRow } from "./time-ui";
+import { LazyRegisterTimeButton as RegisterTimeButton, LazyTimeEntryList as TimeEntryList } from "./lazy";
+import type { TimeRow } from "./time-ui";
 
 type Entries = Awaited<ReturnType<typeof listTimeEntries>>;
 
