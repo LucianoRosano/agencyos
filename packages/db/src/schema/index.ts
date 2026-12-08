@@ -7,6 +7,7 @@ export * from "./crm";
 export * from "./decide";
 export * from "./devos";
 export * from "./ecosystem";
+export * from "./experiences";
 export * from "./extras";
 export * from "./finance";
 export * from "./fx";

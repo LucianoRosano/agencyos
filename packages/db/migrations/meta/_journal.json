@@ -267,6 +267,13 @@
       "when": 1796708845716,
       "tag": "0037_hogar",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796710216445,
+      "tag": "0038_experiencias",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,57 @@
+CREATE TABLE "experience" (
+	"id" uuid PRIMARY KEY NOT NULL,
+	"workspace_id" uuid NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"created_by" text,
+	"archived_at" timestamp with time zone,
+	"deleted_at" timestamp with time zone,
+	"title" text NOT NULL,
+	"kind" text DEFAULT 'other' NOT NULL,
+	"status" text DEFAULT 'wish' NOT NULL,
+	"place" text,
+	"link" text,
+	"cost" numeric(14, 2),
+	"currency" text DEFAULT 'ARS' NOT NULL,
+	"duration_minutes" integer,
+	"with_whom" text,
+	"planned_on" date,
+	"done_on" date,
+	"rating" integer,
+	"memory" text,
+	"trip_id" uuid,
+	CONSTRAINT "experience_kind" CHECK ("experience"."kind" in ('food','outdoors','culture','show','sport','learning','social','getaway','other')),
+	CONSTRAINT "experience_status" CHECK ("experience"."status" in ('wish','planned','done','dropped')),
+	CONSTRAINT "experience_currency" CHECK ("experience"."currency" in ('ARS','USD')),
+	CONSTRAINT "experience_rating" CHECK ("experience"."rating" is null or "experience"."rating" between 1 and 5)
+);
+--> statement-breakpoint
+CREATE TABLE "trip" (
+	"id" uuid PRIMARY KEY NOT NULL,
+	"workspace_id" uuid NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"created_by" text,
+	"archived_at" timestamp with time zone,
+	"deleted_at" timestamp with time zone,
+	"title" text NOT NULL,
+	"destination" text,
+	"status" text DEFAULT 'idea' NOT NULL,
+	"start_on" date,
+	"end_on" date,
+	"budget" numeric(14, 2),
+	"currency" text DEFAULT 'ARS' NOT NULL,
+	"costs" jsonb DEFAULT '[]'::jsonb NOT NULL,
+	"stops" jsonb DEFAULT '[]'::jsonb NOT NULL,
+	"checklist" jsonb DEFAULT '[]'::jsonb NOT NULL,
+	"note" text,
+	"rating" integer,
+	"memory" text,
+	CONSTRAINT "trip_status" CHECK ("trip"."status" in ('idea','planning','booked','done','cancelled')),
+	CONSTRAINT "trip_currency" CHECK ("trip"."currency" in ('ARS','USD')),
+	CONSTRAINT "trip_rating" CHECK ("trip"."rating" is null or "trip"."rating" between 1 and 5),
+	CONSTRAINT "trip_dates" CHECK ("trip"."end_on" is null or "trip"."start_on" is null or "trip"."end_on" >= "trip"."start_on")
+);
+--> statement-breakpoint
+CREATE INDEX "experience_ws" ON "experience" USING btree ("workspace_id","status");--> statement-breakpoint
+CREATE INDEX "trip_ws" ON "trip" USING btree ("workspace_id","start_on");

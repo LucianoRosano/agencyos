@@ -62,6 +62,8 @@ const RESOURCE: Partial<Record<EntityType, Resource>> = {
   home_maintenance: "life",
   home_repair: "life",
   diy_project: "life",
+  experience: "life",
+  trip: "life",
   budget: "life",
   fx_alert: "fx",
   strategy: "investment",
