@@ -1,6 +1,6 @@
 # Estado de AGENCYOS
 
-**Actualizado:** 07/12/2026 (vigesimoprimera vuelta) · versión propuesta **v1.0.0-rc.1** · rama `claude/peaceful-faraday-j13pjv`
+**Actualizado:** 08/12/2026 (vigesimosegunda vuelta) · versión propuesta **v1.0.0-rc.1** · rama `claude/peaceful-faraday-j13pjv`
 
 Leyenda: ✅ funcionando y probado · 🟡 parcial · ⏳ falta una credencial o compra externa · ⬜ no hecho (fase posterior)
 
@@ -248,6 +248,17 @@ Tu pedido («AI Corporate Ecosystem 3.0»), hecho sobre lo que ya existía: audi
 - ✅ **Memoria propia de cada agente** (además de la compartida) y bloque **«Espera tu decisión»** en el resumen de la Central (objetivos, órdenes, riesgos críticos e incidentes abiertos).
 - ✅ MCP: `listar_objetivos_de_negocio`, `ver_objetivo_de_negocio`, `proponer_objetivo_de_negocio` (queda para revisar), `avanzar_objetivo_de_negocio` (respeta el alcance del token y el nivel), `simular_negocio`, `pronosticar_negocio`, `senales_monitoreo`, `listar_riesgos`, `registrar_riesgo`, `comparar_cotizaciones`, `cargar_cotizacion`, `estimar_importacion` (**66 herramientas** en total). Trabajos del worker: `objectives-daily`, `monitoring-alerts`, `forecasts-monthly`. Avisos nuevos: señal de monitoreo, objetivo espera decisión y objetivo vencido. Migración **0031** (11 tablas nuevas).
 
+### Vigesimosegunda vuelta · Vida inteligente: planear el día y la semana, diario y decisiones (08/12/2026)
+Tu pedido («Personal Life Intelligence»), **sumado** a Vida sin reemplazar nada: auditoría, arquitectura y plan de 12 fases en `docs/22-vida-inteligente.md`; integraciones evaluadas en `docs/INTEGRATIONS.md`. Todo es del dueño (recurso `life`): ni un admin ni un token sin `read:life` lo ven.
+- ✅ **Agenda** (`/vida/agenda`): compromisos con día y, si querés, horario (turnos, salidas, clases, trámites), que se repiten cada semana, cada 2 o cada mes; junto con las clases de la Facultad, las evaluaciones y las tareas con hora. Editar y papelera con Deshacer.
+- ✅ **Mi día** (`/vida/dia`): hasta 3 **prioridades** (cambiable) elegidas por vos o **sugeridas con su motivo** (vencida, vence hoy, urgente, la pospusiste N veces, tenés un parcial) — sumar o «hoy no»; el orden **aprende de tus respuestas** (±30 % como mucho, se puede olvidar). Marcar una prioridad marca la tarea real. **Choques** entre compromisos, clases y bloques con aviso; **huecos libres** del resto del día; **bloques** reservados (foco, estudio, trámites, descanso, tiempo libre); **carga del día** (liviano → sobrecargado) con consejo de soltar, no de apretar; intención y energía; **lo que venís pateando** (tareas pospuestas 2+ veces con un consejo concreto); **cerrar el día** con nota y pasar lo pendiente a mañana (cuenta como posponer); próximos días; decisiones para revisar.
+- ✅ **Semana** (`/vida/semana`): carga de cada día, choques, **descanso protegido** (avisa si lo pisás), propuesta de **mover tareas** a días más livianos (nunca a descanso ni al pasado; mover no cuenta como posponer), las **3 grandes**, foco y **revisión** (qué salió bien, qué cambiarías, qué aprendiste, qué disfrutaste, qué soltás, energía y equilibrio).
+- ✅ **Diario** (`/vida/diario`): entradas libres, reflexión con **pregunta del día** (28, estable por fecha), gratitud y aprendizaje; ánimo, energía y etiquetas; **el texto queda cifrado** en la base (AES-GCM con `APP_ENCRYPTION_KEY`) y la actividad no guarda el contenido; búsqueda y filtro por etiqueta; racha. **Patrones** solo con **14 días o más** con ánimo anotado (del diario o del cierre del día) y comparaciones con **5 días o más de cada lado**: tendencia de dos semanas, días de la semana, hábitos, etiquetas, prioridades cumplidas, foco y energía; diferencias menores a medio punto no se muestran; «asociaciones, no causas».
+- ✅ **Decisiones** (`/vida/decisiones`): lo importante de tu vida (mudarte, cambiar de trabajo…), con contexto y opciones con pros y contras (cifrados), decidir con **qué esperás** y **qué tan seguro estás**, fecha de revisión (aparece en Mi día), revisar cómo salió frente a lo esperado y qué aprendiste, y **cómo decidís** (con 5 revisadas: si tu seguridad se corresponde con los resultados). Distinto de ¿Conviene? (cuentas de plata).
+- ✅ **Ajustes de Vida** (`/vida/ajustes`): horario de tu día, prioridades por día, margen entre compromisos, duración de una tarea sin estimar, días de descanso; lo aprendido de tus respuestas (y olvidarlo); **en qué se te va el tiempo** según las horas registradas (4 semanas contra las 4 anteriores).
+- ✅ Arreglos de paso: **el primer clic en una hoja se perdía** si otra hoja de la misma pantalla ya se había abierto (el botón se reemplazaba entre el mousedown y el mouseup); **campos con el mismo id** en dos formularios de la misma pantalla (la etiqueta apuntaba al campo equivocado); **lo de Vida y de inversiones aparecía en la papelera de un admin y se podía enlazar o comentar** conociendo el id (ahora solo quien puede verlo); formularios que no mostraban lo recién guardado en las listas desplegables; la ficha de proyecto pasó el tope de JS por 0,6 KB → el registro de horas se carga aparte.
+- Migraciones **0032** (compromisos, plan del día y de la semana, contador de postergadas) y **0033** (diario y decisiones). Solo agregan.
+
 ### Infraestructura (lista, falta el VPS)
 - ✅ Docker Compose (producción + staging), Caddy con HTTPS automático, imágenes web/worker sin root, CI (lint, typecheck, tests, e2e, gitleaks, auditoría de dependencias), deploy a staging por push y a producción por tag con aprobación, rollback, backups cifrados con rclone + prueba de restauración, hardening del VPS, runbooks. Probado localmente con Docker; ⏳ falta ejecutarlo en el VPS real.
 
@@ -272,7 +283,7 @@ Tu pedido («AI Corporate Ecosystem 3.0»), hecho sobre lo que ya existía: audi
 - Capturas: `docs/capturas/<proyecto>/*.png`.
 
 ## En curso
-- Nada a medio hacer. Todo está subido a GitHub en la rama `claude/peaceful-faraday-j13pjv`.
+- **Vida inteligente** (`docs/22-vida-inteligente.md`): hechas las fases 1 (auditoría), 2 (Life OS) y 3 (diario, decisiones y patrones). Siguen, en orden: 4 Aprender + Facultad, 5 Plata personal, 6 Salud, 7 Hogar y DIY, 8 Experiencias, 9 Perfil, 10 Escáner de oportunidades, 11 Equilibrio, 12 Integración (informe diario y semanal, Central, MCP, privacidad).
 
 ## Siguiente (fases posteriores)
 Ver `docs/PENDIENTES-LUCIANO.md` → "Lo que falta del programa".
