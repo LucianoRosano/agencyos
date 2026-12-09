@@ -29,3 +29,4 @@ export * from "./seo";
 export * from "./shop";
 export * from "./sites";
 export * from "./strategy";
+export * from "./trading";

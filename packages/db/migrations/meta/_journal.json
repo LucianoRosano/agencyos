@@ -281,6 +281,13 @@
       "when": 1796711093130,
       "tag": "0039_perfil_equilibrio",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796790616723,
+      "tag": "0040_trading",
+      "breakpoints": true
     }
   ]
 }

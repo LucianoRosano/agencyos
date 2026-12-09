@@ -42,7 +42,9 @@ export type Resource =
   /** Divisas: dólares, monedas, qué conviene y alertas (dueño y admin; datos públicos más tu exposición). */
   | "fx"
   /** Central de inteligencia: misiones, memoria, oportunidades, informes, negocios propios, inteligencia e investigaciones (dueño y admin). */
-  | "agency";
+  | "agency"
+  /** Trading (terminal, estrategias, simulación, diario y riesgo): solo el dueño. Nunca opera con dinero real. */
+  | "trading";
 export type Action = "read" | "create" | "update" | "delete" | "manage";
 
 /** Mapa de alcances MCP → permisos (docs/14 §3). */
@@ -93,6 +95,8 @@ const SCOPE_GRANTS: Record<string, [Resource, Action[]][]> = {
   "read:agency": [["agency", ["read"]]],
   /** Pedirle cosas a la Central (misiones con motores, sin gastar en IA), guardar memoria y oportunidades. */
   "write:agency": [["agency", ["create", "update"]]],
+  /** Ver trading: mercados, estrategias, pruebas, operaciones simuladas, diario y riesgo (solo lectura, fuera de «read:all»). */
+  "read:trading": [["trading", ["read"]]],
 };
 
 /**
@@ -146,7 +150,13 @@ export function can(ctx: Ctx, action: Action, resource: Resource): boolean {
       return true;
     case "admin":
       // Las inversiones, la vida personal y la salud son del dueño: un administrador de la agencia no las ve.
-      return !(resource === "workspace" && action === "delete") && resource !== "investment" && resource !== "life" && resource !== "health";
+      return (
+        !(resource === "workspace" && action === "delete") &&
+        resource !== "investment" &&
+        resource !== "life" &&
+        resource !== "health" &&
+        resource !== "trading"
+      );
     case "member":
       // Colaborador (docs/08 §2, M15): solo sus proyectos asignados y lo que cuelga de ellos.
       // El alcance por proyecto lo aplican projectScope/assertProjectAccess (modules/shared/db).
