@@ -91,6 +91,18 @@ export const APP_MAP: Record<string, { what: string; inside: string[] }> = {
       "Rueda de la vida mensual",
     ],
   },
+  trading: {
+    what: "Mercados con datos reales identificados, estrategias probadas con costos, práctica en papel y repaso del pasado. Nada opera dinero real.",
+    inside: [
+      "Terminal de gráficos (indicadores, dibujos, varias pantallas)",
+      "Mapa de mercados, Forex y Futuros",
+      "Régimen de mercado",
+      "Estrategias, pruebas y Arena",
+      "Papel, Repaso y Academia",
+      "Diario, Riesgo, Alertas y Listas",
+      "Datos y su calidad",
+    ],
+  },
   notas: { what: "Tus anotaciones, con carpetas, enlaces entre notas y diarias.", inside: ["Carpetas", "Notas diarias", "Plantillas de nota"] },
   cerebro: {
     what: "Preguntale a todo lo que guardaste (notas, documentos, decisiones).",

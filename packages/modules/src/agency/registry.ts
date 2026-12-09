@@ -38,6 +38,13 @@ export const DEPARTMENTS = [
     short: "Inteligencia",
     description: "Noticias y alertas con fuente, fecha y relevancia: mundo, Argentina, tecnología, IA, ciberseguridad e importación.",
   },
+  {
+    key: "trading",
+    name: "Trading & Market Intelligence",
+    short: "Trading",
+    description:
+      "Gráficos, Forex, futuros, régimen, estrategias con backtest y validación, papel, repaso y riesgo. Solo análisis y simulación: la operación real no existe.",
+  },
 ] as const;
 
 export type DepartmentKey = (typeof DEPARTMENTS)[number]["key"];
@@ -214,6 +221,113 @@ export const AGENCY_AGENTS: AgencyAgent[] = [
     autonomy: 1,
     tools: ["ver_diario"],
     reuses: "Inversiones → Diario y riesgo",
+  }),
+  // ——— Trading & Market Intelligence (docs/TRADING_INTELLIGENCE_ARCHITECTURE.md) ———
+  // Todos son módulos deterministas con datos reales identificados; ninguno puede operar, cambiar límites ni habilitar
+  // operación real (no existe). Los que se apoyan en IA para redactar quedan para cuando haya proveedor configurado.
+  A({
+    key: "trading_briefing",
+    name: "Trading Briefing",
+    department: "trading",
+    specialty: "Panel del día",
+    description: "Mercados con proveedor y hora, sesiones, régimen, riesgo abierto, posiciones en papel, alertas, macro y noticias oficiales en una pantalla.",
+    engine: { kind: "module", href: "/trading" },
+    autonomy: 1,
+    tools: ["ver_trading"],
+    reuses: "Trading → Panel",
+  }),
+  A({
+    key: "market_analyst",
+    name: "Market Analyst",
+    department: "trading",
+    specialty: "Régimen, estructura y temporalidades",
+    description:
+      "Clasifica tendencia, volatilidad y rango con varios indicadores, muestra la evidencia a favor y en contra y si las temporalidades coinciden. Describe el pasado: no predice.",
+    engine: { kind: "module", href: "/trading/regimen" },
+    autonomy: 1,
+    tools: ["ver_trading_activo"],
+    reuses: "Trading → Régimen y Terminal",
+  }),
+  A({
+    key: "heatmap_analyst",
+    name: "Heatmap Analyst",
+    department: "trading",
+    specialty: "Mapa de mercados y anomalías",
+    description: "Qué sube, qué baja y qué se movió fuera de lo habitual (con el método y la referencia histórica de cada anomalía).",
+    engine: { kind: "module", href: "/trading/mercados" },
+    autonomy: 1,
+    tools: ["ver_trading"],
+    reuses: "Trading → Mapa",
+  }),
+  A({
+    key: "forex_analyst",
+    name: "Forex Analyst",
+    department: "trading",
+    specialty: "Divisas, sesiones y correlaciones",
+    description:
+      "Fuerza relativa de las 8 monedas, sesiones con horario de verano, correlaciones y sus cambios, volatilidad por sesión. Fijado del BCE: sin bid/ask.",
+    engine: { kind: "module", href: "/trading/forex" },
+    autonomy: 1,
+    tools: ["ver_trading", "ver_trading_activo"],
+    reuses: "Trading → Forex",
+  }),
+  A({
+    key: "futures_analyst",
+    name: "Futures Analyst",
+    department: "trading",
+    specialty: "Contratos, vencimientos y COT",
+    description:
+      "Especificaciones (tick, valor del punto), vencimientos y rollover, series continuas explicadas y posicionamiento COT de la CFTC. Sin precios de la CME.",
+    engine: { kind: "module", href: "/trading/futuros" },
+    autonomy: 1,
+    tools: ["ver_trading"],
+    reuses: "Trading → Futuros",
+  }),
+  A({
+    key: "global_macro_analyst",
+    name: "Global Macro Analyst",
+    department: "trading",
+    specialty: "Bancos centrales y datos globales",
+    description: "Series macro de FRED con fecha y comunicados oficiales de bancos centrales y reguladores, clasificados. Sin consensos inventados.",
+    engine: { kind: "module", href: "/trading/macro" },
+    autonomy: 1,
+    tools: ["ver_trading"],
+    reuses: "Trading → Macro y noticias",
+  }),
+  A({
+    key: "quant_research",
+    name: "Quant Research",
+    department: "trading",
+    specialty: "Estrategias, backtest y robustez",
+    description:
+      "Prueba estrategias con costos, fuera de muestra, walk-forward, Monte Carlo y sensibilidad; la Arena las compara con los mismos datos y supuestos. No elige por rentabilidad sola.",
+    engine: { kind: "module", href: "/trading/estrategias" },
+    autonomy: 1,
+    tools: ["ver_trading"],
+    reuses: "Trading → Estrategias y Arena",
+  }),
+  A({
+    key: "trading_risk_manager",
+    name: "Trading Risk Manager",
+    department: "trading",
+    specialty: "Límites, exposición y freno",
+    description: "Riesgo abierto, exposición por moneda y mercado, caída y límites que bloquean órdenes simuladas. No puede cambiar tus límites.",
+    engine: { kind: "module", href: "/trading/riesgo" },
+    autonomy: 1,
+    tools: ["ver_trading"],
+    reuses: "Trading → Riesgo",
+  }),
+  A({
+    key: "trading_coach",
+    name: "Trading Coach",
+    department: "trading",
+    specialty: "Práctica, desafíos y disciplina",
+    description:
+      "Desafíos en el repaso del pasado, conceptos y patrones del diario (sobreoperar, revancha, sin stop) con las operaciones que los muestran. No diagnostica.",
+    engine: { kind: "module", href: "/trading/academia" },
+    autonomy: 1,
+    tools: ["ver_trading"],
+    reuses: "Trading → Academia, Repaso y Diario",
   }),
   // ——— CEO Office ———
   A({
@@ -668,6 +782,11 @@ export const ENGINE_LABEL: Record<AgentEngine["kind"], string> = { module: "Secc
 export const ROUTES: { agent: string; words: string[] }[] = [
   { agent: "investment_committee", words: ["invertir", "comprar accion", "conviene comprar", "comite", "tesis", "cedear", "etf", "accion de", "acciones de"] },
   { agent: "portfolio_manager", words: ["cartera", "portafolio", "diversific", "patrimonio", "concentracion", "rebalance"] },
+  { agent: "trading_briefing", words: ["trading", "mercados hoy", "como estan los mercados", "nasdaq", "s&p", "sp500"] },
+  { agent: "forex_analyst", words: ["forex", "eur/usd", "eurusd", "usd/jpy", "gbp", "divisa", "fuerza de monedas", "sesion de londres"] },
+  { agent: "futures_analyst", words: ["mercado de futuros", "futuros de", "contrato de futuro", "rollover", " cot ", " cme"] },
+  { agent: "quant_research", words: ["backtest", "estrategia de trading", "walk-forward", "monte carlo", "sobreoptimiz"] },
+  { agent: "market_analyst", words: ["regimen de mercado", "volatilidad", "analisis tecnico", "timeframe", "temporalidad"] },
   { agent: "macro", words: ["dolar", "inflacion", "tasa", "macro", "economia", "riesgo pais", "fed", "brecha", "mep", "ccl"] },
   { agent: "cfo", words: ["finanza", "flujo de caja", "caja", "cobro", "pago", "margen", "rentabil", "gasto", "ingreso", "presupuesto del mes"] },
   { agent: "coo", words: ["operacion", "proceso", "atras", "frenad", "ineficien", "productiv", "carga", "bloque"] },

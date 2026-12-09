@@ -291,7 +291,9 @@ export function ReplayPlayer({
               }}
               successMessage={(d) => {
                 const s = (d as OrderOut).status;
-                return s === "ejecutada" ? "Entra a la apertura de la vela siguiente" : s === "pendiente" ? "Orden pendiente" : "";
+                if (s === "ejecutada") return "Orden ejecutada";
+                if (s === "pendiente") return type === "market" ? "Entra a la apertura de la vela siguiente: avanzá para verla" : "Orden pendiente";
+                return s === "duplicada" ? "Esa orden ya se había enviado" : "";
               }}
               className="grid gap-3 sm:grid-cols-2"
             >

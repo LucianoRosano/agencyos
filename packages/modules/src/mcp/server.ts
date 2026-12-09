@@ -21,6 +21,7 @@ import { audit, recordEvent } from "@agencyos/core/events";
 import { FORECAST_METHOD_LABEL } from "@agencyos/core/forecast";
 import { ACTION_LABEL, nameOf, type Rules, rulesProblem, TEMPLATES } from "@agencyos/core/strategy";
 import { VERDICT_LABEL } from "@agencyos/core/strategy-lab";
+import { TF_KEYS, type TfKey } from "@agencyos/core/trading/candles";
 import { schema } from "@agencyos/db";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { and, desc, eq } from "drizzle-orm";
@@ -80,6 +81,7 @@ import { capacityAhead } from "../tasks/capacity";
 import { listTasks } from "../tasks/queries";
 import { createTask, setTaskStatus, updateTask } from "../tasks/service";
 import { getToday, moneySummary } from "../today/queries";
+import { commandCenter, instrumentsFor, regimeView } from "../trading/queries";
 import { moveToTrash } from "../trash/service";
 import { previewSimulation } from "../twin/service";
 import { listVentures } from "../ventures/queries";
@@ -2121,6 +2123,114 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
         costo_por_unidad_ars: r.landedPerUnitArs,
         multiplicador_sobre_fob: r.multiplier,
         supuestos: r.assumptions,
+      };
+    }),
+  );
+
+  server.registerTool(
+    "ver_trading",
+    {
+      title: "Ver el panel de trading (mercados, régimen, riesgo, papel, estrategias, alertas y noticias)",
+      description:
+        "Panel de Trading del dueño: cotizaciones de referencia con su proveedor, tipo de precio, demora y hora; sesiones Forex; régimen (tendencia y volatilidad) de los activos seguidos; modo (análisis o papel) y freno de emergencia; riesgo abierto y caída de cada cuenta simulada; posiciones en papel; estrategias con su estado y la última prueba (con costos); alertas; macro y noticias oficiales. Solo lectura, alcance read:trading. Todo lo operado es simulado: no existe operación real y no podés habilitarla. Distinguí datos, interpretación e hipótesis; no inventes precios.",
+      inputSchema: {},
+    },
+    wrap("ver_trading", async () => {
+      const c = await commandCenter(ctx);
+      const q = (x: (typeof c.market)[number]) => ({
+        activo: x.label,
+        clave: x.key,
+        ultimo: x.last,
+        variacion_pct: x.changePct == null ? null : Math.round(x.changePct * 10000) / 100,
+        base_de_la_variacion: x.changeBasis,
+        proveedor: x.provider,
+        tipo_de_precio: x.priceType,
+        demora: x.delay,
+        hora: x.at ? new Date(x.at).toISOString() : null,
+      });
+      return {
+        generado: new Date(c.at).toISOString(),
+        modo: c.risk.settings.mode === "analysis" ? "análisis (no se aceptan órdenes simuladas)" : "papel (órdenes simuladas)",
+        operacion_real: "desactivada: no hay conexión con brokers",
+        freno_de_emergencia: c.risk.settings.killSwitch,
+        mercados: c.market.map(q),
+        listas: c.watch.map(q),
+        sesiones_forex: c.sessions.map((s) => ({ sesion: s.label, abierta: s.open })),
+        regimen_diario: c.regimes.map((r) => ({ activo: r.label, tendencia: r.trend, volatilidad: r.vol, indicadores_de_acuerdo: `${r.agree} de ${r.total}` })),
+        cuentas_simuladas: c.risk.accounts.map((a) => ({
+          cuenta: a.account.name,
+          saldo: a.state?.balance ?? Number(a.account.initialCapital),
+          caida_desde_maximo_pct: Math.round(a.drawdownPct * 100) / 100,
+          riesgo_abierto: a.dash.totalRisk,
+          riesgo_abierto_pct: Math.round(a.dash.totalRiskPct * 100) / 100,
+          posiciones_sin_stop: a.dash.noStop,
+        })),
+        posiciones_en_papel: c.paper.open.map((t) => ({
+          activo: t.instrument,
+          direccion: t.side === "long" ? "compra" : "venta",
+          entrada: t.entry,
+          stop: t.stop,
+          objetivo: t.target,
+          cantidad: t.qty,
+          resultado_no_realizado: t.upnl == null ? null : Math.round(t.upnl * 100) / 100,
+        })),
+        estrategias: c.strategies.map((s) => {
+          const m = s.lastTest?.metrics as Record<string, number | null> | undefined;
+          return {
+            nombre: s.name,
+            estado: s.status,
+            pruebas: s.tests,
+            ultima_prueba: m
+              ? {
+                  operaciones: m.trades,
+                  neto: m.netProfit,
+                  profit_factor: m.profitFactor,
+                  caida_max_pct: m.maxDrawdownPct,
+                  sharpe: m.sharpe,
+                  con_validacion: s.lastTest?.hasValidation,
+                }
+              : null,
+          };
+        }),
+        alertas: { activas: c.alerts.active, ultimas: c.alerts.hits.slice(0, 5).map((h) => ({ que: h.message, cuando: h.at })) },
+        macro: c.macro.map((m) => ({ serie: m.label, ultimo: m.last?.value ?? null, fecha: m.last?.day ?? null, fuente: "FRED" })),
+        noticias: c.news.map((n) => ({ titulo: n.title, fuente: n.source, categoria: n.category, fecha: n.publishedAt, enlace: n.url })),
+        aviso:
+          "Cotizaciones de fuentes públicas gratuitas con su demora; Forex del BCE es un fijado diario (sin bid/ask). Sin datos de futuros de la CME ni calendario con consenso. Nada de esto es una recomendación.",
+      };
+    }),
+  );
+
+  server.registerTool(
+    "ver_trading_activo",
+    {
+      title: "Ver el contexto de un activo (régimen por temporalidad y evidencia)",
+      description:
+        "Contexto técnico de un activo con datos reales guardados: régimen actual (tendencia, volatilidad, rango) con la evidencia de cada indicador, alineación entre temporalidades y cómo se movió el precio después de cada régimen en su historia. `activo`: clave (p. ej. binance:BTCUSDT, frankfurter:EURUSD) o parte del nombre. `temporalidad` opcional (1h, 4h, 1D…). Solo lectura, alcance read:trading. Es descripción del pasado, no predicción.",
+      inputSchema: { activo: z.string().min(2).max(80), temporalidad: z.enum(TF_KEYS).optional() },
+    },
+    wrap("ver_trading_activo", async (a: { activo: string; temporalidad?: TfKey }) => {
+      const metas = await instrumentsFor(ctx);
+      const needle = a.activo.toLowerCase();
+      const meta =
+        metas.find((m) => m.key.toLowerCase() === needle) ?? metas.find((m) => m.label.toLowerCase().includes(needle) || m.key.toLowerCase().includes(needle));
+      if (!meta) return { error: "No encontré ese activo.", disponibles: metas.slice(0, 40).map((m) => ({ clave: m.key, nombre: m.label })) };
+      const tf = a.temporalidad && meta.tfs.includes(a.temporalidad) ? a.temporalidad : meta.tfs.includes("1D") ? "1D" : (meta.tfs[0] as TfKey);
+      const r = await regimeView(ctx, meta.key, tf);
+      return {
+        activo: meta.label,
+        clave: meta.key,
+        proveedor: meta.provider,
+        tipo_de_precio: meta.priceType,
+        demora: meta.delay,
+        temporalidad: tf,
+        ultima_vela_cerrada: r.at ? new Date(r.at).toISOString() : null,
+        velas_usadas: r.bars,
+        regimen_actual: r.current,
+        por_temporalidad: r.mtf,
+        resumen_entre_temporalidades: r.summary,
+        despues_de_cada_regimen: r.forward,
+        aviso: "Clasificación por reglas documentadas (docs/MARKET_REGIME_DETECTOR.md); el acuerdo entre indicadores no es una probabilidad.",
       };
     }),
   );
