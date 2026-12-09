@@ -1,6 +1,6 @@
 # Estado de AGENCYOS
 
-**Actualizado:** 08/12/2026 (vigesimosegunda vuelta) · versión propuesta **v1.0.0-rc.1** · rama `claude/peaceful-faraday-j13pjv`
+**Actualizado:** 09/12/2026 (vigesimotercera vuelta) · versión propuesta **v1.0.0-rc.1** · rama `claude/peaceful-faraday-j13pjv`
 
 Leyenda: ✅ funcionando y probado · 🟡 parcial · ⏳ falta una credencial o compra externa · ⬜ no hecho (fase posterior)
 
@@ -271,10 +271,68 @@ Tu pedido («Personal Life Intelligence»), **sumado** a Vida sin reemplazar nad
 - **Honestidad**: perfil, oportunidades, equilibrio, Mi día y la semana **se calculan al mirarlos**. No hay ningún proceso nuevo en el worker ni avisos nuevos: nada de esto corre 24/7.
 - Migraciones **0032** (compromisos, plan del día y de la semana, contador de postergadas), **0033** (diario y decisiones), **0034** (aprender), **0035** (plata personal), **0036** (salud), **0037** (hogar), **0038** (experiencias y viajes) y **0039** (perfil y equilibrio). Solo agregan.
 
+### Vigesimotercera vuelta · Trading & Market Intelligence y mejora continua (09/12/2026)
+Tus tres pedidos (Trading 1.0, suite avanzada y Continuous Intelligence), **sumados** sin reemplazar Inversiones ni el laboratorio de Estrategias. Auditoría y plan en `docs/23-trading.md`; motor en `docs/TRADING_ENGINE.md`; fuentes y licencias en `docs/DATA_SOURCES.md`. Todo de Trading es del dueño (recurso `trading`, alcance MCP `read:trading` fuera de `read:all`).
+- ✅ **Datos reales identificados**:
+  - Binance (velas de cripto desde 1 s, con volumen comprador agresor);
+  - BCE (Forex de referencia diario, dibujado como línea y no como velas);
+  - FRED (tasas, dólar, VIX, índices, petróleo, inflación);
+  - CFTC (COT semanal) y comunicados oficiales por RSS;
+  - **importación CSV** con proveedor declarado, para Forex o futuros intradía.
+
+  Cada precio dice proveedor, tipo de precio, demora y hora. **Calidad de datos** (huecos, duplicados, saltos, atrasos) en Trading → Datos.
+- ✅ **Terminal** (`/trading/terminal`):
+  - velas, Heikin Ashi, barras, línea y área; escala logarítmica, comparación y volumen;
+  - 1, 2 o 4 gráficos sincronizados (activo, temporalidad, cruz y rango);
+  - **solo las temporalidades que la resolución real permite**;
+  - **31 indicadores** con parámetros, colores, grosor y plantillas, calculados con las mismas funciones que el servidor;
+  - **16 herramientas de dibujo** (tendencia, horizontal, vertical, rayo, extendida, canal, rectángulo, zona, Fibonacci de retroceso y extensión, pitchfork, flecha, texto, medida, posición larga y corta) que se guardan por activo y temporalidad, se ocultan y se agrupan;
+  - espacios de trabajo guardados y listas de seguimiento con notas.
+- ✅ **Forex:**
+  - sesiones en hora argentina con horario de verano de cada país;
+  - fortaleza de las 8 monedas con todos los cruces (y su limitación);
+  - matriz de correlaciones con cambios;
+  - calculadora de lote y pip.
+- ✅ **Futuros:**
+  - especificaciones de 21 contratos (tick, valor del tick, multiplicador, horarios);
+  - vencimientos por regla con feriados de EE. UU. («verificá en la bolsa»);
+  - rollover y series continuas identificadas (individual, sin ajustar, ajustada hacia atrás).
+  - Márgenes: «no disponible».
+- ✅ **Análisis:** estructura (swings, BOS/CHoCH, barridos, FVG, máximos y mínimos iguales) explicada y descartable, patrones de velas con sus condiciones, y **régimen** (tendencia, volatilidad y rango) con evidencia a favor y en contra, varias temporalidades, historia y qué pasó después de cada régimen.
+- ✅ **Mapa de mercados** (`/trading/mercados`): rectángulos, grilla, clases y **movimientos inusuales** con método y referencia.
+- ✅ **Estrategias y Arena:**
+  - 13 plantillas, constructor sin código, versiones inmutables;
+  - prueba con costos obligatorios, 70/30 dentro y fuera de muestra, walk-forward, Monte Carlo, sensibilidad y resultado por régimen;
+  - **competencias en igualdad de condiciones** con puntaje configurable que premia la robustez y banderas de muestra chica y sobreoptimización.
+- ✅ **Repaso del pasado** sin ver el futuro (el servidor corta en el cursor), con órdenes, costos, diario por orden, **7 desafíos** medibles y lecciones. **Papel** con mercado, límite, stop, stop loss y objetivo.
+- ✅ **Riesgo:**
+  - calculadora para Forex y futuros con el valor real del contrato;
+  - reglas (riesgo por operación, pérdida diaria y semanal, caída, cantidad, exposición, contratos, horarios) que **bloquean** las órdenes simuladas;
+  - freno de emergencia y protección contra duplicados.
+
+  **Los límites solo los cambia una persona.**
+- ✅ **Diario y conducta:** origen papel, repaso o manual; estadísticas por estrategia, activo, horario, sesión y día; patrones de conducta con las operaciones concretas, **sin diagnósticos**.
+- ✅ **Macro y noticias oficiales**, **alertas** (precio, cruce de medias, RSI, MACD, ruptura de máximo o mínimo, volatilidad, volumen, cambio de régimen y movimiento inusual) sin repetirse, **centro de mando** (`/trading`) con todo junto, y **Central**: departamento Trading con sus agentes de motor propio. **MCP** `ver_trading` y `ver_trading_activo`, solo lectura.
+- ✅ **Mejora continua** (`/central/evolucion`):
+  - **salud** de cada componente con estados honestos (el worker figura «Falta configurar»);
+  - **propuestas** con 12 campos y evidencia, sin duplicar y con memoria de lo descartado;
+  - **solo una persona aprueba**;
+  - **radar tecnológico**, **dependencias** contra el registro de npm (versiones, avisos y licencias);
+  - **puntaje de agentes** con métricas observables;
+  - **informe semanal** que separa lo hecho de lo recomendado;
+  - trabajos `evolution-daily` y `evolution-weekly` en el worker.
+
+  MCP `ver_evolucion`. Docs: `CONTINUOUS_IMPROVEMENT.md`, `TECHNOLOGY_RADAR.md`, `AGENT_PERFORMANCE.md`, `SYSTEM_HEALTH.md`.
+- **No existe operación real** ni conexión a brokers: no hay código que mande órdenes. Investigación en `docs/API_INTEGRATIONS.md`.
+- **Honestidad:** sin worker desplegado, nada corre solo. Los datos se bajan al abrir las pantallas y la mejora continua se revisa con «Revisar ahora».
+- Migraciones **0040** (trading), **0041** (órdenes y diario) y **0042** (evolución). Solo agregan.
+
 ### Infraestructura (lista, falta el VPS)
 - ✅ Docker Compose (producción + staging), Caddy con HTTPS automático, imágenes web/worker sin root, CI (lint, typecheck, tests, e2e, gitleaks, auditoría de dependencias), deploy a staging por push y a producción por tag con aprobación, rollback, backups cifrados con rclone + prueba de restauración, hardening del VPS, runbooks. Probado localmente con Docker; ⏳ falta ejecutarlo en el VPS real.
 
-### Calidad (última corrida: 08/12/2026)
+### Calidad (última corrida: 09/12/2026)
+- **Vigesimotercera vuelta (09/12/2026, Trading y mejora continua):** Vitest **920 tests en verde** (nuevos: indicadores contra valores conocidos, agregación de velas, sesiones con horario de verano, tamaño de posición en Forex y futuros, vencimientos, régimen sin mirar el futuro, backtest, validación, arena, academia, rectángulos del mapa, salud y propuestas de mejora; integración de trading de punta a punta, MCP con y sin alcance, y evolución con un registro de npm simulado). E2E nuevas `51-trading` (las 16 pantallas con axe y sin scroll horizontal, estrategia desde plantilla → prueba con supuestos, repaso que avanza y se evalúa) y `52-evolucion` (revisar, aprobar con nota, radar, informe) **en verde en los 4 proyectos**. Capturas revisadas: se corrigieron el estado del selector después de aprobar y una página demasiado larga en el celular. Suite e2e completa: corriendo al cierre de esta entrada (se actualiza abajo).
+
 - **Vigesimosegunda vuelta (08/12/2026, Vida inteligente):** Vitest **846 tests en verde** (116 archivos; nuevos: hogar, experiencias y viajes, perfil derivado sin revivir lo descartado, oportunidades, equilibrio sin inventar puntaje, briefing que respeta módulos apagados, revisión semanal; integración de servicios y MCP `ver_vida_inteligente` con y sin alcance, y token de solo lectura que no escribe). **Suite e2e completa** (282 pruebas, mobile-390 y desktop-1440, oscuro y claro, con axe, sin scroll horizontal y presupuesto de JS por ruta): **278 en verde**, 2 salteadas por diseño y 2 fallas de la prueba nueva `50` por depender de datos de otras pruebas (el Resumen muestra las 3 oportunidades principales); aserción corregida y verificada con las e2e de Vida (36, 43, 47, 48, 49, 50) en los 4 proyectos: 24/24. También se corrigió una carrera en `49` (escribir antes de que se limpiara el formulario). Capturas revisadas. Lint y typecheck en verde.
 - **Vigesimoprimera vuelta (07/12/2026, ecosistema 3.0):** Vitest **755 tests en verde** (100 archivos; nuevos: niveles de autonomía, simulador con escenarios y sensibilidad, Holt/estacional con backtest, intervalos y anomalías, matriz de riesgos, puntaje de cotizaciones y costo de importación; integración: objetivos de punta a punta —plan, activación solo humana, tandas con tope, aprobaciones, tareas, presupuesto, pausa—, simulaciones, pronósticos con precisión medida, riesgos, incidentes, señales sin repetidos, compras y MCP con alcance del token). E2E nueva `42-ecosistema` (objetivo, simulador, predicciones, riesgo crítico, incidente, cotizaciones → orden aprobada, importación) **en verde en los 4 proyectos**, más accesibilidad (axe en todas las rutas del menú, incluidas las 7 nuevas) y presupuesto de JS por ruta en verde. Typecheck y Biome en verde.
 - **Vigésima vuelta (06/12/2026, sistema operativo de IA):** Vitest **727 tests en verde** (98 archivos; nuevos: comité, negocios, registro y ruteo de agentes, contradicciones, períodos de informes, Markdown a PDF, áreas de investigación, contraste, confiabilidad y puntaje de noticias; integración: memoria sin duplicados, misiones —MCP nunca dispara IA—, negocios, escáner de oportunidades sin repetidos, aislamiento entre espacios, WooCommerce simulado, informes sin duplicar, inteligencia con RSS simulado que rechaza enlaces `javascript:`, investigaciones sin fuentes repetidas y herramientas MCP). E2E nueva `41-central` (pedir una misión, memoria, agentes, informes, oportunidades, integraciones, observabilidad, alta de un negocio con un mes, Inteligencia vacía y comité sobre un activo) en mobile-390 y desktop-1440, oscuro y claro, con axe y sin scroll horizontal; inversiones (31, 35, 38), CRM (04), rendimiento y accesibilidad de todas las rutas (con las 12 nuevas) re-corridas: **todo en verde**. Lo que encontraron las pruebas y se corrigió: **scroll horizontal en el celular** en la Central con un título de misión largo (grillas con `min-w-0`); **enlaces dentro de texto distinguibles solo por color** (ahora subrayados); la lista de misiones mostraba **«0 agentes»** y la de investigaciones **0 fuentes** (subconsulta que comparaba con su propio id; con test de regresión); **«−0 %»** en escenarios del comité y en `formatPct` de toda la app; y **/crm/oportunidades llegó a 170,0 KB** por los ítems nuevos del menú → los textos del pipeline van aparte de la tabla `L` y quedó en **167,1 KB**. Ruta nueva más pesada: /central/misiones 165,1 KB; LCP de Hoy en el celular 656 ms. Lint en cero y typecheck en verde.
@@ -296,7 +354,7 @@ Tu pedido («Personal Life Intelligence»), **sumado** a Vida sin reemplazar nad
 - Capturas: `docs/capturas/<proyecto>/*.png`.
 
 ## En curso
-- Nada a medio hacer. **Vida inteligente** (`docs/22-vida-inteligente.md`): las 12 fases hechas y probadas; de la 12 quedó afuera a propósito lo que requeriría procesos en segundo plano (ver `docs/PENDIENTES-LUCIANO.md` → «Vida inteligente: lo que falta»).
+- Nada a medio hacer. **Trading** y **mejora continua**: lo que falta depende de proveedores, de IA o del servidor (ver `docs/ROADMAP.md`). **Vida inteligente** (`docs/22-vida-inteligente.md`): las 12 fases hechas y probadas; de la 12 quedó afuera a propósito lo que requeriría procesos en segundo plano (ver `docs/PENDIENTES-LUCIANO.md` → «Vida inteligente: lo que falta»).
 
 ## Siguiente (fases posteriores)
 Ver `docs/PENDIENTES-LUCIANO.md` → "Lo que falta del programa".

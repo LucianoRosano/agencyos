@@ -45,6 +45,36 @@ lifeSnapshot(ctx)  ── junta lo que ya calculan Semana, Mi día, Hábitos, Me
 - Módulos apagados: ocultan su pestaña (`LifeHeader` filtra con `getLifeModules`) y no alimentan perfil, oportunidades, equilibrio ni briefing. Los datos no se borran.
 - Exportar: `POST /api/vida/exportar` con la contraseña → JSON de todo lo personal (salud solo si podés leerla).
 
+## Trading & Market Intelligence (doc 23)
+Detalle: `docs/TRADING_INTELLIGENCE_ARCHITECTURE.md` y `docs/TRADING_ENGINE.md`.
+
+```
+core/trading/*     puro y probado: velas, indicadores, instrumentos, sesiones, tamaño, estadísticas, estructura,
+                   régimen, backtest, validación, riesgo, diario, academia, alertas
+modules/trading/*  providers (binance, ecb, fred, cftc, rss, csv) · data · service · queries · lab · sim · jobs
+apps/web /trading  panel, terminal, mercados, forex, futuros, macro, estrategias, arena, repaso, academia, papel,
+                   diario, riesgo, alertas, listas, datos
+```
+
+- Recurso `trading` (solo el dueño) y alcance MCP `read:trading` fuera de `read:all`.
+- **No existe ningún camino de código hacia una orden real.**
+- Las reglas de riesgo y el freno de emergencia los cambia solo una persona (`actor.type = "user"`).
+
+## Mejora continua (Central → Evolución)
+Detalle: `docs/CONTINUOUS_IMPROVEMENT.md`, `SYSTEM_HEALTH.md`, `TECHNOLOGY_RADAR.md`, `AGENT_PERFORMANCE.md`.
+
+```
+collectMetrics(ctx)  ── lee lo que ya existe: worker_heartbeat, job_run, agent_run, backup_copy, integraciones, trading_series, dependency_report
+   ├─ healthOf()            → estado por componente (nunca «operativo» si no está conectado)
+   ├─ detectImprovements()  → propuestas con huella (sin duplicar; memoria de lo descartado)
+   ├─ agentScore()          → puntaje observable con 5+ ejecuciones
+   └─ buildWeeklyReport()   → evolution_snapshot (hecho vs. recomendado)
+worker: evolution-daily (06:40) · evolution-weekly (lunes 07:10) — solo con el worker desplegado
+```
+
+- Las decisiones (aprobar, descartar, desplegar) son humanas: el sistema recibe `forbidden`.
+- No hay acción que suba el nivel de autonomía.
+
 ## Contexto y permisos
 - `requireCtx()` (`apps/web/lib/session.ts`): sesión Better Auth + 2FA activo + membresía → `Ctx { workspaceId, userId, role, actor }`.
 - Roles `owner · admin · member · client` (docs/08 §3). `client` no tiene acceso a la app (portal en F6).

@@ -36,6 +36,20 @@ export SETUP_TOKEN=e2e-setup-token-solo-ci   # /setup lo exige en producción (n
 
 Cada agente/rama paralela usa **su propia base** (`agencyos_test_<modulo>`, `agencyos_e2e_<modulo>`) y su propio puerto para no pisarse.
 
+## Trading y mejora continua
+- **Unit:**
+  - `tests/unit/trading-core.test.ts`: indicadores contra valores conocidos, velas, sesiones con horario de verano, tamaño de posición, vencimientos, régimen sin mirar el futuro, estructura y anomalías;
+  - `trading-sim.test.ts`: backtest, costos, validación, arena y academia;
+  - `trading-treemap.test.ts`;
+  - `evolution.test.ts`: salud, propuestas, puntaje de agentes.
+- **Integración:**
+  - `tests/integration/trading.test.ts`: proveedores simulados sin internet, CSV, estrategias, repaso que no muestra el futuro, reglas que bloquean, duplicados, MCP con y sin alcance;
+  - `evolution.test.ts`: registro de npm simulado, sin duplicar, el sistema no puede aprobar, descarte con motivo, radar e informe.
+- **E2E:**
+  - `51-trading` (las 16 pantallas con axe y sin scroll horizontal, estrategia → prueba, repaso);
+  - `52-evolucion` (revisar, aprobar, radar, informe).
+- **Nunca se sale a internet en las pruebas:** los proveedores reciben un `fetchImpl` simulado.
+
 ## Capturas
 
 - `shot(page, nombre, proyecto)` (tests/e2e/helpers.ts) guarda PNG de página completa en `docs/capturas/<proyecto>/<nombre>.png`.

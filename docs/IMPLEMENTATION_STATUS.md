@@ -20,8 +20,39 @@ Leyenda: ✅ hecho y probado (unit/integración + e2e en celular y escritorio, o
 | 11 | Equilibrio | ✅ | ídem |
 | 12 | Integración | 🟡 | Hecho: Mi día «Fuera del trabajo», Semana «Tu semana, con tus datos», Central, MCP `ver_vida_inteligente`, privacidad por módulo y exportación. No hecho a propósito: avisos nuevos y trabajos del worker. |
 
+## Trading & Market Intelligence (doc 23) — 09/12/2026
+| Fase | Qué | Estado | Pruebas |
+|---|---|---|---|
+| 1 | Auditoría, arquitectura y fuentes | ✅ | — |
+| 2 | Terminal: gráficos, temporalidades reales, 31 indicadores, 16 dibujos, listas, espacios | ✅ | unit `trading-core`, e2e 51 |
+| 3 | Forex: sesiones, fortaleza, correlaciones, lote y pip | 🟡 | Hecho con BCE (diario) y CSV. Bid/ask y spread: ⏳ OANDA |
+| 4 | Futuros: contratos, vencimientos, rollover, continuas | 🟡 | Especificaciones y vencimientos ✅; intradía en vivo ⏳ licencia CME; márgenes: no disponible |
+| 5 | Estructura, varias temporalidades, patrones, régimen | ✅ | Volume Profile y order flow ⬜ (necesitan ticks) |
+| 6 | Macro, COT y noticias oficiales | 🟡 | FRED, CFTC y RSS ✅; consenso del calendario y agencias ⏳ pagas |
+| 7 | Agentes y debate | 🟡 | Motores propios + MCP ✅; narrativa y debate con IA ⏳ API key |
+| 8 | Estrategias, backtest, validación, Arena | ✅ | unit `trading-sim`, integración `trading`, e2e 51. Python ⬜ (sandbox) |
+| 9 | Papel, diario, conducta, repaso y academia | ✅ | integración `trading`, e2e 51 |
+| 10 | Riesgo: calculadora, reglas que bloquean, freno | ✅ | unit e integración |
+| 11 | Brokers | ⬜ | Solo investigación (`API_INTEGRATIONS.md`). Operación real no existe |
+| 12 | Integración: Central, MCP, alertas, centro de mando | ✅ | integración `trading` (MCP con y sin alcance) |
+
+## Mejora continua — 09/12/2026
+| Fase | Qué | Estado |
+|---|---|---|
+| 1 | Auditoría (reutiliza observabilidad, agentes, integraciones, copias) | ✅ |
+| 2 | Salud del sistema | ✅ (unit `evolution`, e2e 52) |
+| 3 | Propuestas con evidencia y ciclo de vida | ✅ |
+| 4 | Radar tecnológico | ✅ (manual + dependencias en uso; búsqueda con IA ⏳) |
+| 5 | Rendimiento de agentes | 🟡 (métricas observables; valoración de calidad y banco de prompts ⬜) |
+| 6 | Calidad (pruebas) | ✅ (CI ya existente; el informe la referencia) |
+| 7 | Desarrollo autónomo | 🟡 (lo hace Claude Code en ramas; el servidor no ejecuta código) |
+| 8 | Costos | ✅ (costo por agente, tope mensual, propuestas de modelo más barato) |
+| 9 | Conocimiento | 🟡 (memoria de la Central existente; vigencia automática ⬜) |
+| 10 | Roadmap vivo e informe semanal | ✅ |
+
 ## Qué corre solo y qué no
 - **Corre en el worker (pg-boss)**, cuando el worker está desplegado: avisos diarios de Vida existentes (hábitos, cumpleaños, papeles), resumen 8:00, outbox, copias de seguridad, precios de mercado, etc. (ver `apps/worker`).
+- **Trading y mejora continua en el worker** (cuando esté desplegado): bajar velas, COT, revisar alertas, `evolution-daily`, `evolution-weekly`.
 - **No corre solo**: perfil, oportunidades, equilibrio, briefing de Mi día y revisión semanal. Se calculan cuando abrís la pantalla o cuando Claude llama a la herramienta MCP.
 - **Hoy no hay ningún servidor desplegado** (falta el VPS; ver `docs/PENDIENTES-LUCIANO.md`). Hasta entonces nada funciona 24/7.
 

@@ -1,6 +1,6 @@
 # Pendientes de Luciano
 
-**Actualizado:** 08/12/2026. Dos listas: lo que tenés que hacer vos (cuentas, compras, datos) y lo que falta del programa para una próxima pasada.
+**Actualizado:** 09/12/2026. Dos listas: lo que tenés que hacer vos (cuentas, compras, datos) y lo que falta del programa para una próxima pasada.
 
 ## A. Lo que tenés que hacer vos
 
@@ -27,6 +27,27 @@
 - **Portal de clientes**: con Brevo configurado, las invitaciones se mandan solas y los clientes pueden entrar con "Recibir enlace por email". Sin Brevo, copiá el enlace de invitación (Configuración → Usuarios) y mandalo por WhatsApp. Para compartir archivos con un cliente, en la ficha del archivo activá "Compartir con el cliente" (el archivo tiene que estar vinculado al cliente o a un proyecto suyo).
 - **Passkeys**: después del primer ingreso, agregá la huella o Face ID de tu celular y de tu PC en Configuración → Seguridad.
 - **Instalá AGENCYOS en el celular** (Chrome → "Agregar a pantalla principal"): así aparece en el menú **Compartir** de cualquier app (WhatsApp, Chrome, Instagram) y lo que compartís cae en la Bandeja. El ícono muestra cuántas notificaciones tenés sin leer.
+
+### Para probar (vigesimotercera vuelta: Trading y mejora continua)
+- **Trading** (menú Personal → Trading): entrá al **panel** y mirá de dónde sale cada precio (proveedor, tipo y hora). Forex del BCE es de referencia diaria: no es un precio para operar.
+- **Terminal**:
+  - abrí BTC/USDT en 1 m;
+  - poné EMA 20, RSI y volumen;
+  - dibujá una línea de tendencia y una posición larga;
+  - cerrá y volvé a abrir: tiene que estar todo.
+  
+  Probá **2 y 4 gráficos** con la cruz sincronizada.
+- **Si querés Forex o futuros intradía:** exportá velas en CSV desde tu plataforma e importalas en **Trading → Datos**, indicando el proveedor.
+- **Estrategias:**
+  - creá una desde una plantilla (cruce de EMA) en 1 h;
+  - probala y mirá «Supuestos exactos» y «Fuera de muestra»;
+  - después armá una **Arena** con 3 estrategias.
+  
+  Fijate que el puntaje no premia solo la ganancia.
+- **Repaso**: elegí una fecha vieja, avanzá vela por vela, operá con stop y objetivo y terminá con un **desafío**. No se puede volver atrás si no lo habilitaste al empezar.
+- **Riesgo**: poné tus límites (riesgo por operación, pérdida diaria) y probá una orden en papel que los pase: tiene que bloquearse.
+- **Central → Evolución**: tocá **Revisar ahora**. Vas a ver el worker como «Falta configurar» (es correcto: no hay servidor). Aprobá o descartá una propuesta: descartar pide el motivo. Mirá el **Radar** y el **Informe semanal**.
+- **Claude por MCP:** con un token con `read:trading`, preguntale «¿qué régimen tiene BTC en 4 h?». Usa `ver_trading_activo`.
 
 ### Para probar (vigesimosegunda vuelta: Vida inteligente)
 - **Vida → Ajustes → Privacidad**: apagá lo que no vayas a usar (por ejemplo Salud o Aprender). Desaparecen sus pestañas y no se usan para sugerencias; tus datos quedan. Probá **Exportar mis datos** con tu contraseña y guardá el JSON en un lugar seguro (incluye el diario).
@@ -192,6 +213,18 @@ Todo lo de las fases F1–F6 está construido y probado, más una tercera vuelta
 - **Repositorios**: probados con GitHub simulado; falta crear la GitHub App con el dominio. Los planes tienen su pantalla propia (no aparecen en `/aprobaciones`).
 - **Almacenamiento S3 y varias instancias**: listo para activar (`STORAGE_DRIVER=s3`, réplicas en Compose); conviene cuando uses más de un servidor o quieras los archivos fuera del VPS (Cloudflare R2 tiene 10 GB gratis).
 - **Organización inicial de tus repos** (doc 15 §4): desde Claude Code en tu PC.
+
+### Trading y mejora continua: lo que falta (doc 23, `docs/ROADMAP.md`)
+- **Forex con bid/ask y spread real:** crear una cuenta de práctica de OANDA (gratis) y cargar el token. Habilita intradía desde 5 s, spread y su monitor.
+- **Futuros intradía en vivo** (CME): requiere licencia de datos (vía broker o un proveedor como Databento, con costo). Mientras tanto, CSV.
+- **Calendario económico con consenso y previsión:** proveedor pago. Hoy: fechas y datos oficiales publicados (FRED).
+- **Noticias de Reuters, Bloomberg, FT, etc.:** licencias pagas; hoy solo fuentes oficiales por RSS.
+- **Volume Profile, footprint, DOM y Time & Sales:** necesitan datos tick a tick o de libro. No se simulan.
+- **Agentes con IA** (analista narrativo, debate entre agentes, entrenador, informe diario redactado): necesitan la API key de Anthropic. Hoy los agentes de Trading son motores propios con reglas documentadas.
+- **Estrategias en Python:** necesitan un entorno aislado (sandbox) fuera del servidor principal. No se ejecuta código del usuario.
+- **Brokers** (IBKR, Tradovate, MT5): solo investigación (`docs/API_INTEGRATIONS.md`). **No existe operación real**: si algún día la querés, primero solo lectura, con 2FA para encenderla y con freno de emergencia.
+- **Centro de mando configurable** (mover y ocultar módulos) y una **ficha única por activo**.
+- **Mejora continua:** banco de pruebas de prompts y modelos, valoración de calidad por ejecución de agentes, y búsqueda de tecnologías nuevas con IA. Todo corre solo **cuando el worker esté desplegado**.
 
 ### Vida inteligente: lo que falta (doc 22)
 - **Fotos privadas** en Hogar (objetos, facturas, garantías) y en Experiencias (recuerdos): hoy se guarda el enlace; falta subirlas a la Biblioteca como archivo privado de Vida (no visible para admins).
