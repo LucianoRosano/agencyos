@@ -105,6 +105,7 @@ test("vida: hogar con inventario, garantías, mantenimiento, reparaciones y proy
   await main.getByRole("textbox", { name: "Nombre *" }).fill("Diagrama");
   await main.getByRole("textbox", { name: "Enlace *" }).fill("javascript:alert(1)");
   await main.getByRole("button", { name: "Sumar" }).nth(2).click();
+  await expect(main.getByText("URL inválida")).toBeVisible();
   await expect(main.getByRole("link", { name: "Diagrama" })).toHaveCount(0);
   await main.getByRole("textbox", { name: "Enlace *" }).fill("https://example.com/diagrama");
   await main.getByRole("button", { name: "Sumar" }).nth(2).click();

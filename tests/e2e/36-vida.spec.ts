@@ -77,6 +77,7 @@ test("vida: hábitos con racha, metas, personas, papeles, presupuesto, rueda, Ho
   await expect(mark).toBeVisible();
   await mark.click();
   await expect(main.getByRole("button", { name: "Desmarcar «Meditar 10 minutos»" })).toHaveAttribute("aria-pressed", "true");
+  await page.waitForLoadState("networkidle"); // la marca es optimista: esperar a que el servidor la guarde
   await page.reload();
   await expect(main.getByText("¡Todo hecho por hoy!")).toBeVisible();
 
@@ -107,6 +108,7 @@ test("vida: hábitos con racha, metas, personas, papeles, presupuesto, rueda, Ho
   const ayer = d.yesterday_dmy;
   await main.getByRole("button", { name: `Marcar «Meditar 10 minutos» el ${ayer}` }).click();
   await expect(main.getByRole("button", { name: `Desmarcar «Meditar 10 minutos» el ${ayer}` })).toHaveAttribute("aria-pressed", "true");
+  await page.waitForLoadState("networkidle");
   await page.reload();
   await expect(main.getByRole("img", { name: /Últimas 12 semanas: lo hiciste 2 días/ })).toBeVisible();
   await check(page, "vida-habito", info.project.name);
