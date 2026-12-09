@@ -70,3 +70,24 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
 }
 
 export const SIDE_LABEL_SHORT: Record<string, string> = { long: "Compra", short: "Venta" };
+
+/** Barras con signo (ganancia en verde, pérdida en rojo), escaladas por el valor absoluto. */
+export function SignedBars({ data }: { data: { label: string; value: number; display: string }[] }) {
+  const max = Math.max(1e-9, ...data.map((d) => Math.abs(d.value)));
+  return (
+    <ul className="flex flex-col gap-2.5">
+      {data.map((d) => (
+        <li key={d.label} className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-3 text-[13px]">
+          <span className="truncate text-text-muted">{d.label}</span>
+          <span className="h-2 overflow-hidden rounded-full bg-surface-3">
+            <span
+              className={`block h-full rounded-full ${d.value >= 0 ? "bg-success" : "bg-danger"}`}
+              style={{ width: `${(Math.abs(d.value) / max) * 100}%` }}
+            />
+          </span>
+          <span className="font-mono tabular-nums text-text">{d.display}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}

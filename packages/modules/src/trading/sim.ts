@@ -528,6 +528,14 @@ export async function processAccount(ctx: Ctx, accountId: string, opts: { until?
 
 const MISTAKE_KEYS = TRADE_MISTAKES;
 
+/** Fecha y hora cargada a mano: si no trae zona horaria, es hora de Argentina (UTC−3, sin horario de verano). */
+export function arInstant(s: string): Date {
+  const x = s.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(x)) return new Date(`${x}T00:00:00-03:00`);
+  if (/(Z|[+-]\d{2}:?\d{2})$/.test(x)) return new Date(x);
+  return new Date(`${x.length === 16 ? `${x}:00` : x}-03:00`);
+}
+
 export const journalInput = z.object({
   entryReason: z
     .string()
@@ -588,8 +596,8 @@ export async function createManualTrade(ctx: Ctx, raw: unknown) {
   const v = manualTradeInput.merge(journalInput).parse(raw);
   const meta = await instrumentMeta(v.instrument, ctx.workspaceId);
   if (!meta) throw validation("Ese activo no existe.");
-  const opened = new Date(v.openedAt);
-  const closedAt = v.closedAt ? new Date(v.closedAt) : null;
+  const opened = arInstant(v.openedAt);
+  const closedAt = v.closedAt ? arInstant(v.closedAt) : null;
   if (Number.isNaN(opened.getTime())) throw validation("La fecha de entrada no es válida.");
   if (closedAt && (Number.isNaN(closedAt.getTime()) || closedAt < opened)) throw validation("La salida no puede ser antes de la entrada.");
   if (v.exit != null && !closedAt) throw validation("Si pusiste precio de salida, poné también la fecha de salida.");
@@ -657,7 +665,7 @@ export async function closeManualTrade(ctx: Ctx, tradeId: string, raw: unknown) 
       ),
     );
   if (!tr) throw notFound("La operación abierta");
-  const closedAt = new Date(v.closedAt);
+  const closedAt = arInstant(v.closedAt);
   if (Number.isNaN(closedAt.getTime()) || closedAt < tr.openedAt) throw validation("La fecha de salida no es válida.");
   const gross = pnlOf({ side: tr.side as "long" | "short", entry: tr.entry, exit: v.exit, qty: tr.qty, pointValue: tr.pointValue });
   const fees = Number(tr.fees) + (v.fees ?? 0);
