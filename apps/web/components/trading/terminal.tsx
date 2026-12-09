@@ -32,7 +32,7 @@ import {
   type SavedLayout,
   STYLE_LABEL,
 } from "./layout-types";
-import { type CrosshairInfo, PriceChart } from "./price-chart";
+import { type ChartStyle, type CrosshairInfo, PriceChart } from "./price-chart";
 import { useCandles } from "./use-candles";
 
 export type { ChartCfg, IndicatorTemplate, InstrumentOption, LayoutCfg, SavedLayout };

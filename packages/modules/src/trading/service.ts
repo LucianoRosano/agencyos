@@ -221,11 +221,17 @@ export async function removeFromWatchlist(ctx: Ctx, raw: unknown) {
 
 export async function setWatchNote(ctx: Ctx, raw: unknown) {
   assertCan(ctx, "update", "trading");
-  const v = z.object({ id: z.string().uuid(), note: text(300) }).parse(raw);
+  const v = z.object({ watchlistId: z.string().uuid(), instrument: instrumentField, note: text(300) }).parse(raw);
   const [row] = await getDb()
     .update(schema.tradingWatchItem)
     .set({ note: v.note })
-    .where(and(eq(schema.tradingWatchItem.id, v.id), eq(schema.tradingWatchItem.workspaceId, ctx.workspaceId)))
+    .where(
+      and(
+        eq(schema.tradingWatchItem.watchlistId, v.watchlistId),
+        eq(schema.tradingWatchItem.instrument, v.instrument),
+        eq(schema.tradingWatchItem.workspaceId, ctx.workspaceId),
+      ),
+    )
     .returning();
   if (!row) throw notFound("El activo de la lista");
   return row;
