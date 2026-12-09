@@ -62,6 +62,8 @@ export default defineConfig({
           INVEST_PRICES_DISABLED: "1",
           // Inteligencia: sin RSS/APIs públicas en las pruebas.
           INTEL_FETCH_DISABLED: "1",
+          // Trading: sin Binance/BCE/FRED/CFTC en las pruebas (las velas se siembran como CSV importado).
+          TRADING_PROVIDERS_DISABLED: "1",
         },
       },
 });

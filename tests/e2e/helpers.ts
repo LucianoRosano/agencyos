@@ -100,6 +100,7 @@ export async function expectAccessible(page: Page, opts: { exclude?: string[] } 
   for (const sel of opts.exclude ?? []) builder = builder.exclude(sel);
   const r = await builder.analyze();
   const bad = r.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  if (process.env.AXE_DEBUG) for (const v of bad) for (const n of v.nodes) console.log("AXE", v.id, n.html.slice(0, 300), n.failureSummary);
   expect(
     bad.map(
       (v) =>

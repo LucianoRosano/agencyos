@@ -1,4 +1,5 @@
 import {
+  Activity,
   Brain,
   BriefcaseBusiness,
   Building2,
@@ -77,6 +78,7 @@ export const NAV: NavItem[] = [
   { key: "biblioteca", href: "/biblioteca", label: "Biblioteca", icon: <Library />, module: "library", group: "agencia", go: "L" },
   { key: "negocios", href: "/negocios", label: "Mis negocios", icon: <Building2 />, group: "agencia" },
   { key: "inversiones", href: "/inversiones", label: "Inversiones", icon: <ChartCandlestick />, group: "personal", go: "W" },
+  { key: "trading", href: "/trading", label: "Trading", icon: <Activity />, group: "personal" },
   { key: "divisas", href: "/divisas", label: "Divisas", icon: <DollarSign />, group: "personal" },
   { key: "vida", href: "/vida", label: "Vida", icon: <HeartPulse />, group: "personal" },
   { key: "notas", href: "/notas", label: "Notas", icon: <FileText />, module: "notes", group: "conocimiento", go: "N" },
@@ -93,7 +95,7 @@ export const NAV: NavItem[] = [
 /** Lo que ve un colaborador (M15): solo trabajo de proyectos. */
 const MEMBER_NAV = ["hoy", "proyectos", "tareas", "sitios"];
 /** Solo para el dueño (información personal). */
-const OWNER_NAV = ["inversiones", "vida"];
+const OWNER_NAV = ["inversiones", "vida", "trading"];
 
 export function navFor(enabled: string[], role?: string) {
   return NAV.filter(
@@ -130,6 +132,23 @@ export const ROUTE_TITLES: [string, string][] = [
   ["/mapa", "Mapa"],
   ["/conviene/nueva", "Nueva evaluación"],
   ["/conviene", "¿Conviene?"],
+  ["/trading/terminal", "Terminal de gráficos"],
+  ["/trading/mercados", "Mapa de mercados"],
+  ["/trading/forex", "Forex"],
+  ["/trading/futuros", "Futuros"],
+  ["/trading/macro", "Macro y noticias"],
+  ["/trading/regimen", "Régimen de mercado"],
+  ["/trading/estrategias", "Estrategias de trading"],
+  ["/trading/pruebas", "Prueba de estrategia"],
+  ["/trading/arena", "Arena de estrategias"],
+  ["/trading/papel", "Operar en papel"],
+  ["/trading/repaso", "Repaso histórico"],
+  ["/trading/diario", "Diario de trading"],
+  ["/trading/riesgo", "Centro de riesgo"],
+  ["/trading/alertas", "Alertas de trading"],
+  ["/trading/academia", "Academia de trading"],
+  ["/trading/datos", "Datos y fuentes"],
+  ["/trading", "Trading"],
   ["/inversiones/mercado", "Mercado e indicador de acciones"],
   ["/inversiones/analisis", "Análisis de la cartera"],
   ["/inversiones/estrategias/buscar", "Buscar estrategias"],

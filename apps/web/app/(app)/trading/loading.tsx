@@ -1,0 +1,15 @@
+import { BlockSkeleton, HeaderSkeleton, LoadingShell, StatsSkeleton } from "@agencyos/ui";
+
+export default function Loading() {
+  return (
+    <LoadingShell label="Cargando Trading" className="max-w-7xl">
+      <HeaderSkeleton actions={1} tabs={12} />
+      <StatsSkeleton count={4} />
+      <BlockSkeleton rows={6} className="mt-5" />
+      <div className="mt-5 grid gap-4 lg:grid-cols-2">
+        <BlockSkeleton rows={4} />
+        <BlockSkeleton rows={4} />
+      </div>
+    </LoadingShell>
+  );
+}
