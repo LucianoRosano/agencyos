@@ -25,7 +25,7 @@ export default async function PaperPage() {
       <TradingHeader
         active="papel"
         title="Trading en papel"
-        description="Operaciones simuladas con precios reales y dinero ficticio, con spread, comisiones y deslizamiento. Nunca se mezclan con operaciones reales."
+        description="Operaciones simuladas con precios reales y dinero ficticio, con spread, comisiones y deslizamiento. Las órdenes pendientes, stops y objetivos se revisan al abrir esta pantalla y cada 5 minutos en el servidor. Nunca se mezclan con operaciones reales."
       />
       {settings.mode === "analysis" ? (
         <p className="mb-4 rounded-[var(--radius-card)] border border-border bg-surface-2 p-3 text-sm text-text-muted">

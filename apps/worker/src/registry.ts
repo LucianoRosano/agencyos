@@ -30,6 +30,7 @@ import { dailySeoSchedules, processQueuedAudits } from "@agencyos/modules/seo/jo
 import { purgeRateLimits } from "@agencyos/modules/shared/rate-limit";
 import { generateWeeklyReports } from "@agencyos/modules/shop/report";
 import { refreshStrategySignals } from "@agencyos/modules/strategy/jobs";
+import { tradingAlerts, tradingCotWeekly, tradingDaily, tradingNews, tradingPaper, tradingQuality } from "@agencyos/modules/trading/jobs";
 import { syncAllWoo } from "@agencyos/modules/ventures/service";
 import { dailyDueDates, dispatchOutbox, purge } from "./jobs";
 
@@ -112,5 +113,14 @@ export const JOBS: Job[] = [
   { name: "monitoring-alerts", cron: "25 7,13,19 * * *", run: () => monitoringAlerts() },
   { name: "forecasts-monthly", cron: "10 7 2 * *", run: () => saveMonthlyForecasts(), leaseMs: 10 * 60_000 },
   { name: "job-run-purge", cron: "5 5 * * *", run: () => purgeJobRuns() },
+  // Trading (docs/TRADING_ENGINE.md): solo lectura de fuentes públicas y simulación; nunca envía órdenes reales.
+  // Alertas y papel cada 5 minutos (con velas cerradas; Binance se actualiza al leer). BCE/FRED/macro después del
+  // fijado del BCE (≈ 12:00 AR) y a la noche; COT los sábados; noticias oficiales cada hora; calidad de datos a la madrugada.
+  { name: "trading-alerts", cron: "*/5 * * * *", run: () => tradingAlerts(), quiet: true, leaseMs: 4 * 60_000 },
+  { name: "trading-paper", cron: "1-59/5 * * * *", run: () => tradingPaper(), quiet: true, leaseMs: 4 * 60_000 },
+  { name: "trading-daily", cron: "20 13,22 * * *", run: () => tradingDaily(), leaseMs: 10 * 60_000 },
+  { name: "trading-cot", cron: "15 9 * * 6", run: () => tradingCotWeekly(), leaseMs: 10 * 60_000 },
+  { name: "trading-news", cron: "17 * * * *", run: () => tradingNews(), quiet: true },
+  { name: "trading-quality", cron: "35 5 * * *", run: () => tradingQuality(), leaseMs: 20 * 60_000 },
   { name: "ai-agent-runs", cron: "* * * * *", run: () => processAgentRuns({ maxMs: 50_000, pollMs: 3_000 }), quiet: true, leaseMs: 2 * 60_000 },
 ];

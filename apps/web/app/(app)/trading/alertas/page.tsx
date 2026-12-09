@@ -28,7 +28,7 @@ export default async function AlertsPage() {
       <TradingHeader
         active="alertas"
         title="Alertas"
-        description="Condiciones sobre la última vela cerrada de cada activo. Llegan como notificación interna. Se pueden crear también desde el gráfico."
+        description="Condiciones sobre la última vela cerrada de cada activo. El servidor las revisa cada 5 minutos (cuando está desplegado) y avisan con una notificación interna. Se pueden crear también desde el gráfico."
       />
       <div className="grid gap-4 lg:grid-cols-2">
         <BlockCard icon={<Bell />} title="Nueva alerta">
