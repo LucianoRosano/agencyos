@@ -91,3 +91,11 @@ export function SignedBars({ data }: { data: { label: string; value: number; dis
     </ul>
   );
 }
+
+export const STRATEGY_STATUS_LABEL: Record<string, string> = { borrador: "Borrador", en_prueba: "En prueba", validada: "Validada", descartada: "Descartada" };
+export const STRATEGY_STATUS_TONE: Record<string, "neutral" | "info" | "success" | "danger"> = {
+  borrador: "neutral",
+  en_prueba: "info",
+  validada: "success",
+  descartada: "danger",
+};
