@@ -523,6 +523,18 @@ export const AGENCY_AGENTS: AgencyAgent[] = [
     tools: ["ver_inteligencia"],
   }),
   A({
+    key: "continuous_improvement",
+    name: "Continuous Improvement Engineer",
+    department: "tech",
+    specialty: "Salud, propuestas de mejora, dependencias y radar",
+    description:
+      "Mide salud del sistema, fallas y lentitud de procesos, costo y rendimiento de agentes, integraciones y dependencias; propone mejoras con evidencia, costo y cómo verificarlas. Solo propone: decide el dueño.",
+    engine: { kind: "module", href: "/central/evolucion" },
+    autonomy: 1,
+    tools: ["ver_evolucion"],
+    reuses: "Observabilidad, Monitoreo, Integraciones, presupuestos de agentes y registro de trabajos",
+  }),
+  A({
     key: "automation_engineer",
     name: "Automation Engineer",
     department: "tech",
@@ -799,5 +811,20 @@ export const ROUTES: { agent: string; words: string[] }[] = [
   { agent: "decision_journal", words: ["decision", "decidir", "alternativa", "elegir"] },
   { agent: "goal_tracker", words: ["objetivo", "meta", "habito"] },
   { agent: "cybersecurity", words: ["seguridad", "vulnerab", "hack", "wordpress", "plugin"] },
+  {
+    agent: "continuous_improvement",
+    words: [
+      "que mejoraste",
+      "mejora continua",
+      "evolucion del sistema",
+      "salud del sistema",
+      "desactualizad",
+      "dependencias",
+      "que podemos optimizar",
+      "funcionando correctamente",
+      "agente esta funcionando peor",
+      "necesitan mi aprobacion",
+    ],
+  },
   { agent: "ai_scout", words: ["herramienta", "modelo de ia", "mcp", "github", "agente", "ia "] },
 ];

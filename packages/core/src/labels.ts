@@ -147,6 +147,8 @@ export const L = {
     venture_price: "Precio relevado",
     agency_memory: "Memoria",
     agency_opportunity: "Oportunidad",
+    improvement: "Mejora propuesta",
+    tech_radar_item: "Tecnología del radar",
     agency_mission: "Misión",
     research: "Investigación",
     invest_committee: "Informe del comité",

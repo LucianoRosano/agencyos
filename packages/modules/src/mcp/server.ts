@@ -50,6 +50,7 @@ import {
   STEP_KINDS,
   updateStep,
 } from "../devos/service";
+import { evolutionView, latestWeeklyReport } from "../evolution/queries";
 import { forecastVenture } from "../forecast/service";
 import { fxOverview, worldCurrencies } from "../fx/queries";
 import { capture } from "../inbox/service";
@@ -2231,6 +2232,61 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
         resumen_entre_temporalidades: r.summary,
         despues_de_cada_regimen: r.forward,
         aviso: "Clasificación por reglas documentadas (docs/MARKET_REGIME_DETECTOR.md); el acuerdo entre indicadores no es una probabilidad.",
+      };
+    }),
+  );
+
+  server.registerTool(
+    "ver_evolucion",
+    {
+      title: "Ver la evolución del sistema (salud, mejoras propuestas, agentes, costos, dependencias)",
+      description:
+        "Centro de evolución de AGENCYOS: estado de cada componente (con evidencia; lo no configurado se dice), mejoras propuestas con problema, evidencia, costo, prioridad y cómo verificarlas, cuáles esperan decisión del dueño, rendimiento y costo de los agentes, dependencias con avisos de seguridad y el último informe semanal. Solo lectura, alcance read:agency. Distinguí lo realizado (decidido por el dueño o resuelto según métricas) de lo recomendado. No podés aprobar mejoras ni cambiar niveles de autonomía.",
+      inputSchema: {},
+    },
+    wrap("ver_evolucion", async () => {
+      const v = await evolutionView(ctx);
+      const snap = await latestWeeklyReport(ctx);
+      return {
+        estado_general: v.healthState,
+        componentes: v.health.map((c) => ({ grupo: c.group, nombre: c.name, estado: c.state, detalle: c.detail })),
+        worker_activo: v.worker.lastSeenAt != null,
+        esperan_decision: v.awaitingDecision.map((r) => ({ id: r.id, titulo: r.title, prioridad: r.priority })),
+        mejoras_abiertas: v.open.map((r) => ({
+          id: r.id,
+          titulo: r.title,
+          area: r.area,
+          estado: r.status,
+          prioridad: r.priority,
+          problema: r.problem,
+          propuesta: r.proposal,
+          beneficio: r.benefit,
+          costo: r.cost,
+          riesgos: r.risks,
+          verificacion: r.verification,
+          nivel_de_autonomia: r.autonomyLevel,
+          evidencia: r.evidence,
+          veces_vista: r.occurrences,
+        })),
+        historial: v.history
+          .slice(0, 20)
+          .map((r) => ({ titulo: r.title, estado: r.status, resuelta_sola: r.resolvedAt != null, nota: r.decisionNote, aprendido: r.learnings })),
+        agentes: v.agents.map((a) => ({
+          agente: a.key,
+          tipo: a.kind,
+          ejecuciones: a.runs,
+          fallidas: a.failed,
+          con_intervencion: a.needsHuman,
+          costo_usd: a.costUsd,
+          puntaje: a.score.score,
+          motivo: a.score.reason,
+        })),
+        costos: { mes_usd: v.costs.monthUsd, tokens_30d: v.costs.tokens30d, por_agente: v.costs.byAgent },
+        dependencias: v.deps ? { revisadas: v.deps.at.toISOString(), resumen: v.deps.summary, con_problemas: v.deps.items.slice(0, 30) } : null,
+        radar: v.radar,
+        informe_semanal: snap ? { semana: snap.period, metricas: snap.metrics, informe: snap.report } : null,
+        aviso:
+          "Todo sale de métricas registradas. Lo que no tiene datos (por ejemplo, sin worker o sin IA configurada) se informa como tal, no como operativo.",
       };
     }),
   );

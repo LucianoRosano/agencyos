@@ -31,6 +31,7 @@ export const CENTRAL_TABS = [
   { key: "memoria", label: "Memoria", href: "/central/memoria" },
   { key: "integraciones", label: "Integraciones", href: "/central/integraciones" },
   { key: "observabilidad", label: "Observabilidad", href: "/central/observabilidad" },
+  { key: "evolucion", label: "Evolución", href: "/central/evolucion" },
 ] as const;
 
 export function CentralHeader({

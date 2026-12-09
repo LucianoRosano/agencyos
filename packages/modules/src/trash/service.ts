@@ -72,6 +72,8 @@ const RESOURCE: Partial<Record<EntityType, Resource>> = {
   venture_price: "agency",
   agency_memory: "agency",
   agency_opportunity: "agency",
+  improvement: "agency",
+  tech_radar_item: "agency",
   agency_mission: "agency",
   research: "agency",
   invest_committee: "investment",

@@ -1,10 +1,19 @@
 "use server";
 
-import type { Result } from "@agencyos/core";
+import { assertCan, type Result } from "@agencyos/core";
 import { remember, setMemoryPinned, updateMemory } from "@agencyos/modules/agency/memory";
 import { createMission, executeMission, refreshMission, updateMissionPlan } from "@agencyos/modules/agency/missions";
 import { createOpportunity, opportunityFromIntel, scanOpportunities, setOpportunityStatus, updateOpportunity } from "@agencyos/modules/agency/opportunities";
 import { generateReport, type ReportKind } from "@agencyos/modules/agency/reports";
+import { buildDependencyReport } from "@agencyos/modules/evolution/deps";
+import {
+  addManualImprovement,
+  buildWeeklyReport,
+  scanImprovements,
+  setImprovementStatus,
+  syncRadarFromDependencies,
+  upsertRadarItem,
+} from "@agencyos/modules/evolution/service";
 import { collectResearch, createResearch, saveConclusions, synthesizeResearch } from "@agencyos/modules/research/service";
 import { moveToTrash, restoreFromTrash } from "@agencyos/modules/trash/service";
 import { run } from "@/lib/action";
@@ -58,3 +67,20 @@ export const restoreResearchAction = async (id: string) => run((ctx) => restoreF
 
 // Informes
 export const generateReportAction = async (kind: ReportKind) => run(async (ctx) => (await generateReport(ctx, kind)).id);
+
+// Mejora continua (evolución)
+export const scanEvolutionAction = async () => run((ctx) => scanImprovements(ctx));
+export const weeklyEvolutionReportAction = async () => run(async (ctx) => ({ period: (await buildWeeklyReport(ctx)).period }));
+export const checkDependenciesAction = async () =>
+  run(async (ctx) => {
+    assertCan(ctx, "update", "agency");
+    const r = await buildDependencyReport();
+    await syncRadarFromDependencies(ctx);
+    await scanImprovements(ctx);
+    return r?.summary ?? null;
+  });
+export const improvementStatusAction = async (id: string, _: S, fd: FormData) => run((ctx) => setImprovementStatus(ctx, { ...obj(fd), id }));
+export const addImprovementAction = async (_: S, fd: FormData) => run(async (ctx) => ({ id: (await addManualImprovement(ctx, obj(fd))).id }));
+export const upsertRadarAction = async (_: S, fd: FormData) => run(async (ctx) => ({ id: (await upsertRadarItem(ctx, obj(fd))).id }));
+export const deleteRadarAction = async (id: string) => run((ctx) => moveToTrash(ctx, "tech_radar_item", id));
+export const restoreRadarAction = async (id: string) => run((ctx) => restoreFromTrash(ctx, "tech_radar_item", id));

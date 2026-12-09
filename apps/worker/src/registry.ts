@@ -8,6 +8,7 @@ import { automationsTick } from "@agencyos/modules/automations/jobs";
 import { dailyBackups } from "@agencyos/modules/backups/service";
 import { indexPending } from "@agencyos/modules/brain/knowledge";
 import { decisionsDaily } from "@agencyos/modules/decide/service";
+import { evolutionDaily, evolutionWeekly } from "@agencyos/modules/evolution/jobs";
 import { refreshFxHistory } from "@agencyos/modules/fx/history";
 import { fxAfterRefresh } from "@agencyos/modules/fx/jobs";
 import { refreshFxRates } from "@agencyos/modules/fx/service";
@@ -122,5 +123,7 @@ export const JOBS: Job[] = [
   { name: "trading-cot", cron: "15 9 * * 6", run: () => tradingCotWeekly(), leaseMs: 10 * 60_000 },
   { name: "trading-news", cron: "17 * * * *", run: () => tradingNews(), quiet: true },
   { name: "trading-quality", cron: "35 5 * * *", run: () => tradingQuality(), leaseMs: 20 * 60_000 },
+  { name: "evolution-daily", cron: "40 6 * * *", run: () => evolutionDaily(), leaseMs: 10 * 60_000 },
+  { name: "evolution-weekly", cron: "10 7 * * 1", run: () => evolutionWeekly(), leaseMs: 20 * 60_000 },
   { name: "ai-agent-runs", cron: "* * * * *", run: () => processAgentRuns({ maxMs: 50_000, pollMs: 3_000 }), quiet: true, leaseMs: 2 * 60_000 },
 ];
