@@ -1,0 +1,1 @@
+ALTER TABLE "trading_order" ADD COLUMN "journal" jsonb DEFAULT '{}'::jsonb NOT NULL;

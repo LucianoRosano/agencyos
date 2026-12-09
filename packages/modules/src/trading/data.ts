@@ -42,6 +42,8 @@ export type InstrumentMeta = {
   group: string;
   /** Serie importada: el id y el workspace. */
   seriesId?: string;
+  /** Contrato o raíz de futuro declarado al importar (para el valor del punto). */
+  contract?: string | null;
 };
 
 export type CandlesResult = {
@@ -99,6 +101,7 @@ export function csvMeta(s: SeriesRow): InstrumentMeta {
     license: "Archivo propio. Respetá la licencia de quien te dio los datos.",
     group: "Importados",
     seriesId: s.id,
+    contract: s.contract,
   };
 }
 

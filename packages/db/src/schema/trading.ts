@@ -303,6 +303,8 @@ export const tradingOrder = pgTable(
     filledAt: tz("filled_at"),
     tradeId: uuid("trade_id"),
     replayId: uuid("replay_id"),
+    /** Diario de entrada (motivo, emoción, confianza) que pasa a la operación cuando se ejecuta. */
+    journal: jsonb("journal").$type<Record<string, unknown>>().notNull().default({}),
     createdAt: tz("created_at").notNull().defaultNow(),
   },
   (t) => [

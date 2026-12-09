@@ -288,6 +288,13 @@
       "when": 1796790616723,
       "tag": "0040_trading",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796791578904,
+      "tag": "0041_trading_order_journal",
+      "breakpoints": true
     }
   ]
 }

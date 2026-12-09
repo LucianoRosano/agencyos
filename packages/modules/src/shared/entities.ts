@@ -92,6 +92,14 @@ export const ENTITIES = {
   supplier_quote: { table: schema.supplierQuote, title: "product", href: (_id: string) => `/central/compras` },
   purchase_order: { table: schema.purchaseOrder, title: "supplierName", href: (id: string) => `/central/compras/ordenes/${id}` },
   import_estimate: { table: schema.importEstimate, title: "name", href: (_id: string) => `/central/compras/importacion` },
+  trading_watchlist: { table: schema.tradingWatchlist, title: "name", href: (_id: string) => `/trading/listas` },
+  trading_layout: { table: schema.tradingLayout, title: "name", href: (_id: string) => `/trading/terminal` },
+  trading_drawing: { table: schema.tradingDrawing, title: "kind", href: (_id: string) => `/trading/terminal` },
+  trading_indicator_template: { table: schema.tradingIndicatorTemplate, title: "name", href: (_id: string) => `/trading/terminal` },
+  trading_strategy: { table: schema.tradingStrategy, title: "name", href: (id: string) => `/trading/estrategias/${id}` },
+  trading_backtest: { table: schema.tradingBacktest, title: "instrument", href: (id: string) => `/trading/pruebas/${id}` },
+  trading_competition: { table: schema.tradingCompetition, title: "name", href: (id: string) => `/trading/arena/${id}` },
+  trading_alert: { table: schema.tradingAlert, title: "instrument", href: (_id: string) => `/trading/alertas` },
 } as const;
 
 export type EntityType = keyof typeof ENTITIES;
@@ -99,7 +107,7 @@ export const isEntityType = (t: string): t is EntityType => t in ENTITIES;
 /**
  * Entidades personales del dueño: nadie más las ve, enlaza, comenta ni ve su título (papelera, «Conectado con», IA).
  */
-const PERSONAL: Partial<Record<EntityType, "life" | "investment" | "health">> = {
+const PERSONAL: Partial<Record<EntityType, "life" | "investment" | "health" | "trading">> = {
   habit: "life",
   life_goal: "life",
   person: "life",
@@ -128,6 +136,14 @@ const PERSONAL: Partial<Record<EntityType, "life" | "investment" | "health">> = 
   invest_tx: "investment",
   invest_committee: "investment",
   strategy: "investment",
+  trading_watchlist: "trading",
+  trading_layout: "trading",
+  trading_drawing: "trading",
+  trading_indicator_template: "trading",
+  trading_strategy: "trading",
+  trading_backtest: "trading",
+  trading_competition: "trading",
+  trading_alert: "trading",
 };
 export const personalResource = (type: string) => (isEntityType(type) ? (PERSONAL[type] ?? null) : null);
 
