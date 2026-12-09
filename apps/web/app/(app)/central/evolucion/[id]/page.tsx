@@ -95,7 +95,7 @@ export default async function ImprovementPage({ params }: { params: Promise<{ id
               </p>
             ) : null}
             {r.learnings ? <p className="mb-3 whitespace-pre-wrap text-[13px]">Aprendido: {r.learnings}</p> : null}
-            <ImprovementStatusForm id={r.id} status={r.status} options={options} />
+            <ImprovementStatusForm key={`${r.status}-${r.updatedAt.getTime()}`} id={r.id} status={r.status} options={options} />
           </BlockCard>
         </div>
       </div>

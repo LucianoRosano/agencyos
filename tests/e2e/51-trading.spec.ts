@@ -126,3 +126,81 @@ test("trading: terminal con velas importadas, indicadores, dibujos persistentes 
   await page.getByRole("tab", { name: "Dibujos" }).click();
   await expect(main.getByRole("button", { name: "Línea horizontal" })).toBeVisible();
 });
+
+test("trading: todas las pantallas cargan, sin scroll horizontal y accesibles @visual", async ({ page }, info) => {
+  test.setTimeout(300_000);
+  await login(page);
+  await reset();
+  const pages: [string, string][] = [
+    ["/trading", "Trading"],
+    ["/trading/mercados", "Mapa de mercados"],
+    ["/trading/regimen", "Régimen de mercado"],
+    ["/trading/forex", "Forex"],
+    ["/trading/futuros", "Futuros"],
+    ["/trading/macro", "Macro y noticias"],
+    ["/trading/listas", "Listas de seguimiento"],
+    ["/trading/alertas", "Alertas"],
+    ["/trading/estrategias", "Estrategias"],
+    ["/trading/arena", "Arena de estrategias"],
+    ["/trading/repaso", "Repaso del pasado"],
+    ["/trading/academia", "Academia"],
+    ["/trading/papel", "Trading en papel"],
+    ["/trading/diario", "Diario de trading"],
+    ["/trading/riesgo", "Centro de riesgo"],
+    ["/trading/datos", "Datos"],
+  ];
+  for (const [url, title] of pages) {
+    await page.goto(url);
+    await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
+    await settleAnimations(page);
+    await expectNoHorizontalScroll(page);
+    await expectAccessible(page);
+    if (["/trading", "/trading/riesgo", "/trading/academia"].includes(url))
+      await shot(page, `trading${url.replaceAll("/", "-").replace("-trading", "")}`, info.project.name);
+  }
+  // La operación real no existe: el riesgo lo dice a la vista.
+  await page.goto("/trading/riesgo");
+  await expect(page.locator("main").getByText(/real/i).first()).toBeVisible();
+});
+
+test("trading: estrategia desde plantilla, prueba con costos y supuestos @visual", async ({ page }, info) => {
+  test.setTimeout(240_000);
+  await login(page);
+  const { fx } = await reset();
+  const main = page.locator("main");
+  await page.goto("/trading/estrategias");
+  await main.locator("#tp-templateKey").selectOption("ema_cross");
+  await main.locator("#tp-instrument").selectOption(`csv:${fx}`);
+  await main.locator("#tp-tf").selectOption("1h");
+  await main.getByRole("button", { name: "Crear desde la plantilla" }).click();
+  await expect(page).toHaveURL(/\/trading\/estrategias\/[0-9a-f-]{36}$/);
+  await expect(main.locator("#bt-tf")).toHaveValue("1h");
+  await main.getByRole("button", { name: /Probar la versión 1/ }).click();
+  await expect(page).toHaveURL(/\/trading\/estrategias\/pruebas\/[0-9a-f-]{36}$/, { timeout: 120_000 });
+  await expect(main.getByText("Supuestos exactos", { exact: true })).toBeVisible();
+  await expect(main.getByText("Fuera de muestra", { exact: true }).first()).toBeVisible();
+  await check(page, "trading-prueba", info.project.name);
+});
+
+test("trading: repaso sin ver el futuro, avanzar y evaluar", async ({ page }) => {
+  test.setTimeout(240_000);
+  await login(page);
+  const { fx } = await reset();
+  const main = page.locator("main");
+  await page.goto("/trading/repaso");
+  await main.locator("#replay-instrument").selectOption(`csv:${fx}`);
+  const start = new Date(Date.now() - 30 * 86_400_000 - 3 * 3_600_000).toISOString().slice(0, 13);
+  await main.locator("#replay-start").fill(`${start}:00`);
+  await main.getByRole("button", { name: "Empezar repaso" }).click();
+  await expect(page).toHaveURL(/\/trading\/repaso\/[0-9a-f-]{36}$/);
+  const id = page.url().split("/").pop() as string;
+  const cursor = async () => (await q<{ c: number }>("select extract(epoch from cursor_ts)::int as c from trading_replay where id = $1", [id]))[0]?.c;
+  const before = await cursor();
+  await main.getByRole("button", { name: "+5" }).click();
+  await expect.poll(cursor).toBe((before as number) + 5 * 3600);
+  await expectNoHorizontalScroll(page);
+  await expectAccessible(page);
+  page.once("dialog", (d) => d.accept());
+  await main.getByRole("button", { name: /Terminar y evaluar/ }).click();
+  await expect(main.getByText("Resultado", { exact: true })).toBeVisible();
+});

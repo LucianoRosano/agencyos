@@ -31,6 +31,8 @@ export default async function EvolucionPage() {
   const v = await evolutionView(ctx);
   const problems = v.health.filter((c) => c.state !== "operational");
   const groups = [...new Set(v.health.map((c) => c.group))];
+  const activeAgents = v.agents.filter((a) => a.runs > 0);
+  const idleAgents = v.agents.length - activeAgents.length;
   const latest = v.snapshots[0];
   const prev = v.snapshots[1];
 
@@ -67,24 +69,34 @@ export default async function EvolucionPage() {
 
         <BlockCard icon={<Activity />} title="Salud del sistema">
           <div className="flex flex-col gap-4">
-            {groups.map((g) => (
-              <div key={g}>
-                <p className="mb-1 font-mono text-[11px] uppercase tracking-[0.04em] text-text-muted">{g}</p>
-                <ul className="flex flex-col divide-y divide-border">
-                  {v.health
-                    .filter((c) => c.group === g)
-                    .map((c) => (
-                      <li key={c.key} className="flex flex-col gap-1 py-2 text-[13px] md:flex-row md:items-center md:justify-between md:gap-3">
-                        <span className="font-medium">{c.name}</span>
-                        <span className="flex min-w-0 flex-wrap items-center gap-2 text-text-muted md:justify-end">
-                          <span className="min-w-0 break-words">{c.detail}</span>
-                          <HealthBadge state={c.state} />
-                        </span>
-                      </li>
-                    ))}
-                </ul>
-              </div>
-            ))}
+            {groups.map((g) => {
+              const all = v.health.filter((c) => c.group === g);
+              const bad = all.filter((c) => c.state !== "operational");
+              const good = all.filter((c) => c.state === "operational");
+              const row = (c: (typeof all)[number]) => (
+                <li key={c.key} className="flex flex-col gap-1 py-2 text-[13px] md:flex-row md:items-center md:justify-between md:gap-3">
+                  <span className="font-medium">{c.name}</span>
+                  <span className="flex min-w-0 flex-wrap items-center gap-2 text-text-muted md:justify-end">
+                    <span className="min-w-0 break-words">{c.detail}</span>
+                    <HealthBadge state={c.state} />
+                  </span>
+                </li>
+              );
+              return (
+                <div key={g}>
+                  <p className="mb-1 font-mono text-[11px] uppercase tracking-[0.04em] text-text-muted">{g}</p>
+                  {bad.length ? <ul className="flex flex-col divide-y divide-border">{bad.map(row)}</ul> : null}
+                  {good.length ? (
+                    <details className="group">
+                      <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-[13px] text-text-muted">
+                        <HealthBadge state="operational" /> {good.length} {good.length === 1 ? "componente" : "componentes"} con evidencia de funcionar
+                      </summary>
+                      <ul className="flex flex-col divide-y divide-border">{good.map(row)}</ul>
+                    </details>
+                  ) : null}
+                </div>
+              );
+            })}
           </div>
         </BlockCard>
 
@@ -124,9 +136,9 @@ export default async function EvolucionPage() {
         </BlockCard>
 
         <BlockCard icon={<Bot />} title="Rendimiento de agentes (30 días)">
-          {v.agents.length ? (
+          {activeAgents.length ? (
             <ul className="flex flex-col divide-y divide-border">
-              {v.agents.map((a) => (
+              {activeAgents.map((a) => (
                 <li key={`${a.kind}-${a.key}`} className="flex flex-col gap-1 py-2 text-[13px] md:flex-row md:items-center md:justify-between md:gap-3">
                   <span className="min-w-0">
                     <span className="font-medium">{a.key}</span>{" "}
@@ -148,6 +160,11 @@ export default async function EvolucionPage() {
           ) : (
             <EmptyState compact icon={<Bot />} title="Sin ejecuciones de agentes" description="El puntaje aparece con al menos 5 ejecuciones de un agente." />
           )}
+          {idleAgents ? (
+            <p className="mt-3 text-[12px] text-text-muted">
+              {idleAgents} {idleAgents === 1 ? "agente no tuvo" : "agentes no tuvieron"} ejecuciones en 30 días.
+            </p>
+          ) : null}
           <p className="mt-3 text-[12px] text-text-muted">
             Puntaje: éxito 50 %, sin intervención 20 %, velocidad 15 %, costo 15 %, con al menos 5 ejecuciones. No mide exactitud ni utilidad: para eso falta tu
             valoración.

@@ -36,7 +36,7 @@ export function StartReplayForm({
       redirectTo={(d) => `/trading/repaso/${(d as { id: string }).id}`}
       className="grid gap-3 sm:grid-cols-2"
     >
-      <Field label="Activo" name="instrument">
+      <Field label="Activo" name="replay-instrument">
         <Select id="replay-instrument" name="instrument" value={key} onChange={(e) => setKey(e.target.value)} required>
           {groups.map((g) => (
             <optgroup key={g} label={g}>
@@ -51,7 +51,7 @@ export function StartReplayForm({
           ))}
         </Select>
       </Field>
-      <Field label="Temporalidad" name="tf">
+      <Field label="Temporalidad" name="replay-tf">
         <Select id="replay-tf" name="tf" key={key} defaultValue={inst?.tfs.includes("1h") ? "1h" : inst?.tfs[0]} required>
           {(inst?.tfs ?? []).map((t) => (
             <option key={t} value={t}>
@@ -69,7 +69,7 @@ export function StartReplayForm({
         hint="Ves hasta ese momento; lo que pasó después queda oculto."
       />
       <TextField id="replay-capital" label="Capital ficticio (USD)" name="capital" inputMode="decimal" defaultValue="10000" />
-      <Field label="Desafío (opcional)" name="challenge" className="sm:col-span-2">
+      <Field label="Desafío (opcional)" name="replay-challenge" className="sm:col-span-2">
         <Select id="replay-challenge" name="challenge" defaultValue={defaultChallenge ?? ""}>
           <option value="">Práctica libre</option>
           {challenges.map((c) => (
@@ -298,13 +298,13 @@ export function ReplayPlayer({
               className="grid gap-3 sm:grid-cols-2"
             >
               <input type="hidden" name="clientOrderId" value={clientOrderId} />
-              <Field label="Dirección" name="side">
+              <Field label="Dirección" name="rp-side">
                 <Select id="rp-side" name="side" defaultValue="long">
                   <option value="long">Compra (largo)</option>
                   <option value="short">Venta (corto)</option>
                 </Select>
               </Field>
-              <Field label="Tipo" name="type">
+              <Field label="Tipo" name="rp-type">
                 <Select id="rp-type" name="type" value={type} onChange={(e) => setType(e.target.value)}>
                   <option value="market">A mercado</option>
                   <option value="limit">Límite</option>
@@ -319,10 +319,10 @@ export function ReplayPlayer({
               )}
               <TextField id="rp-stop" label="Stop loss" name="stop" inputMode="decimal" />
               <TextField id="rp-target" label="Take profit" name="target" inputMode="decimal" />
-              <Field label="¿Qué estoy viendo y qué invalidaría la idea?" name="entryReason" className="sm:col-span-2">
+              <Field label="¿Qué estoy viendo y qué invalidaría la idea?" name="rp-reason" className="sm:col-span-2">
                 <Textarea id="rp-reason" name="entryReason" rows={2} maxLength={1000} />
               </Field>
-              <Field label="Confianza (1 a 5, opcional)" name="confidence">
+              <Field label="Confianza (1 a 5, opcional)" name="rp-confidence">
                 <Input id="rp-confidence" name="confidence" type="number" min={1} max={5} inputMode="numeric" />
               </Field>
               <div className="self-end">
