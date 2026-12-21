@@ -35,6 +35,7 @@ export const NOTIFY_EVENTS: { type: string; label: string; group: NotifyGroup; p
   { type: "suscripcion.por_cobrar", label: "Una suscripción está por cobrarte", group: "Dinero", priority: "normal" },
   { type: "cobro.vencido", label: "Cobro vencido", group: "Dinero", priority: "normal" },
   { type: "pago.vencido", label: "Pago vencido", group: "Dinero", priority: "normal" },
+  { type: "producto.demo", label: "Alguien pidió una demo desde la página del producto", group: "Clientes", priority: "normal" },
   { type: "presupuesto.visto", label: "El cliente abrió un presupuesto", group: "Clientes", priority: "normal" },
   { type: "presupuesto.aceptado", label: "Presupuesto aceptado", group: "Clientes", priority: "normal" },
   { type: "presupuesto.rechazado", label: "Presupuesto rechazado", group: "Clientes", priority: "normal" },

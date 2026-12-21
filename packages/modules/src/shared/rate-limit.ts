@@ -46,6 +46,8 @@ export const RATE_RULES = {
   invitationView: { name: "inv.view", windowSec: 15 * 60, max: 30 },
   /** Aceptar una invitación (crear cuenta), por IP. */
   invitationAccept: { name: "inv.accept", windowSec: 15 * 60, max: 10 },
+  /** Pedir una demo desde la página pública del producto, por IP. */
+  publicDemo: { name: "producto.demo", windowSec: 60 * 60, max: 5 },
 } satisfies Record<string, RateRule>;
 
 export type RateResult = { ok: boolean; limit: number; remaining: number; retryAfterSec: number; count?: number };

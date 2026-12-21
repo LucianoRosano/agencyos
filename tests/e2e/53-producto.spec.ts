@@ -85,3 +85,33 @@ test("producto: bienvenida, módulos agrupados y ayuda integrada @visual", async
   await expect(main.getByRole("heading", { name: "Cargar un cliente nuevo", exact: true })).toBeVisible();
   await expect(main.getByText("Preguntas frecuentes")).toBeVisible();
 });
+
+test("producto: página pública y pedido de demo @visual", async ({ page }, info) => {
+  test.setTimeout(120_000);
+  // Sin sesión: es lo que ve cualquiera que llega a la página.
+  await page.goto("/producto");
+  await expect(page.getByRole("heading", { name: "Todo tu negocio de servicios en un solo lugar", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Lo que todavía no hace" })).toBeVisible();
+  await check(page, "producto", info.project.name);
+
+  await page.getByRole("banner").getByRole("link", { name: "Pedir una demo" }).click();
+  await expect(page).toHaveURL(/#demo$/);
+  const form = page.locator("#demo");
+  await form.getByRole("button", { name: "Pedir una demo" }).click();
+  await expect(form.getByLabel("Tu nombre")).toHaveAttribute("aria-invalid", "true");
+
+  const tag = `Demo e2e ${info.project.name} ${Date.now()}`;
+  await form.getByLabel("Tu nombre").fill(tag);
+  await form.getByLabel("Tu negocio (opcional)").fill("Estudio Sur");
+  await form.getByLabel("Email").fill("hola@estudiosur.com");
+  await form.getByRole("button", { name: "Pedir una demo" }).click();
+  await expect(form.getByRole("status")).toContainText("Recibimos tu pedido");
+
+  const rows = await q<{ id: string; source: string }>("select id, source from inbox_item where text like $1", [`%${tag}%`]);
+  expect(rows).toHaveLength(1);
+  expect(rows[0]?.source).toBe("producto");
+  // Se limpia para no cambiarle la Bandeja a las demás pruebas.
+  await q("delete from notification where dedupe_key = $1", [`demo:${rows[0]?.id}`]);
+  await q("delete from activity where entity_id = $1", [rows[0]?.id]).catch(() => {});
+  await q("delete from inbox_item where id = $1", [rows[0]?.id]);
+});

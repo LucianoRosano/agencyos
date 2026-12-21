@@ -64,6 +64,8 @@ export default defineConfig({
           INTEL_FETCH_DISABLED: "1",
           // Trading: sin Binance/BCE/FRED/CFTC en las pruebas (las velas se siembran como CSV importado).
           TRADING_PROVIDERS_DISABLED: "1",
+          // Página pública del producto (apagada por defecto en las instalaciones).
+          PRODUCT_PAGE: "1",
         },
       },
 });

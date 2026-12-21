@@ -47,7 +47,9 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                 <p className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-text-muted">
                   {i.suggestedType ? <Badge>{label(L.inboxType, i.suggestedType)}</Badge> : null}
                   <span title={formatDateTime(i.createdAt)}>{relativeFromDate(i.createdAt)}</span>
-                  {i.source !== "app" ? <span>· desde {i.source === "mcp" ? "Claude (MCP)" : i.source}</span> : null}
+                  {i.source !== "app" ? (
+                    <span>· desde {i.source === "mcp" ? "Claude (MCP)" : i.source === "producto" ? "la página del producto" : i.source}</span>
+                  ) : null}
                 </p>
               </div>
             </div>

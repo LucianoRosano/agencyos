@@ -79,6 +79,12 @@ export async function installBrand(): Promise<Brand> {
   }
 }
 
+/** Workspace dueño de la instalación (el primero creado), para lo que llega de páginas públicas sin sesión. */
+export async function installWorkspaceId(): Promise<string | null> {
+  const [w] = await getDb().select({ id: schema.workspace.id }).from(schema.workspace).orderBy(asc(schema.workspace.createdAt)).limit(1);
+  return w?.id ?? null;
+}
+
 /** Reemplaza {{negocio}}, {{contacto}} y {{rubro}} en textos base (prompts de agentes, plantillas internas). */
 export function withBrand(text: string, b: Pick<Brand, "name" | "contact" | "tagline">): string {
   return text
