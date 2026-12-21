@@ -108,7 +108,7 @@ export function deriveFacts(s: LifeSnapshot): DerivedFact[] {
       evidence: `Promedio de ${s.health.sleepDays} noches anotadas en los últimos 28 días.`,
     });
   }
-  if (on("experiences") && s.fun && s.fun.liked.length) {
+  if (on("experiences") && s.fun?.liked.length) {
     out.push({
       key: `fun.liked.${[...s.fun.liked].sort().join("+")}`,
       statement: `Disfrutás especialmente: ${s.fun.liked.join(", ")}.`,
@@ -512,7 +512,7 @@ export function balanceDims(s: LifeSnapshot): DimScore[] {
     switch (dim) {
       case "rest": {
         const w = s.week;
-        if (!w || !w.days) add(dim, null, "Hace falta la agenda de la semana.");
+        if (!w?.days) add(dim, null, "Hace falta la agenda de la semana.");
         else
           add(
             dim,

@@ -367,7 +367,7 @@ export async function setDiyStatus(ctx: Ctx, id: string, status: (typeof DIY_STA
   });
 }
 
-async function patchDiy(ctx: Ctx, id: string, patch: Partial<{ components: DiyComponentRow[]; tools: DiyToolRow[]; links: DiyLinkRow[] }>) {
+async function patchDiy(_ctx: Ctx, id: string, patch: Partial<{ components: DiyComponentRow[]; tools: DiyToolRow[]; links: DiyLinkRow[] }>) {
   const [row] = await getDb().update(schema.diyProject).set(patch).where(eq(schema.diyProject.id, id)).returning();
   return row;
 }
