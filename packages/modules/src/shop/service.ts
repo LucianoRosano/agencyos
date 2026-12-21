@@ -23,6 +23,7 @@ import { getDb, schema, type Tx } from "@agencyos/db";
 import { and, asc, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { assertPasswordNotPwned, getAuth, hashNewPassword } from "../auth/server";
+import { installBrand } from "../shared/brand";
 import { assertOwned } from "../shared/db";
 import { emailConfigured, sendEmail } from "../shared/email";
 
@@ -161,10 +162,11 @@ async function newInvitation(t: Tx, shopId: string, input: { email: string; name
 
 async function emailInvite(email: string, shopName: string, url: string) {
   if (!emailConfigured()) return false;
+  const vendor = await installBrand();
   return sendEmail({
     to: email,
     subject: `${shopName} · Tu acceso al sistema de gestión`,
-    text: `Te dieron acceso al sistema de gestión de ${shopName}.\n\nCreá tu contraseña con este enlace (vence en ${INVITE_DAYS} días):\n${url}\n\nLuciano Rosano`,
+    text: `Te dieron acceso al sistema de gestión de ${shopName}.\n\nCreá tu contraseña con este enlace (vence en ${INVITE_DAYS} días):\n${url}\n\n${vendor.name}`,
   });
 }
 

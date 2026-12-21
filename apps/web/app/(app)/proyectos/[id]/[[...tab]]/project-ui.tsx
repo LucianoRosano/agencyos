@@ -206,7 +206,7 @@ export function DecisionForm({ projectId }: { projectId: string }) {
       <TextAreaField label="Por qué (Markdown)" name="rationaleMd" rows={4} />
       <div className="grid grid-cols-2 gap-3">
         <TextField label="Fecha" name="decidedOn" type="date" />
-        <TextField label="Aprobó" name="approvedBy" placeholder="Luciano" />
+        <TextField label="Aprobó" name="approvedBy" placeholder="Nombre de quien aprobó" />
       </div>
       <SubmitButton variant="secondary">Registrar decisión</SubmitButton>
     </ActionForm>

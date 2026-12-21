@@ -23,12 +23,15 @@ export function WhatsappImportSheet({
   contacts = [],
   defaultContactId,
   trigger,
+  myName,
 }: {
   clientId?: string;
   clients?: Opt[];
   contacts?: Opt[];
   defaultContactId?: string;
   trigger?: React.ReactNode;
+  /** Nombre de quien importa: se propone como «quién sos» si aparece en el chat. */
+  myName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -83,8 +86,9 @@ export function WhatsappImportSheet({
         return;
       }
       setPreview(r.data);
-      // por defecto: el participante que se parece a «Luciano», si existe
-      const guess = r.data.participants.find((p) => /luciano/i.test(p.name));
+      // por defecto: el participante cuyo nombre coincide con el de quien importa, si existe
+      const mine = (myName ?? "").trim().split(/\s+/)[0]?.toLowerCase() ?? "";
+      const guess = mine.length > 1 ? r.data.participants.find((p) => p.name.toLowerCase().split(/\s+/).includes(mine)) : undefined;
       setMe(guess?.name ?? "");
     });
   }

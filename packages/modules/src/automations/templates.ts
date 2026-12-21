@@ -47,7 +47,7 @@ export const TEMPLATES: AutomationTemplate[] = [
           params: {
             to: "client",
             subject: "Tu dominio {{dominio.nombre}} vence el {{dominio.vence}}",
-            body: "Hola {{cliente.contacto}}:\n\nTe aviso que el dominio {{dominio.nombre}} vence el {{dominio.vence}}. Si querés, me encargo de la renovación para que el sitio no se caiga.\n\nSaludos,\nLuciano Rosano",
+            body: "Hola {{cliente.contacto}}:\n\nTe aviso que el dominio {{dominio.nombre}} vence el {{dominio.vence}}. Si querés, me encargo de la renovación para que el sitio no se caiga.\n\nSaludos,\n{{negocio.contacto}}\n{{negocio.nombre}}",
             automatic: false,
           },
         },
@@ -175,7 +175,7 @@ export const TEMPLATES: AutomationTemplate[] = [
           params: {
             to: "client",
             subject: "Recordatorio: {{cobro.concepto}}",
-            body: "Hola {{cliente.contacto}}:\n\nTe escribo por el pago de «{{cobro.concepto}}» ({{cobro.moneda}} {{cobro.monto}}), que venció el {{cobro.vence}}. Si ya lo hiciste, avisame así lo registro; si no, cuando puedas me pasás el comprobante.\n\n¡Gracias!\nLuciano Rosano",
+            body: "Hola {{cliente.contacto}}:\n\nTe escribo por el pago de «{{cobro.concepto}}» ({{cobro.moneda}} {{cobro.monto}}), que venció el {{cobro.vence}}. Si ya lo hiciste, avisame así lo registro; si no, cuando puedas me pasás el comprobante.\n\n¡Gracias!\n{{negocio.contacto}}\n{{negocio.nombre}}",
             automatic: false,
           },
         },

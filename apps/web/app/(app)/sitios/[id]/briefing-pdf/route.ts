@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** PDF del briefing del sitio con la marca hacia el cliente (Luciano Rosano). */
+/** PDF del briefing del sitio con la marca del negocio hacia el cliente. */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireCtx();
   const { id } = await params;

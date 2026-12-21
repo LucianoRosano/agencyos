@@ -501,7 +501,10 @@ export function evaluateRepo(f: RepoFacts, now = new Date()): CheckResult[] {
 export type StandardFileContext = {
   repoName: string;
   title: string;
+  /** Cliente o dueño del repositorio (para la descripción). */
   ownerLabel: string | null;
+  /** Quién aprueba lo irreversible (la persona de contacto del negocio, Configuración → Tu negocio). */
+  approver?: string | null;
   agencyosUrl: string | null;
   stacks: string[]; // topics stack-*
   scope: RepoScope | null;
@@ -551,7 +554,7 @@ ${c.description ?? ""}
 - Trabajar en ramas \`feat/…\`, \`fix/…\`, \`chore/…\`, \`docs/…\` y abrir un PR. Nunca push directo a \`main\`.
 - Conventional Commits en español.
 
-## Nunca (sin aprobación explícita de Luciano)
+## Nunca (sin aprobación explícita de ${c.approver || "la persona responsable"})
 - Nada irreversible: borrar, force-push, cambiar la visibilidad, desplegar a producción.
 - Commitear secretos (claves, certificados, \`.env\`, \`config.php\`).
 

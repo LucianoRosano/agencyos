@@ -302,6 +302,13 @@
       "when": 1796823981137,
       "tag": "0042_evolution",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797876914359,
+      "tag": "0043_producto_vendible",
+      "breakpoints": true
     }
   ]
 }

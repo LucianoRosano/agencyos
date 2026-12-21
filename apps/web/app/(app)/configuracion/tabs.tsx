@@ -10,7 +10,7 @@ const ITEMS: Item[] = [
   { key: "notificaciones", label: "Notificaciones", href: "/configuracion/notificaciones" },
   { key: "app", label: "App y sin conexión", href: "/configuracion/app" },
   { key: "usuarios", label: "Usuarios", href: "/configuracion/usuarios", admin: true },
-  { key: "workspace", label: "Agencia", href: "/configuracion/workspace", admin: true },
+  { key: "workspace", label: "Tu negocio", href: "/configuracion/workspace", admin: true },
   { key: "modulos", label: "Módulos", href: "/configuracion/modulos", admin: true },
   { key: "integraciones", label: "Integraciones", href: "/configuracion/integraciones", admin: true },
   { key: "datos", label: "Datos", href: "/configuracion/datos", admin: true },

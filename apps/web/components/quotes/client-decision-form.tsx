@@ -11,7 +11,7 @@ type Action = (prev: Result<unknown> | null, fd: FormData) => Promise<Result<unk
  * Respuesta del cliente a un presupuesto (enlace público y portal, misma regla — ADR 0010).
  * Para aceptar: nombre, firma dibujada (o, como alternativa accesible, el nombre escrito como firma) y conformidad.
  */
-export function ClientDecisionForm({ action: decide, defaultName = "" }: { action: Action; defaultName?: string }) {
+export function ClientDecisionForm({ action: decide, defaultName = "", contact }: { action: Action; defaultName?: string; contact?: string }) {
   const [state, action, pending] = useActionState(decide, null);
   const [decision, setDecision] = useState<"accepted" | "rejected">("accepted");
   const [kind, setKind] = useState<"drawn" | "typed">("drawn");
@@ -21,7 +21,7 @@ export function ClientDecisionForm({ action: decide, defaultName = "" }: { actio
     return (
       <p className="mt-3 text-[15px]" role="status">
         {d === "accepted"
-          ? "¡Listo! El presupuesto quedó aceptado y firmado. Luciano se va a comunicar para arrancar."
+          ? `¡Listo! El presupuesto quedó aceptado y firmado. ${contact ? `${contact} se va a comunicar` : "Te vamos a contactar"} para arrancar.`
           : "Registramos tu respuesta. Gracias por avisar."}
       </p>
     );

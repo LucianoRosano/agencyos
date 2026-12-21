@@ -67,6 +67,8 @@ export type PlanRepoInput = {
   checks: Partial<Record<CheckKey, { status: CheckStatus; details?: Record<string, unknown> }>>;
   owner: { slug: string | null; label: string | null };
   agencyosUrl: string | null;
+  /** Quién aprueba lo irreversible en el CLAUDE.md estándar. */
+  approver?: string | null;
 };
 
 const preview = (content: string, max = 14) => {
@@ -123,6 +125,7 @@ export function planActionsFor(r: PlanRepoInput, now = new Date()): PlannedActio
     repoName: name,
     title: name,
     ownerLabel: r.owner.label,
+    approver: r.approver ?? null,
     agencyosUrl: r.agencyosUrl,
     stacks: topics.filter((t) => t.startsWith("stack-")).map((t) => t.slice(6)),
     scope: r.scope,

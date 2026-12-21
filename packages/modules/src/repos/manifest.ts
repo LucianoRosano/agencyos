@@ -9,12 +9,12 @@ import { hmac, safeEqualHex } from "../shared/crypto";
  * y GitHub exige este permiso para tocar .github/workflows).
  * Los eventos `installation` e `installation_repositories` llegan siempre a la App (no se suscriben).
  */
-export function buildManifest(appUrl: string) {
+export function buildManifest(appUrl: string, brandName = "AGENCYOS") {
   const base = appUrl.replace(/\/$/, "");
   return {
     name: "AGENCYOS",
     url: base,
-    description: "AGENCYOS · organización y mantenimiento de los repositorios de Luciano Rosano",
+    description: `AGENCYOS · organización y mantenimiento de los repositorios de ${brandName}`,
     hook_attributes: { url: `${base}/api/webhooks/github`, active: true },
     redirect_url: `${base}/api/github/manifest-callback`,
     setup_url: `${base}/api/github/install-callback`,

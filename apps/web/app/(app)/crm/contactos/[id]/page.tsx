@@ -62,6 +62,7 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
             ) : null}
             {data.clients.length ? (
               <WhatsappImportSheet
+                myName={ctx.user.name}
                 clients={data.clients.map((c) => ({ value: c.id, label: c.name }))}
                 contacts={[{ value: ct.id, label: ct.name }]}
                 defaultContactId={ct.id}

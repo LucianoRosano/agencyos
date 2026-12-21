@@ -5,7 +5,7 @@
 #   1. `rclone config` → n → nombre: gdrive → tipo: drive → scope: 3 (drive.file: solo ve lo que crea rclone)
 #      → sin client_id propio (o uno propio de Google Cloud para no compartir cuota)
 #      → "Use web browser to automatically authenticate?" = n → seguí las instrucciones con
-#        `rclone authorize "drive"` en tu PC e iniciá sesión con lucianorosanott@gmail.com.
+#        `rclone authorize "drive"` en tu PC e iniciá sesión con la cuenta de Google donde van a quedar los backups.
 #   2. `rclone config` → n → nombre: agencyos-crypt → tipo: crypt → remote: gdrive:AGENCYOS-backups
 #      → filename_encryption: standard → directory_name_encryption: true
 #      → password: g (generar) → password2 (salt): g (generar)

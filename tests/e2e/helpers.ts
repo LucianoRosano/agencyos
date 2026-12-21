@@ -16,6 +16,9 @@ async function freshCode(secret: string) {
 export async function login(page: Page) {
   await page.goto("/login");
   if (page.url().includes("/setup")) {
+    // El alta no trae datos precargados: cada comprador carga los suyos.
+    await page.fill("[name=name]", OWNER.name);
+    await page.fill("[name=email]", OWNER.email);
     await page.fill("[name=password]", OWNER.password);
     await page.fill("[name=password2]", OWNER.password);
     if (await page.locator("[name=token]").count()) await page.fill("[name=token]", process.env.E2E_SETUP_TOKEN ?? "e2e-setup-token");

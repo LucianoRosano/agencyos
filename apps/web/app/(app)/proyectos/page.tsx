@@ -97,7 +97,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
           title={f ? `No hay proyectos «${L.projectStatus[f as keyof typeof L.projectStatus] ?? f}»` : "Todavía no hay proyectos"}
           description={
             ctx.role === "member"
-              ? "Luciano todavía no te asignó proyectos, o no hay ninguno con este filtro."
+              ? "Todavía no te asignaron proyectos, o no hay ninguno con este filtro."
               : "Arrancá uno con el asistente: elegís plantilla, cliente, qué significa terminado y la primera acción. Menos de 2 minutos."
           }
           action={

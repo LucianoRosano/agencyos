@@ -8,30 +8,9 @@ import { calcQuote, discountAmount, type PaymentPlan, paymentSchedule } from "./
 
 // --- Marca hacia el cliente ---
 
-const DEFAULT_BRAND = { name: "Luciano Rosano", email: "lucianorosanott@gmail.com", phone: "11 5526-0021" };
+import { brandFromSettings } from "../shared/brand";
 
-const initialsOf = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? "")
-    .join("") || "LR";
-
-/** Datos de la marca para PDFs y textos al cliente. Los valores por defecto solo se usan si la configuración está vacía. */
-export function brandFromSettings(s: WorkspaceSettings | null | undefined) {
-  const empty = !s?.agencyName && !s?.agencyEmail && !s?.agencyPhone;
-  const name = (empty ? DEFAULT_BRAND.name : s?.agencyName) || DEFAULT_BRAND.name;
-  return {
-    name,
-    initials: initialsOf(name),
-    email: (empty ? DEFAULT_BRAND.email : s?.agencyEmail) || null,
-    phone: (empty ? DEFAULT_BRAND.phone : s?.agencyPhone) || null,
-    website: s?.agencyWebsite || null,
-    city: s?.agencyCity || null,
-    footer: s?.quoteFooter || null,
-  };
-}
+export { brandFromSettings };
 
 async function workspaceSettings(ctx: Ctx) {
   const [w] = await getDb().select({ settings: schema.workspace.settings }).from(schema.workspace).where(eq(schema.workspace.id, ctx.workspaceId));

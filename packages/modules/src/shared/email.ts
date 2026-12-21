@@ -1,13 +1,16 @@
+import { installBrand } from "./brand";
+
 /**
- * Envío de email transaccional con Brevo. Si no hay BREVO_API_KEY, no envía:
+ * Envío de email transaccional con Brevo. Si no hay BREVO_API_KEY y EMAIL_FROM, no envía:
  * lo deja registrado en el log del servidor (sin datos sensibles) y devuelve false.
+ * El remitente se llama como el negocio (Configuración → Tu negocio), salvo que EMAIL_FROM_NAME diga otra cosa.
  */
 export async function sendEmail(msg: { to: string; subject: string; text: string; html?: string }): Promise<boolean> {
   const html = msg.html ?? emailHtml(msg.subject, msg.text);
   const key = process.env.BREVO_API_KEY;
-  const from = process.env.EMAIL_FROM ?? "lucianorosanott@gmail.com";
-  if (!key) {
-    console.warn(`[email] Brevo sin configurar: no se envió "${msg.subject}". Configurá BREVO_API_KEY.`);
+  const from = process.env.EMAIL_FROM;
+  if (!key || !from) {
+    console.warn(`[email] Brevo sin configurar: no se envió "${msg.subject}". Configurá BREVO_API_KEY y EMAIL_FROM.`);
     if (process.env.NODE_ENV !== "production") console.info(`[email:dev] para ${msg.to}\n${msg.text}`);
     return false;
   }
@@ -15,7 +18,7 @@ export async function sendEmail(msg: { to: string; subject: string; text: string
     method: "POST",
     headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({
-      sender: { email: from, name: process.env.EMAIL_FROM_NAME ?? "AGENCYOS" },
+      sender: { email: from, name: process.env.EMAIL_FROM_NAME || (await installBrand()).name },
       to: [{ email: msg.to }],
       subject: msg.subject,
       textContent: msg.text,
@@ -30,7 +33,7 @@ export async function sendEmail(msg: { to: string; subject: string; text: string
   return true;
 }
 
-export const emailConfigured = () => Boolean(process.env.BREVO_API_KEY);
+export const emailConfigured = () => Boolean(process.env.BREVO_API_KEY && process.env.EMAIL_FROM);
 
 const escHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
 

@@ -593,7 +593,7 @@ export async function goalBriefing(ctx: Ctx, id: string) {
     bitacora_reciente: d.events.slice(0, 15).map((e) => ({ cuando: e.at.toISOString(), tipo: e.kind, mensaje: e.message })),
     reglas: [
       "Si el plan no está aprobado, proponelo con proponer_plan y esperá.",
-      "Antes de cada paso: actualizar_paso(estado=running). Si el paso necesita aprobación, se bloquea hasta que Luciano apruebe.",
+      "Antes de cada paso: actualizar_paso(estado=running). Si el paso necesita aprobación, se bloquea hasta que una persona lo apruebe en AGENCYOS.",
       "Escribí código en una rama, corré las pruebas; si fallan, registrá el error (actualizar_paso failed) y corregí antes de seguir.",
       "Nunca publiques, borres datos ni escribas a clientes sin un paso aprobado.",
       "Al terminar: terminar_objetivo con el resumen y la evidencia (pruebas, PR, capturas).",

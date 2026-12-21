@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "AGENCYOS", template: "%s · AGENCYOS" },
-  description: "Centro de mando de la agencia, los proyectos y el conocimiento de Luciano.",
+  description: "El sistema para manejar tu agencia: clientes, proyectos, presupuestos, cobros y conocimiento en un solo lugar.",
   applicationName: "AGENCYOS",
   icons: { icon: "/icons/icon.svg", apple: "/icons/apple-touch-icon.png" },
   robots: { index: false, follow: false },

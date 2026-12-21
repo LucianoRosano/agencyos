@@ -8,13 +8,13 @@ import { surveyAction } from "./actions";
 const SCORES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 /** Encuesta de satisfacción (NPS) de un proyecto terminado: 0–10 y un comentario opcional. */
-export function SurveyCard({ projectId, projectName }: { projectId: string; projectName: string }) {
+export function SurveyCard({ projectId, projectName, brandName }: { projectId: string; projectName: string; brandName: string }) {
   return (
     <Card className="p-5" data-testid="portal-survey">
       <ActionForm action={surveyAction.bind(null, projectId)} successMessage="¡Gracias por tu respuesta!">
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-1 text-[15px] font-medium text-text">
-            Terminamos «{projectName}». ¿Qué tan probable es que recomiendes a Luciano Rosano a un colega o amigo?
+            Terminamos «{projectName}». ¿Qué tan probable es que recomiendes a {brandName} a un colega o amigo?
           </legend>
           <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-11">
             {SCORES.map((n) => (

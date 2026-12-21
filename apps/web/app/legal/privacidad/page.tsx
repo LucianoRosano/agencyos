@@ -1,16 +1,22 @@
+import { installBrand } from "@agencyos/modules/shared/brand";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Privacidad · Luciano Rosano" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: { absolute: `Privacidad · ${(await installBrand()).name}` } };
+}
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const b = await installBrand();
   return (
     <>
       <h1>Política de privacidad</h1>
       <p>Última actualización: noviembre de 2026.</p>
       <h2>Responsable</h2>
       <p>
-        Luciano Rosano, Buenos Aires, Argentina, es responsable de los datos que se tratan en esta herramienta, conforme a la Ley 25.326 de Protección de los
+        {b.name}
+        {b.city ? `, ${b.city}` : ""}, Argentina, es responsable de los datos que se tratan en esta herramienta, conforme a la Ley 25.326 de Protección de los
         Datos Personales.
+        {b.email ? ` Contacto: ${b.email}.` : ""}
       </p>
       <h2>Qué datos se guardan</h2>
       <ul>
@@ -30,8 +36,8 @@ export default function PrivacyPage() {
       </p>
       <h2>Tus derechos</h2>
       <p>
-        Podés pedir acceso, rectificación o eliminación de tus datos escribiéndole a Luciano. La Agencia de Acceso a la Información Pública, órgano de control
-        de la Ley 25.326, atiende denuncias y reclamos de quienes consideren vulnerados sus derechos.
+        Podés pedir acceso, rectificación o eliminación de tus datos escribiéndole a {b.contact}. La Agencia de Acceso a la Información Pública, órgano de
+        control de la Ley 25.326, atiende denuncias y reclamos de quienes consideren vulnerados sus derechos.
       </p>
       <h2>Cuánto tiempo</h2>
       <p>Mientras dure la relación de trabajo y luego el tiempo que exijan las obligaciones legales y fiscales.</p>

@@ -18,7 +18,12 @@ export const workspace = pgTable("workspace", {
 });
 
 export type WorkspaceSettings = {
+  /** Nombre del negocio hacia los clientes (PDFs, portal, correos). */
   agencyName?: string;
+  /** Frase corta debajo del nombre (p. ej. «Desarrollo web»). */
+  agencyTagline?: string;
+  /** Persona de contacto (dueño o responsable) que nombran los textos al cliente. */
+  contactName?: string;
   agencyEmail?: string;
   agencyPhone?: string;
   agencyWebsite?: string;
@@ -26,6 +31,10 @@ export type WorkspaceSettings = {
   quoteFooter?: string;
   stalledDays?: number;
   maxActiveProjects?: number;
+  /** Fecha (ISO) en que se completó la bienvenida guiada. */
+  onboardedAt?: string;
+  /** Fecha (ISO) en que se ocultó la tarjeta «Primeros pasos» de Hoy. */
+  firstStepsHiddenAt?: string;
 };
 
 export const membership = pgTable(

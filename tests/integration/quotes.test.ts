@@ -15,6 +15,7 @@ import {
   updateQuote,
   voidQuote,
 } from "@agencyos/modules/quotes/service";
+import { updateWorkspaceSettings } from "@agencyos/modules/settings/service";
 import { and, eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { closeBrowser, renderQuoteHtml, renderQuotePdf } from "../../packages/pdf/src/index"; // @agencyos/pdf no es dependencia de la raíz
@@ -263,14 +264,22 @@ describe("presupuestos", () => {
     await expect(createQuote(agentCtx(ctx, ["read:all"]), baseQuote(c.id))).rejects.toThrow(/alcance/);
   });
 
-  it("genera el HTML y el PDF (A4) con la marca Luciano Rosano y el total", async () => {
+  it("sin marca cargada usa el nombre del producto, sin datos de nadie", async () => {
     const ctx = await makeWorkspace();
     const c = await makeClient(ctx);
     const q = await createQuote(ctx, baseQuote(c.id));
     const doc = await getQuoteDocument(ctx, q.id);
+    expect(doc?.brand).toMatchObject({ name: "AGENCYOS", email: null, phone: null, website: null });
+  });
+
+  it("genera el HTML y el PDF (A4) con la marca del negocio y el total", async () => {
+    const ctx = await makeWorkspace();
+    await updateWorkspaceSettings(ctx, { agencyName: "Estudio Norte", contactName: "Ana Gómez", agencyPhone: "11 4000-1234" });
+    const c = await makeClient(ctx);
+    const q = await createQuote(ctx, baseQuote(c.id));
+    const doc = await getQuoteDocument(ctx, q.id);
     if (!doc) throw new Error("doc");
-    expect(doc.brand.name).toBe("Luciano Rosano");
-    expect(doc.brand.phone).toBe("11 5526-0021");
+    expect(doc.brand).toMatchObject({ name: "Estudio Norte", initials: "EN", phone: "11 4000-1234", contact: "Ana" });
     const html = renderQuoteHtml(doc);
     expect(html).toContain("$ 384.750");
     expect(html).toContain("Precios finales");

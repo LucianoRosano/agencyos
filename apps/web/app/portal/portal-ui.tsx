@@ -60,7 +60,7 @@ export function PortalSignOut() {
 }
 
 /** Aprobar o pedir cambios en una entrega que espera la aprobación del cliente. */
-export function DeliverableActions({ id, title }: { id: string; title: string }) {
+export function DeliverableActions({ id, title, contact }: { id: string; title: string; contact: string }) {
   const { exec, pending } = useAction();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -81,14 +81,14 @@ export function DeliverableActions({ id, title }: { id: string; title: string })
         open={open}
         onOpenChange={setOpen}
         title="Pedir cambios"
-        description={`Contale a Luciano qué hay que cambiar en «${title}».`}
+        description={`Contale a ${contact} qué hay que cambiar en «${title}».`}
         trigger={
           <Button variant="secondary" className="h-11">
             <MessageSquareWarning className="size-4" /> Pedir cambios
           </Button>
         }
       >
-        <ActionForm action={requestChangesAction.bind(null, id)} successMessage="Le avisamos a Luciano" onSuccess={() => setOpen(false)}>
+        <ActionForm action={requestChangesAction.bind(null, id)} successMessage={`Le avisamos a ${contact}`} onSuccess={() => setOpen(false)}>
           <TextAreaField label="¿Qué hay que cambiar?" name="comment" rows={5} required className="text-base md:text-sm" />
           <SubmitButton>Enviar pedido de cambios</SubmitButton>
         </ActionForm>
@@ -197,6 +197,6 @@ export function FeedbackForm({ projectId }: { projectId: string }) {
 }
 
 /** Aceptar o rechazar un presupuesto desde el portal (misma regla y misma firma que el enlace público). */
-export function QuoteDecisionForm({ quoteId, defaultName }: { quoteId: string; defaultName: string }) {
-  return <ClientDecisionForm action={decideQuoteAction.bind(null, quoteId)} defaultName={defaultName} />;
+export function QuoteDecisionForm({ quoteId, defaultName, contact }: { quoteId: string; defaultName: string; contact: string }) {
+  return <ClientDecisionForm action={decideQuoteAction.bind(null, quoteId)} defaultName={defaultName} contact={contact} />;
 }

@@ -1,6 +1,7 @@
 import { diffDays, todayAR } from "@agencyos/core";
 import { type DbOrTx, schema } from "@agencyos/db";
 import { and, asc, desc, eq } from "drizzle-orm";
+import { brandFromSettings } from "../shared/brand";
 import { scoped } from "../shared/db";
 import { ENTITY_KEYS } from "./catalog";
 
@@ -247,7 +248,10 @@ const isUuid = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f-]
 /** Arma el contexto de datos para un evento (o un elemento de una programación). */
 export async function buildRunData(db: DbOrTx, workspaceId: string, ev: TriggerEvent): Promise<RunData> {
   const ws = { workspaceId };
+  const [w] = await db.select({ settings: schema.workspace.settings }).from(schema.workspace).where(eq(schema.workspace.id, workspaceId));
+  const b = brandFromSettings(w?.settings);
   const data: RunData = {
+    negocio: { nombre: b.name, contacto: b.contactName ?? b.name, email: b.email, telefono: b.phone, web: b.website },
     evento: {
       id: ev.id ?? null,
       tipo: ev.type,

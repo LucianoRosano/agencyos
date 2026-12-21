@@ -20,7 +20,8 @@ export async function GET() {
     return htmlPage("App ya configurada", `<h1>La GitHub App ya está configurada</h1><p><a href="/repositorios">Volver a Repositorios</a></p>`);
   const state = newOAuthState();
   (await cookies()).set("gh_state", state, { httpOnly: true, secure: true, sameSite: "lax", path: "/api/github", maxAge: 600 });
-  const manifest = JSON.stringify(buildManifest(appUrl));
+  const { installBrand } = await import("@agencyos/modules/shared/brand");
+  const manifest = JSON.stringify(buildManifest(appUrl, (await installBrand()).name));
   return htmlPage(
     "Crear la GitHub App",
     `<h1>Crear la GitHub App «AGENCYOS»</h1>

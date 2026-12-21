@@ -17,7 +17,7 @@ export async function listApprovals(ctx: Ctx, status?: string) {
 
 /**
  * Aprobar una propuesta de Claude: queda aprobada y se crea una tarea para hoy con el detalle
- * (la ejecución la hace Luciano o Claude con el permiso que corresponda). Rechazar la cierra.
+ * (la ejecución la hace una persona o Claude con el permiso que corresponda). Rechazar la cierra.
  */
 export async function decideApproval(ctx: Ctx, id: string, decision: "approved" | "rejected") {
   assertCan(ctx, "manage", "approval");

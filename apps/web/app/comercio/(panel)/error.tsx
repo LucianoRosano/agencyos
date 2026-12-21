@@ -9,7 +9,7 @@ export default function ShopError({ reset }: { reset: () => void }) {
       <EmptyState
         icon={<CircleAlert />}
         title="Algo salió mal"
-        description="Probá de nuevo. Si sigue pasando, avisale a Luciano."
+        description="Probá de nuevo. Si sigue pasando, avisale a quien te dio acceso."
         action={<Button onClick={reset}>Reintentar</Button>}
       />
     </Card>

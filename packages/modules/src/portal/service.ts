@@ -8,6 +8,7 @@ import { uploadFile } from "../library/service";
 import { acceptanceBlock, acceptanceFor } from "../quotes/acceptance";
 import { decideQuoteForClient, openQuoteForClient } from "../quotes/public";
 import { getQuoteDocument } from "../quotes/queries";
+import { brandOf } from "../shared/brand";
 import { signPath, verifySignedPath } from "../shared/crypto";
 import { assertFullAccess, scoped } from "../shared/db";
 import { addRevisionItem } from "../sites/service";
@@ -27,7 +28,7 @@ export type PortalCtx = Pick<Ctx, "workspaceId" | "userId" | "role" | "actor" | 
 
 function requireClient(pc: PortalCtx): string {
   if (pc.role !== "client" || !pc.userId) throw forbidden();
-  if (!pc.clientId) throw forbidden("Tu acceso todavía no tiene un cliente asignado. Escribile a Luciano.");
+  if (!pc.clientId) throw forbidden("Tu acceso todavía no tiene un cliente asignado. Escribile a quien te dio acceso al portal.");
   return pc.clientId;
 }
 
@@ -267,7 +268,7 @@ export async function addSiteFeedback(pc: PortalCtx, projectId: string, raw: unk
     .innerJoin(schema.site, and(eq(schema.site.id, schema.revisionRound.siteId), eq(schema.site.workspaceId, schema.revisionRound.workspaceId)))
     .where(and(scoped(schema.revisionRound, pc), eq(schema.revisionRound.status, "open"), eq(schema.site.projectId, p.id), isNull(schema.site.deletedAt)))
     .limit(1);
-  if (!round) throw conflict("No hay una ronda de revisión abierta. Luciano te avisa cuando abra la próxima.");
+  if (!round) throw conflict(`No hay una ronda de revisión abierta. ${(await brandOf(pc.workspaceId)).contact} te avisa cuando abra la próxima.`);
   // El service de sitios exige permisos internos: se usa el contexto de sistema con el cliente como actor visible.
   const sys: Ctx = { ...systemCtx(pc.workspaceId), actor: { type: "system", id: pc.userId, name: `${pc.actor.name} (cliente)` } };
   const item = await addRevisionItem(sys, round.id, { ...input, status: "open", assignee: "user" });

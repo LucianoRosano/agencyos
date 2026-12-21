@@ -145,9 +145,10 @@ function createAuth() {
         sendMagicLink: async ({ email, url }) => {
           const { magicLinkAllowed } = await import("../users/service");
           if (!(await magicLinkAllowed(email))) return;
+          const { installBrand } = await import("../shared/brand");
           await sendEmail({
             to: email,
-            subject: "Luciano Rosano · Tu enlace para entrar al portal",
+            subject: `${(await installBrand()).name} · Tu enlace para entrar al portal`,
             text: `Abrí este enlace para entrar al portal (vence en 15 minutos y sirve una sola vez):\n${url}\n\nSi no lo pediste, ignorá este mail.`,
           });
         },

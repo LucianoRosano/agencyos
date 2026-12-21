@@ -3,6 +3,7 @@ import { pendingSurveys, portalHome } from "@agencyos/modules/portal/service";
 import { Badge, Card, EmptyState, PageHeader, Progress, SectionLabel } from "@agencyos/ui";
 import { FolderKanban, PackageCheck } from "lucide-react";
 import Link from "next/link";
+import { ctxBrand } from "@/lib/brand";
 import { firstName, requirePortalCtx } from "@/lib/session";
 import { SurveyCard } from "./survey-card";
 
@@ -13,12 +14,13 @@ const DELIVERABLE_TONE = { pending: "neutral", delivered: "accent", approved: "s
 
 export default async function PortalHome() {
   const pc = await requirePortalCtx();
+  const brand = ctxBrand(pc);
   if (!pc.clientId)
     return (
       <EmptyState
         icon={<FolderKanban />}
         title="Tu acceso todavía no tiene proyectos"
-        description="Luciano tiene que vincular tu cuenta con tu empresa. Escribile y lo resuelve en un minuto."
+        description={`${brand.contact} tiene que vincular tu cuenta con tu empresa. Escribile y lo resuelve en un minuto.`}
       />
     );
   const [data, surveys] = await Promise.all([portalHome(pc), pendingSurveys(pc)]);
@@ -37,7 +39,7 @@ export default async function PortalHome() {
       />
       {surveys[0] ? (
         <section aria-label="Encuesta de satisfacción">
-          <SurveyCard key={surveys[0].id} projectId={surveys[0].id} projectName={surveys[0].name} />
+          <SurveyCard key={surveys[0].id} projectId={surveys[0].id} projectName={surveys[0].name} brandName={brand.name} />
         </section>
       ) : null}
       <section aria-labelledby="proyectos">
@@ -68,7 +70,12 @@ export default async function PortalHome() {
           </div>
         ) : (
           <Card className="p-5">
-            <EmptyState compact icon={<FolderKanban />} title="Todavía no hay proyectos" description="Cuando Luciano arranque tu proyecto lo vas a ver acá." />
+            <EmptyState
+              compact
+              icon={<FolderKanban />}
+              title="Todavía no hay proyectos"
+              description={`Cuando ${brand.contact} arranque tu proyecto lo vas a ver acá.`}
+            />
           </Card>
         )}
       </section>

@@ -100,7 +100,7 @@ export function buildMcpServer(ctx: Ctx) {
     { name: "agencyos", version: "1.0.0" },
     {
       instructions:
-        "AGENCYOS es el sistema operativo de la agencia de Luciano Rosano. Usá ver_hoy para saber qué hay que hacer. Las escrituras fuera de tus alcances se piden con proponer_cambio (crea una aprobación).",
+        "AGENCYOS es el sistema con el que este negocio maneja clientes, proyectos, presupuestos, finanzas y conocimiento. Usá ver_hoy para saber qué hay que hacer. Las escrituras fuera de tus alcances se piden con proponer_cambio (crea una aprobación).",
     },
   );
 
@@ -1015,7 +1015,7 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
     {
       title: "Proponer el plan de un objetivo",
       description:
-        "Divide el objetivo en pasos (tipo: task, code, test, research, review, deploy, other). Marcá requiere_aprobacion en lo riesgoso (publicar, borrar, escribir a clientes). Luciano lo aprueba antes de ejecutar.",
+        "Divide el objetivo en pasos (tipo: task, code, test, research, review, deploy, other). Marcá requiere_aprobacion en lo riesgoso (publicar, borrar, escribir a clientes). Una persona lo aprueba en AGENCYOS antes de ejecutar.",
       inputSchema: {
         id: z.string().uuid(),
         pasos: z
@@ -1037,7 +1037,7 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
         await proposePlan(ctx, id, {
           steps: pasos.map((p) => ({ title: p.titulo, kind: p.tipo, detailMd: p.detalle, requiresApproval: p.requiere_aprobacion })),
         });
-        return { ok: true, mensaje: "Plan enviado: esperá a que Luciano lo apruebe (estado «Listo para ejecutar»)." };
+        return { ok: true, mensaje: "Plan enviado: esperá a que lo aprueben en AGENCYOS (estado «Listo para ejecutar»)." };
       },
     ),
   );
@@ -1060,7 +1060,7 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
       async ({ id, paso, estado, resultado }: { id: string; paso: number; estado: "running" | "done" | "failed" | "skipped"; resultado?: string }) => {
         const r = await updateStep(ctx, id, paso, { status: estado, resultMd: resultado });
         return r.blocked
-          ? { ok: false, bloqueado: true, mensaje: "Este paso necesita la aprobación de Luciano. Esperá y volvé a consultar con tomar_objetivo." }
+          ? { ok: false, bloqueado: true, mensaje: "Este paso necesita la aprobación de una persona. Esperá y volvé a consultar con tomar_objetivo." }
           : { ok: true };
       },
     ),
@@ -1070,7 +1070,7 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
     "registrar_avance",
     {
       title: "Anotar en la bitácora",
-      description: "Nota de avance, pregunta para Luciano (le llega como notificación), error encontrado o corrección aplicada.",
+      description: "Nota de avance, pregunta para la persona responsable (le llega como notificación), error encontrado o corrección aplicada.",
       inputSchema: { id: z.string().uuid(), tipo: z.enum(["note", "question", "fix", "error"]).optional(), mensaje: z.string().min(1).max(4000) },
     },
     wrap("registrar_avance", async ({ id, tipo, mensaje }: { id: string; tipo?: string; mensaje: string }) =>
@@ -1520,7 +1520,7 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
     {
       title: "Proponer plan de repositorios",
       description:
-        "Genera un plan determinístico (convención de nombres, topics, descripción, archivos estándar vía PR, seguridad, protección) para los repositorios indicados o para todos. Queda pendiente: solo Luciano lo aprueba en AGENCYOS.",
+        "Genera un plan determinístico (convención de nombres, topics, descripción, archivos estándar vía PR, seguridad, protección) para los repositorios indicados o para todos. Queda pendiente: solo una persona lo aprueba en AGENCYOS.",
       inputSchema: { repositorios: z.array(z.string().uuid()).max(200).optional() },
     },
     wrap("proponer_plan_repos", async ({ repositorios }: { repositorios?: string[] }) => {
@@ -1534,7 +1534,7 @@ Devuelve el veredicto (conviene / con cuidado / no conviene) con los motivos y l
     {
       title: "Proponer cambio",
       description:
-        "Para cualquier cambio fuera de tus alcances (borrar, cambiar estados de clientes, dinero, mails a clientes…): crea una aprobación que Luciano revisa en AGENCYOS.",
+        "Para cualquier cambio fuera de tus alcances (borrar, cambiar estados de clientes, dinero, mails a clientes…): crea una aprobación que una persona revisa en AGENCYOS.",
       inputSchema: {
         titulo: z.string().min(1).max(200),
         detalle: z.string().min(1).max(10000),

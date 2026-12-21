@@ -44,7 +44,7 @@ export function variablesIn(text: string): string[] {
   return out;
 }
 
-/** Nombre de pila: "María José Pérez" → "María José" (nombre compuesto común), "Luciano Rosano" → "Luciano". */
+/** Nombre de pila: "María José Pérez" → "María José" (nombre compuesto común), "Ana Gómez" → "Ana". */
 export function firstName(full: string | null | undefined): string {
   const parts = (full ?? "").trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return "";

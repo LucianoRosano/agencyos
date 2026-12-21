@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # AGENCYOS · configuración inicial del VPS (una sola vez, como el usuario de deploy).
-#   infra/scripts/first-setup.sh <dominio> [--email <acme-email>] [--force]
+#   infra/scripts/first-setup.sh <dominio> --email <email-del-responsable> [--force]
 #
 # Genera con permisos 600 (nunca se commitean):
 #   infra/.env          variables de docker compose (dominio, email ACME, basic auth de staging)
@@ -15,7 +15,7 @@ main() {
   # shellcheck source=infra/scripts/lib.sh
   source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-  local domain="" email="lucianorosanott@gmail.com" force=0
+  local domain="" email="" force=0
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --email)
@@ -33,7 +33,8 @@ main() {
         ;;
     esac
   done
-  [[ -n "$domain" ]] || die "uso: first-setup.sh <dominio> [--email <email>] [--force]   (ej.: first-setup.sh agencyos.com.ar)"
+  [[ -n "$domain" ]] || die "uso: first-setup.sh <dominio> --email <email> [--force]   (ej.: first-setup.sh panel.tunegocio.com.ar --email vos@tunegocio.com.ar)"
+  [[ -n "$email" ]] || die "falta --email: el email del responsable (avisos de Let's Encrypt y de notificaciones push)"
   domain="${domain#https://}"
   domain="${domain%/}"
   [[ "$domain" =~ ^[a-z0-9]([a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$ ]] || die "dominio inválido: $domain (solo minúsculas, sin https://)"
@@ -145,7 +146,7 @@ EMAIL_FROM_NAME=AGENCYOS
 # Push (opcional): npx web-push generate-vapid-keys
 VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY=
-VAPID_SUBJECT=mailto:lucianorosanott@gmail.com
+VAPID_SUBJECT=mailto:$email
 EOF
 }
 

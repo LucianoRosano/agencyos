@@ -4,6 +4,7 @@ import { count, eq } from "drizzle-orm";
 import { assertPasswordNotPwned, getAuth, hashNewPassword } from "../auth/server";
 import { DEFAULT_CATEGORIES, DEFAULT_QUOTE_TEMPLATE, PROJECT_TEMPLATES } from "./templates";
 
+/** Al instalar se prende todo; la bienvenida guiada deja solo lo que el negocio va a usar. */
 export const DEFAULT_MODULES = [
   "inbox",
   "crm",
@@ -22,6 +23,18 @@ export const DEFAULT_MODULES = [
   "library",
   "automations",
   "review",
+  "central",
+  "business",
+  "reports",
+  "decide",
+  "shops",
+  "ventures",
+  "intel",
+  "control",
+  "invest",
+  "trading",
+  "fx",
+  "life",
 ];
 
 export async function isSetupDone(): Promise<boolean> {
@@ -69,7 +82,7 @@ export async function seedStructure(t: Tx, workspaceId: string, userId: string) 
   return { spaces, ledgers };
 }
 
-export type SetupInput = { name: string; email: string; password: string };
+export type SetupInput = { name: string; email: string; password: string; business?: string };
 
 /** Crea el workspace, el usuario dueño y la estructura inicial. Solo funciona una vez. */
 export async function createOwner(input: SetupInput): Promise<{ userId: string; workspaceId: string }> {
@@ -106,10 +119,16 @@ async function createWorkspaceFor(userId: string, input: SetupInput): Promise<{ 
     const [ws] = await t
       .insert(schema.workspace)
       .values({
-        name: "AGENCYOS",
+        name: input.business?.trim() || input.name,
         slug: "agencyos",
         enabledModules: DEFAULT_MODULES,
-        settings: { agencyName: input.name, agencyEmail: input.email.toLowerCase(), stalledDays: 14, maxActiveProjects: 8 },
+        settings: {
+          agencyName: input.business?.trim() || input.name,
+          contactName: input.name,
+          agencyEmail: input.email.toLowerCase(),
+          stalledDays: 14,
+          maxActiveProjects: 8,
+        },
       })
       .returning();
     if (!ws) throw new Error("No se pudo crear el workspace");

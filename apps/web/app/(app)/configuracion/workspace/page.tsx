@@ -4,7 +4,7 @@ import { TargetRateForm } from "@/components/time/target-rate-form";
 import { requireCtx } from "@/lib/session";
 import { WorkspaceForm } from "./workspace-form";
 
-export const metadata = { title: "Agencia · Configuración" };
+export const metadata = { title: "Tu negocio · Configuración" };
 
 export default async function WorkspacePage() {
   const ctx = await requireCtx();
@@ -13,9 +13,9 @@ export default async function WorkspacePage() {
   return (
     <div className="flex flex-col gap-5">
       <Card className="p-5">
-        <SectionLabel className="mb-1">Datos para documentos</SectionLabel>
+        <SectionLabel className="mb-1">Tu negocio</SectionLabel>
         <p className="mb-4 text-[13px] text-text-muted">
-          Así aparecés frente a tus clientes en presupuestos y constancias. El sistema se llama AGENCYOS; hacia afuera la marca es la tuya.
+          Así aparecés frente a tus clientes en presupuestos, constancias, informes y el portal. El sistema se llama AGENCYOS; hacia afuera la marca es la tuya.
         </p>
         <WorkspaceForm s={ctx.workspace.settings} usedMb={usage ? Math.ceil(usage.used / 1024 / 1024) : undefined} />
       </Card>

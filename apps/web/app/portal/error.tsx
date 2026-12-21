@@ -8,7 +8,7 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
     <EmptyState
       icon={<TriangleAlert />}
       title="Algo salió mal al cargar esta pantalla"
-      description="Podés reintentar; si persiste, escribile a Luciano."
+      description="Podés reintentar; si persiste, escribile a quien te dio acceso al portal."
       action={<Button onClick={reset}>Reintentar</Button>}
     />
   );

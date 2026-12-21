@@ -3,13 +3,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LazyNavProgress } from "@/components/shell/nav-progress-lazy";
 import { ShopNav, ShopSignOut, ShopSwitcher } from "@/components/shop/shop-ui";
+import { getInstallBrand } from "@/lib/brand";
 import { requireShopCtx } from "@/lib/session";
 
 export const metadata: Metadata = { title: { default: "Comercio", template: "%s · Gestión" }, robots: { index: false, follow: false } };
 
-/** Sistema de gestión para comercios (SaaS): marca del comercio, «por Luciano Rosano». */
+/** Sistema de gestión para comercios (SaaS): marca del comercio, «por» el negocio que lo ofrece. */
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
   const sc = await requireShopCtx();
+  const vendor = await getInstallBrand();
   const shops = (await shopMemberships(sc.userId)).map((r) => ({ id: r.s.id, name: r.s.name }));
   const initials = sc.shopName
     .split(/\s+/)
@@ -26,7 +28,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
             </span>
             <span className="min-w-0">
               <span className="block truncate text-[15px] font-medium leading-tight">{sc.shopName}</span>
-              <span className="block font-mono text-[11px] uppercase tracking-[0.04em] text-text-faint">Gestión · por Luciano Rosano</span>
+              <span className="block font-mono text-[11px] uppercase tracking-[0.04em] text-text-faint">Gestión · por {vendor.name}</span>
             </span>
           </Link>
           <span className="ml-auto flex items-center gap-2">

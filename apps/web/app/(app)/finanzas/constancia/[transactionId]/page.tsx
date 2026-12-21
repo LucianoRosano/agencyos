@@ -1,5 +1,6 @@
 import { formatDate, formatMoney, todayAR } from "@agencyos/core";
 import { getReceipt } from "@agencyos/modules/finance/queries";
+import { brandFromSettings } from "@agencyos/modules/shared/brand";
 import { Button, Card, EmptyState } from "@agencyos/ui";
 import { ArrowLeft, FileX } from "lucide-react";
 import Link from "next/link";
@@ -42,13 +43,8 @@ export default async function ConstanciaPage({ params }: { params: Promise<{ tra
     );
   }
   const { tx, receivable, client, settings, number } = data;
-  const issuer = {
-    name: settings.agencyName?.trim() || "Luciano Rosano",
-    email: settings.agencyEmail?.trim() || "lucianorosanott@gmail.com",
-    phone: settings.agencyPhone?.trim() || "11 5526-0021",
-    web: settings.agencyWebsite?.trim(),
-    city: settings.agencyCity?.trim(),
-  };
+  const b = brandFromSettings(settings);
+  const issuer = { name: b.name, email: b.email, phone: b.phone, web: b.website, city: b.city };
   return (
     <div className="mx-auto max-w-[210mm]">
       <style>{PRINT_CSS}</style>
@@ -66,8 +62,12 @@ export default async function ConstanciaPage({ params }: { params: Promise<{ tra
             <p className="text-[22px] font-semibold tracking-tight">{issuer.name}</p>
             <p className="mt-1 text-[13px] leading-relaxed">
               {issuer.email}
-              <br />
-              WhatsApp {issuer.phone}
+              {issuer.phone ? (
+                <>
+                  {issuer.email ? <br /> : null}
+                  WhatsApp {issuer.phone}
+                </>
+              ) : null}
               {issuer.web ? (
                 <>
                   <br />

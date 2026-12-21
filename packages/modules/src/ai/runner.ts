@@ -8,6 +8,7 @@ import { and, eq } from "drizzle-orm";
 import { addComment } from "../collab/service";
 import { buildMcpServer } from "../mcp/server";
 import { getNote } from "../notes/queries";
+import { brandOf, withBrand } from "../shared/brand";
 import { getDb } from "../shared/db";
 import { getBlueprint, getBrief, getSite, listRequirements } from "../sites/queries";
 import { agentDef, COMMON_RULES } from "./agents";
@@ -142,8 +143,9 @@ export async function executeRun(runId: string): Promise<RunRow["status"]> {
     // El agente actúa en nombre de quien lo pidió (nunca con más permisos que esa persona) y con sus alcances.
     const [m] = run.createdBy
       ? await db
-          .select({ role: schema.membership.role })
+          .select({ role: schema.membership.role, name: schema.user.name })
           .from(schema.membership)
+          .innerJoin(schema.user, eq(schema.user.id, schema.membership.userId))
           .where(and(eq(schema.membership.workspaceId, run.workspaceId), eq(schema.membership.userId, run.createdBy), eq(schema.membership.status, "active")))
           .limit(1)
       : [];
@@ -155,8 +157,9 @@ export async function executeRun(runId: string): Promise<RunRow["status"]> {
     if (blocked) throw new StopRun("budget_exceeded", "budget_exceeded", blocked);
 
     const input = run.input as RunInput;
-    const system = `${COMMON_RULES}\n\n${provider.config.agentPrompts?.[def.key] ?? def.prompt}\n\nHoy es ${new Date().toLocaleDateString("es-AR", { timeZone: "America/Buenos_Aires" })}. Tenés como máximo ${agent.maxSteps} pasos.`;
-    const userText = `Pedido de Luciano: ${input.request ?? ""}${await entityContext(agentCtx, input)}`;
+    const brand = await brandOf(run.workspaceId);
+    const system = `${withBrand(COMMON_RULES, brand)}\n\n${withBrand(provider.config.agentPrompts?.[def.key] ?? def.prompt, brand)}\n\nHoy es ${new Date().toLocaleDateString("es-AR", { timeZone: "America/Buenos_Aires" })}. Tenés como máximo ${agent.maxSteps} pasos.`;
+    const userText = `Pedido de ${m.name || brand.contact}: ${input.request ?? ""}${await entityContext(agentCtx, input)}`;
 
     // Herramientas: las del servidor MCP, filtradas por las habilitadas para el agente.
     const server = buildMcpServer(agentCtx);

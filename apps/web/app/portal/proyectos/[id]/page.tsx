@@ -5,6 +5,7 @@ import { Download, ExternalLink, FileText, ListChecks, MessageSquareText, Packag
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MarkdownView } from "@/components/markdown";
+import { ctxBrand } from "@/lib/brand";
 import { renderMarkdown } from "@/lib/markdown";
 import { requirePortalCtx } from "@/lib/session";
 import { DeliverableActions, FeedbackForm } from "../../portal-ui";
@@ -24,6 +25,7 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
   const data = await portalProject(pc, id);
   if (!data) notFound();
   const { project: p, phases, deliverables, site, files } = data;
+  const { contact } = ctxBrand(pc);
   const html = deliverables.map((d) => (d.contentMd ? renderMarkdown(d.contentMd) : ""));
   return (
     <div className="flex flex-col gap-6">
@@ -75,7 +77,7 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
               ))}
             </ol>
           ) : (
-            <EmptyState compact icon={<ListChecks />} title="Sin etapas cargadas" description="Luciano carga las etapas cuando arranca el proyecto." />
+            <EmptyState compact icon={<ListChecks />} title="Sin etapas cargadas" description={`${contact} carga las etapas cuando arranca el proyecto.`} />
           )}
         </Card>
       </section>
@@ -98,7 +100,7 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
                 <p className="text-[12px] text-text-faint">
                   {d.approvedAt ? `Aprobada el ${formatDate(d.approvedAt)}` : d.dueDate ? `Fecha: ${formatDate(d.dueDate)}` : "Sin fecha"}
                 </p>
-                {d.status === "delivered" ? <DeliverableActions id={d.id} title={d.title} /> : null}
+                {d.status === "delivered" ? <DeliverableActions id={d.id} title={d.title} contact={contact} /> : null}
               </Card>
             ))}
           </div>
@@ -151,7 +153,7 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
               <p className="text-[13px] text-text-muted">
                 {site.rounds.length
                   ? `No hay una ronda abierta. La última fue la R${site.rounds[0]?.number}.`
-                  : "Todavía no hay rondas de revisión. Luciano te avisa cuando abra la primera."}
+                  : `Todavía no hay rondas de revisión. ${contact} te avisa cuando abra la primera.`}
               </p>
             )}
           </Card>
@@ -181,7 +183,7 @@ export default async function PortalProjectPage({ params }: { params: Promise<{ 
               compact
               icon={<FileText />}
               title="No hay recursos compartidos"
-              description="Los archivos que Luciano comparta con vos (logos, documentos, accesos) aparecen acá."
+              description={`Los archivos que ${contact} comparta con vos (logos, documentos, accesos) aparecen acá.`}
             />
           )}
         </Card>

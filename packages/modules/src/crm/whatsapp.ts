@@ -140,7 +140,7 @@ function mdLine(s: string) {
 }
 
 /**
- * Transcripción en Markdown de un día. `me` es el participante que es Luciano (se muestra como `meLabel`).
+ * Transcripción en Markdown de un día. `me` es el participante que es quien importa (se muestra como `meLabel`).
  * Trunca a `max` caracteres agregando cuántos mensajes quedaron afuera.
  */
 export function dayTranscript(day: { date: string; messages: WaMessage[] }, opts: { me?: string | null; meLabel?: string; max?: number } = {}) {

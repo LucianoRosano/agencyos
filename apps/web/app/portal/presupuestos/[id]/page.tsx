@@ -56,9 +56,9 @@ export default async function PortalQuotePage({ params }: { params: Promise<{ id
             {decision.decision === "accepted" ? "✓ Aceptado" : "Rechazado"} por <strong>{decision.signerName}</strong> el {formatDate(decision.at)}.
           </p>
         ) : open ? (
-          <QuoteDecisionForm quoteId={quote.id} defaultName={pc.user.name} />
+          <QuoteDecisionForm quoteId={quote.id} defaultName={pc.user.name} contact={doc.brand.contact} />
         ) : (
-          <p className="mt-3 text-[14px] text-text-muted">Este presupuesto ya no admite respuestas en línea. Escribile a Luciano.</p>
+          <p className="mt-3 text-[14px] text-text-muted">Este presupuesto ya no admite respuestas en línea. Escribile a {doc.brand.contact}.</p>
         )}
       </Card>
     </div>

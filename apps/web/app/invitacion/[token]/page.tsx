@@ -3,28 +3,24 @@ import { hitRateLimit, RATE_RULES } from "@agencyos/modules/shared/rate-limit";
 import { openInvitation } from "@agencyos/modules/users/service";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BrandMark } from "@/components/brand-mark";
 import { Logo } from "@/components/logo";
+import { getInstallBrand } from "@/lib/brand";
 import { getSession, requestIp } from "@/lib/session";
 import { AcceptExisting, NewAccountForm, SignOutButton } from "./invite-forms";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Invitación", robots: { index: false, follow: false } };
 
-function Shell({ children, brand }: { children: React.ReactNode; brand: "agencyos" | "lr" }) {
+type ShellBrand = { name: string; initials: string; tagline: string | null } | null;
+
+/** `brand`: la marca del negocio (invitaciones al portal de clientes); sin marca, el logo del producto. */
+function Shell({ children, brand }: { children: React.ReactNode; brand: ShellBrand }) {
   return (
     <main className="bg-grid relative flex min-h-dvh items-center justify-center px-4 py-10">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_40%_at_50%_0%,rgba(124,92,255,0.18),transparent)]" />
       <div className="relative w-full max-w-[420px]">
-        <div className="mb-8 flex justify-center">
-          {brand === "lr" ? (
-            <span className="flex items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-[10px] border border-border-strong font-semibold">LR</span>
-              <span className="text-[15px] font-medium">Luciano Rosano</span>
-            </span>
-          ) : (
-            <Logo />
-          )}
-        </div>
+        <div className="mb-8 flex justify-center">{brand ? <BrandMark brand={brand} /> : <Logo />}</div>
         <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-border bg-surface p-6 shadow-[var(--shadow-pop)] md:p-8">{children}</div>
       </div>
     </main>
@@ -36,7 +32,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ tok
   const rl = await hitRateLimit(`invitacion:ver:${await requestIp()}`, RATE_RULES.invitationView);
   if (!rl.ok) {
     return (
-      <Shell brand="agencyos">
+      <Shell brand={null}>
         <h1 className="text-xl font-semibold">Demasiados intentos</h1>
         <p className="text-sm text-text-muted">Esperá unos minutos y volvé a abrir el enlace.</p>
       </Shell>
@@ -45,9 +41,9 @@ export default async function InvitationPage({ params }: { params: Promise<{ tok
   const inv = await openInvitation(token);
   if (!inv) {
     return (
-      <Shell brand="agencyos">
+      <Shell brand={null}>
         <h1 className="text-xl font-semibold">La invitación venció o ya se usó</h1>
-        <p className="text-sm text-text-muted">Pedile a Luciano Rosano un enlace nuevo.</p>
+        <p className="text-sm text-text-muted">Pedile a {(await getInstallBrand()).contact} un enlace nuevo.</p>
         <Link href="/login" className="text-[13px] text-text-muted underline-offset-2 hover:underline">
           Ir a ingresar
         </Link>
@@ -58,7 +54,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ tok
   const isClient = inv.role === "client";
   const sameUser = s && s.user.email.toLowerCase() === inv.email.toLowerCase();
   return (
-    <Shell brand={isClient ? "lr" : "agencyos"}>
+    <Shell brand={isClient ? await getInstallBrand() : null}>
       <div>
         <h1 className="text-xl font-semibold">{isClient ? "Tu acceso al portal" : `Te invitaron a ${inv.workspaceName}`}</h1>
         <p className="mt-1 text-sm text-text-muted">

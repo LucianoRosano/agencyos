@@ -109,7 +109,8 @@ export async function sendPush(workspaceId: string, userId: string, payload: Pus
     .where(and(eq(schema.pushSubscription.userId, userId), eq(schema.pushSubscription.workspaceId, workspaceId)));
   if (!subs.length) return 0;
   const vapid = await vapidFor(workspaceId);
-  const subject = process.env.VAPID_SUBJECT ?? "mailto:lucianorosanott@gmail.com";
+  // VAPID exige un contacto (mailto: o https:). Sin VAPID_SUBJECT se usa la dirección pública de la app.
+  const subject = process.env.VAPID_SUBJECT || process.env.APP_URL || "https://localhost";
   let sent = 0;
   for (const s of subs) {
     try {

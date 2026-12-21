@@ -1,5 +1,5 @@
 /**
- * Informe mensual para el cliente: A4, papelería común (Inter + Source Serif), la marca de la agencia (Luciano Rosano) y solo las secciones con datos.
+ * Informe mensual para el cliente: A4, papelería común (Inter + Source Serif), la marca del negocio y solo las secciones con datos.
  * Plantilla pura (sin Node ni navegador); el render a PDF usa el Chromium compartido.
  */
 import { formatDate, formatMoney } from "@agencyos/core";

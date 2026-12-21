@@ -499,7 +499,7 @@ export default async function ClientPage({
             </SectionLabel>
             <InteractionForm clientId={id} contacts={contactOpts} now={nowAR} compact />
             <div className="mt-4 border-t border-border pt-4">
-              <WhatsappImportSheet clientId={id} contacts={contactOpts} />
+              <WhatsappImportSheet clientId={id} contacts={contactOpts} myName={ctx.user.name} />
             </div>
           </Card>
         </div>

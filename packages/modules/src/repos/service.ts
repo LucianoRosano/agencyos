@@ -3,6 +3,7 @@ import { audit, recordEvent } from "@agencyos/core/events";
 import { schema, type Tx } from "@agencyos/db";
 import { and, asc, desc, eq, inArray, isNull, notInArray, sql } from "drizzle-orm";
 import { z } from "zod";
+import { brandOf } from "../shared/brand";
 import { assertOwned, getDb, scoped } from "../shared/db";
 import { type GhRepo, type GitHubClient, getGitHubClient, type InstallationApi, verifyWebhookSignature, webhookSecret } from "./github";
 import { ACTION_KINDS, ACTION_ORDER, type ActionKind, createRepoAction, type PlannedAction, planActionsFor } from "./plan";
@@ -476,6 +477,7 @@ export async function generatePlan(ctx: Ctx, raw: unknown = {}) {
     );
   const cand = await linkCandidates(ctx);
   const appUrl = process.env.APP_URL?.replace(/\/$/, "") ?? null;
+  const { contact: approver } = await brandOf(ctx.workspaceId);
   const actions: PlannedAction[] = [];
   for (const r of repos) {
     const rc = checks.filter((c) => c.repositoryId === r.id);
@@ -495,6 +497,7 @@ export async function generatePlan(ctx: Ctx, raw: unknown = {}) {
         checks: Object.fromEntries(rc.map((c) => [c.checkKey, { status: c.status as CheckResult["status"], details: c.details as Record<string, unknown> }])),
         owner,
         agencyosUrl: appUrl ? `${appUrl}/repositorios/${r.id}` : null,
+        approver,
       }),
     );
   }
@@ -573,6 +576,7 @@ export async function createRepoPlan(ctx: Ctx, projectId: string, raw: unknown) 
       repoName: name,
       title: p.p.name,
       ownerLabel,
+      approver: (await brandOf(ctx.workspaceId)).contact,
       agencyosUrl: appUrl ? `${appUrl}/proyectos/${p.p.id}` : null,
       stacks: input.stack ? [input.stack] : [],
       scope: input.scope,

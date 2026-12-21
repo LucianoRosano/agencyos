@@ -1,17 +1,21 @@
 import { formatDate, formatMoney } from "@agencyos/core";
 import { acceptanceBlock } from "@agencyos/modules/quotes/acceptance";
 import { openPublicQuote } from "@agencyos/modules/quotes/public";
+import { installBrand } from "@agencyos/modules/shared/brand";
 import { clientIp, RATE_LIMIT_MESSAGE, RATE_RULES, rateLimit } from "@agencyos/modules/shared/rate-limit";
 import { docFontCss } from "@agencyos/pdf/fonts";
 import { renderQuoteHtml } from "@agencyos/pdf/quote-html";
 import { Download } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { BrandMark } from "@/components/brand-mark";
 import { AcceptanceSummary } from "@/components/quotes/acceptance";
 import { DecisionForm } from "./decision-form";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Presupuesto · Luciano Rosano", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: { absolute: `Presupuesto · ${(await installBrand()).name}` }, robots: { index: false, follow: false } };
+}
 
 export default async function PublicQuotePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -31,7 +35,7 @@ export default async function PublicQuotePage({ params }: { params: Promise<{ to
       <main className="grid min-h-dvh place-items-center bg-bg px-4 text-center">
         <div>
           <h1 className="text-xl font-semibold">El enlace venció o no es válido</h1>
-          <p className="mt-2 text-sm text-text-muted">Pedile a Luciano Rosano un enlace nuevo.</p>
+          <p className="mt-2 text-sm text-text-muted">Pedile a {(await installBrand()).contact} un enlace nuevo.</p>
         </div>
       </main>
     );
@@ -43,15 +47,14 @@ export default async function PublicQuotePage({ params }: { params: Promise<{ to
     <main className="min-h-dvh bg-bg px-4 py-6 md:py-10">
       <div className="mx-auto flex max-w-4xl flex-col gap-5">
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-[10px] border border-border-strong font-semibold">LR</span>
-            <div>
-              <p className="text-[15px] font-medium">Luciano Rosano</p>
-              <p className="font-mono text-[12px] text-text-muted">
+          <BrandMark
+            brand={doc.brand}
+            sub={
+              <>
                 Presupuesto {quote.number} · válido hasta {formatDate(doc.validUntil)}
-              </p>
-            </div>
-          </div>
+              </>
+            }
+          />
           <a
             href={`/p/${token}/pdf`}
             className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-border bg-surface px-4 text-sm hover:bg-surface-2"
@@ -72,9 +75,9 @@ export default async function PublicQuotePage({ params }: { params: Promise<{ to
               {decision.decision === "accepted" ? "✓ Aceptado" : "Rechazado"} por <strong>{decision.signerName}</strong> el {formatDate(decision.at)}. ¡Gracias!
             </p>
           ) : open ? (
-            <DecisionForm token={token} />
+            <DecisionForm token={token} contact={doc.brand.contact} />
           ) : (
-            <p className="mt-3 text-[14px] text-text-muted">Este presupuesto ya no admite respuestas en línea. Escribile a Luciano.</p>
+            <p className="mt-3 text-[14px] text-text-muted">Este presupuesto ya no admite respuestas en línea. Escribile a {doc.brand.contact}.</p>
           )}
         </section>
         <footer className="flex gap-4 text-[12px] text-text-faint">

@@ -74,7 +74,7 @@ export function MemberToday({ data }: { data: Data }) {
             compact
             icon={<FolderKanban />}
             title="Todavía no tenés proyectos asignados"
-            description="Luciano te asigna proyectos desde Configuración → Usuarios."
+            description="Quien administra la cuenta te asigna proyectos desde Configuración → Usuarios."
           />
         )}
       </BlockCard>

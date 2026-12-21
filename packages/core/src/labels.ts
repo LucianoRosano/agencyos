@@ -88,7 +88,7 @@ export const L = {
   publicationStatus: { building: "En construcción", staging: "Staging", ready: "Listo para publicar", live: "Publicado", maintenance: "En mantenimiento" },
   slotKind: { title: "Título", text: "Texto", image: "Imagen", cta: "CTA", product: "Producto", form: "Formulario" },
   slotStatus: { pending: "Pendiente", draft: "Borrador", review: "En revisión", approved: "Aprobado", published: "Publicado" },
-  siteAssignee: { user: "Luciano", client: "Cliente", agent: "Content Agent" },
+  siteAssignee: { user: "Equipo", client: "Cliente", agent: "Content Agent" },
   moscow: { must: "Must · imprescindible", should: "Should · importante", could: "Could · deseable", wont: "Won't · esta vez no" },
   requirementStatus: { pending: "Pendiente", in_progress: "En curso", done: "Cumplido" },
   revisionItemStatus: { open: "Abierto", in_progress: "En curso", resolved: "Resuelto", postponed: "Pospuesto" },

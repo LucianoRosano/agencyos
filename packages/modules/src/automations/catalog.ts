@@ -15,6 +15,16 @@ const BOOL = [
 
 /** Claves en español del contexto de datos de una ejecución (lo que se usa en condiciones y {{plantillas}}). */
 export const ENTITY_FIELDS: Record<string, { label: string; fields: FieldDef[] }> = {
+  negocio: {
+    label: "Tu negocio",
+    fields: [
+      { path: "negocio.nombre", label: "Nombre del negocio", kind: "text" },
+      { path: "negocio.contacto", label: "Persona de contacto", kind: "text" },
+      { path: "negocio.email", label: "Email del negocio", kind: "text" },
+      { path: "negocio.telefono", label: "Teléfono del negocio", kind: "text" },
+      { path: "negocio.web", label: "Sitio web del negocio", kind: "text" },
+    ],
+  },
   tarea: {
     label: "Tarea",
     fields: [
@@ -267,6 +277,8 @@ export function fieldsFor(trigger: { kind: "event" | "schedule"; eventType?: str
     payload = [...payload, { path: "payload.datos.tipo", label: "Dato «tipo» del cuerpo", kind: "text" }];
   }
   if (payload.length) out.push({ group: "Datos del evento", fields: payload });
+  const biz = ENTITY_FIELDS.negocio;
+  if (biz) out.push({ group: biz.label, fields: biz.fields });
   if (trigger.kind === "event") out.push({ group: "Evento", fields: COMMON_FIELDS });
   else out.push({ group: "Programación", fields: [COMMON_FIELDS[2] as FieldDef] });
   return out;

@@ -69,7 +69,7 @@ export async function revokePublicLinkAction(id: string) {
   return run((ctx) => revokePublicLink(ctx, id));
 }
 
-/** Envía el enlace por email al contacto (solo si Brevo está configurado; lo dispara Luciano). */
+/** Envía el enlace por email al contacto (solo si Brevo está configurado; lo dispara el usuario). */
 export async function emailPublicLinkAction(id: string, url: string, to: string) {
   const { sendEmail, emailConfigured } = await import("@agencyos/modules/shared/email");
   const { z } = await import("zod");
@@ -77,7 +77,8 @@ export async function emailPublicLinkAction(id: string, url: string, to: string)
     if (!emailConfigured()) throw new Error("El email (Brevo) todavía no está configurado.");
     const email = z.string().email("Email inválido").parse(to);
     if (!url.startsWith(process.env.APP_URL ?? "http")) throw new Error("Enlace inválido");
-    const name = ctx.workspace.settings.agencyName ?? "Luciano Rosano";
+    const { brandFromSettings } = await import("@agencyos/modules/shared/brand");
+    const name = brandFromSettings(ctx.workspace.settings).name;
     const sent = await sendEmail({
       to: email,
       subject: `Presupuesto de ${name}`,

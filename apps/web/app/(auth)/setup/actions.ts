@@ -10,6 +10,7 @@ import { z } from "zod";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Ingresá tu nombre").max(80),
+  business: z.string().trim().max(120).optional(),
   email: z.string().trim().toLowerCase().email("Email inválido"),
   password: z.string().min(12, "Mínimo 12 caracteres").max(128),
   password2: z.string(),
@@ -27,7 +28,7 @@ export async function setupAction(_prev: Result<null> | null, fd: FormData): Pro
       const b = Buffer.from(expected);
       if (a.length !== b.length || !timingSafeEqual(a, b)) throw validation("Código de instalación incorrecto", { token: "Código incorrecto" });
     }
-    await createOwner({ name: data.name, email: data.email, password: data.password });
+    await createOwner({ name: data.name, business: data.business, email: data.email, password: data.password });
     await getAuth().api.signInEmail({ body: { email: data.email, password: data.password }, headers: await headers() });
   } catch (e) {
     return toResultError(e);

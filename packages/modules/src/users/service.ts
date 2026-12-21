@@ -19,6 +19,7 @@ import { getDb, schema, type Tx } from "@agencyos/db";
 import { and, asc, desc, eq, gt, inArray, isNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { assertPasswordNotPwned, getAuth, hashNewPassword } from "../auth/server";
+import { type Brand, brandOf } from "../shared/brand";
 import { assertOwned, scoped } from "../shared/db";
 import { emailConfigured, sendEmail } from "../shared/email";
 
@@ -77,18 +78,16 @@ async function assertProjects(t: Tx, ctx: Ctx, ids: string[]) {
   for (const id of ids) await assertOwned(t, ctx, schema.project, id, "El proyecto");
 }
 
-function inviteEmail(role: InviteRole, url: string, workspaceName: string) {
-  const who = role === "client" ? "el portal de clientes de Luciano Rosano" : `AGENCYOS (${workspaceName})`;
+function inviteEmail(role: InviteRole, url: string, brand: Brand) {
+  const who = role === "client" ? `el portal de clientes de ${brand.name}` : `AGENCYOS (${brand.name})`;
   return {
-    subject: role === "client" ? "Luciano Rosano · Tu acceso al portal" : "AGENCYOS · Invitación",
+    subject: role === "client" ? `${brand.name} · Tu acceso al portal` : `${brand.name} · Invitación a AGENCYOS`,
     text: `Te invitaron a ${who} como ${label(L.role, role).toLowerCase()}.\n\nAbrí este enlace para crear tu cuenta (vence en ${INVITATION_DAYS} días y sirve una sola vez):\n${url}\n\nSi no esperabas este mail, ignoralo.`,
   };
 }
 
-async function workspaceName(workspaceId: string) {
-  const [w] = await getDb().select({ name: schema.workspace.name }).from(schema.workspace).where(eq(schema.workspace.id, workspaceId));
-  return w?.name ?? "AGENCYOS";
-}
+/** Marca del workspace que invita (nombre del negocio de Configuración → Tu negocio). */
+const workspaceName = (workspaceId: string) => brandOf(workspaceId);
 
 /** Crea una invitación. Devuelve el enlace en claro UNA sola vez (para copiarlo si no hay Brevo). */
 export async function createInvitation(ctx: Ctx, raw: unknown) {

@@ -3,6 +3,7 @@ import { portalQuotes } from "@agencyos/modules/portal/service";
 import { Badge, Card, EmptyState, PageHeader } from "@agencyos/ui";
 import { FileSignature } from "lucide-react";
 import Link from "next/link";
+import { ctxBrand } from "@/lib/brand";
 import { requirePortalCtx } from "@/lib/session";
 
 export const metadata = { title: "Presupuestos" };
@@ -12,12 +13,13 @@ const TONE = { sent: "accent", viewed: "accent", accepted: "success", rejected: 
 export default async function PortalQuotesPage() {
   const pc = await requirePortalCtx();
   const quotes = pc.clientId ? await portalQuotes(pc) : [];
+  const brand = ctxBrand(pc);
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         eyebrow="Portal"
         title="Presupuestos"
-        description="Los presupuestos que te mandó Luciano. Podés verlos, descargarlos y responder."
+        description={`Los presupuestos que te mandó ${brand.contact}. Podés verlos, descargarlos y responder.`}
         accent="#7A4E7E"
       />
       <Card className="p-2">
@@ -46,7 +48,11 @@ export default async function PortalQuotesPage() {
             ))}
           </ul>
         ) : (
-          <EmptyState icon={<FileSignature />} title="Todavía no hay presupuestos" description="Cuando Luciano te mande un presupuesto lo vas a ver acá." />
+          <EmptyState
+            icon={<FileSignature />}
+            title="Todavía no hay presupuestos"
+            description={`Cuando ${brand.contact} te mande un presupuesto lo vas a ver acá.`}
+          />
         )}
       </Card>
     </div>

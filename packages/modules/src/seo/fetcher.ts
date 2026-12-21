@@ -1,8 +1,8 @@
 import { request as httpRequest } from "node:http";
 import { type SafeResponse, safeFetch } from "../shared/safe-fetch";
 
-/** User-agent identificable del auditor (docs/02 §M07). */
-export const SEO_USER_AGENT = "AGENCYOS-SEO-Auditor/1.0 (+lucianorosanott@gmail.com)";
+/** User-agent identificable del auditor (docs/02 §M07): el producto y, si está publicada, la dirección de la instalación. */
+export const SEO_USER_AGENT = `AGENCYOS-SEO-Auditor/1.0${process.env.APP_URL?.startsWith("https://") ? ` (+${process.env.APP_URL})` : ""}`;
 
 /**
  * Opción EXPLÍCITA y SOLO PARA TESTS: permite rastrear un servidor HTTP local de prueba (127.0.0.1/localhost, cualquier puerto).

@@ -4,6 +4,7 @@ import { audit, recordEvent } from "@agencyos/core/events";
 import { getDb, schema } from "@agencyos/db";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
+import { brandOf } from "../shared/brand";
 import { scoped } from "../shared/db";
 import { acceptanceBlock, acceptanceFor, quoteDocHash } from "./acceptance";
 import { getQuoteDocument } from "./queries";
@@ -126,7 +127,7 @@ function acceptedSignature(input: z.infer<typeof decisionInput>) {
 }
 
 /**
- * Decisión del cliente. Aceptar: el presupuesto pasa a aceptado y, como si lo hiciera Luciano,
+ * Decisión del cliente. Aceptar: el presupuesto pasa a aceptado y, como si lo hiciera el dueño,
  * se crean el proyecto, los cobros según el plan y la oportunidad queda ganada (ADR 0010).
  */
 export async function decidePublicQuote(token: string, raw: unknown, meta: { ip?: string | null; userAgent?: string | null }) {
@@ -140,7 +141,7 @@ export async function decideQuoteForClient(q: QuoteRow, raw: unknown, meta: { ip
   const input = decisionInput.parse(raw);
   if (input.decision === "accepted" && !input.agree) throw validation("Confirmá que aceptás las condiciones", { agree: "Obligatorio" });
   const sig = input.decision === "accepted" ? acceptedSignature(input) : { signature: null, signatureKind: null };
-  if (!["sent", "viewed"].includes(q.status)) throw conflict("Este presupuesto ya no admite cambios. Escribile a Luciano.");
+  if (!["sent", "viewed"].includes(q.status)) throw conflict(`Este presupuesto ya no admite cambios. Escribile a ${(await brandOf(q.workspaceId)).contact}.`);
   const [prev] = await getDb().select({ id: schema.quoteDecision.id }).from(schema.quoteDecision).where(eq(schema.quoteDecision.quoteId, q.id)).limit(1);
   if (prev) throw conflict("Este presupuesto ya tiene una respuesta registrada.");
   const ctx = clientCtx(q.workspaceId, input.signerName, meta.ip, meta.userAgent);

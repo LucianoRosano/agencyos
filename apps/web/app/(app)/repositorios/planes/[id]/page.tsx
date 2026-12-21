@@ -146,7 +146,7 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
                     {after.error ? <span className="block text-danger">{after.error}</span> : null}
                   </span>
                   <span className="font-mono text-[11px] text-text-faint">
-                    {e.actorType === "system" ? "worker" : e.actorType === "agent" ? "Claude" : "Luciano"}
+                    {e.actorType === "system" ? "worker" : e.actorType === "agent" ? "Claude" : "Persona"}
                   </span>
                 </li>
               );
