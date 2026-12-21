@@ -2,6 +2,7 @@ import { addDays, can, dowName, formatTime, greeting, holidayAR, monthShort, tod
 import { getMonthGoals } from "@agencyos/modules/business/goals";
 import { fxToday } from "@agencyos/modules/fx/queries";
 import { todayLife } from "@agencyos/modules/life/queries";
+import { firstSteps } from "@agencyos/modules/onboarding/service";
 import { listTasks } from "@agencyos/modules/tasks/queries";
 import { getMemberToday, getToday } from "@agencyos/modules/today/queries";
 import { getTodayLayout, type TodayBlock } from "@agencyos/modules/today/service";
@@ -12,6 +13,7 @@ import { ContinueWhere } from "@/components/shell/continue-where";
 import { AgendaBlock, MoneyBlock, NotesBlock, ProjectsBlock, StudyBlock } from "@/components/today/blocks";
 import { CatchUpBlock } from "@/components/today/catchup-block";
 import { CustomizeToday } from "@/components/today/customize";
+import { FirstSteps } from "@/components/today/first-steps";
 import { FocusBlock } from "@/components/today/focus-block";
 import { MemberToday } from "@/components/today/member-today";
 import { getSelectedSpace } from "@/lib/prefs";
@@ -51,13 +53,15 @@ export default async function HoyPage() {
   }
   const spaceId = await getSelectedSpace();
   const today = todayAR(now);
-  const [data, layout, candidates, goals, life, fx] = await Promise.all([
+  const on = (m: string) => ctx.workspace.enabledModules.includes(m);
+  const [data, layout, candidates, goals, life, fx, steps] = await Promise.all([
     getToday(ctx, { spaceId, userId: ctx.user.id, now }),
     getTodayLayout(ctx.user.id),
     listTasks(ctx, { view: "hoy", spaceId, limit: 40 }),
-    can(ctx, "read", "finance") || can(ctx, "read", "crm") ? getMonthGoals(ctx, { today }) : Promise.resolve(null),
-    can(ctx, "read", "life") ? todayLife(ctx, today) : Promise.resolve(null),
-    fxToday(ctx, today).catch(() => null),
+    on("business") && (can(ctx, "read", "finance") || can(ctx, "read", "crm")) ? getMonthGoals(ctx, { today }) : Promise.resolve(null),
+    on("life") && can(ctx, "read", "life") ? todayLife(ctx, today) : Promise.resolve(null),
+    on("fx") ? fxToday(ctx, today).catch(() => null) : Promise.resolve(null),
+    ctx.role === "owner" ? firstSteps(ctx).catch(() => null) : Promise.resolve(null),
   ]);
   // Meta principal del mes (la primera cargada) y feriados de hoy o mañana.
   const goal = goals?.items[0];
@@ -75,7 +79,7 @@ export default async function HoyPage() {
     dinero: <MoneyBlock m={data.money} />,
     dolar: fx ? <FxTodayBlock fx={fx} /> : null,
     facultad: data.study ? <StudyBlock s={data.study} today={today} /> : null,
-    notas: ctx.workspace.enabledModules.includes("notes") ? <NotesBlock notes={data.recentNotes} /> : null,
+    notas: on("notes") ? <NotesBlock notes={data.recentNotes} /> : null,
     proyectos: <ProjectsBlock projects={data.projects} />,
   };
   const visible = layout.order.filter((b) => !layout.hidden.includes(b) && blocks[b]);
@@ -129,6 +133,7 @@ export default async function HoyPage() {
           <CustomizeToday layout={layout} />
         </div>
       </header>
+      {steps && !steps.hidden && steps.done < steps.total ? <FirstSteps data={steps} /> : null}
       <div className="stagger grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-5 lg:grid-cols-2 xl:grid-cols-3">
         {visible.map((b) => (
           <section key={b} className={`min-w-0 [&>*]:h-full ${b === "proyectos" ? "lg:col-span-2 xl:col-span-3" : ""}`} aria-label={b}>

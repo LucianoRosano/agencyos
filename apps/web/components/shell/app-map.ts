@@ -128,6 +128,7 @@ export const EXTRA_PAGES = [
   { href: "/notificaciones", label: "Notificaciones", what: "Todos tus avisos, para leer y archivar." },
   { href: "/configuracion/notificaciones", label: "Qué avisos me llegan", what: "Elegí por tipo: campana, celular o email, y horario de silencio." },
   { href: "/configuracion", label: "Configuración", what: "Tu cuenta, la marca, seguridad y el espacio de trabajo." },
+  { href: "/bienvenida", label: "Bienvenida", what: "Los datos de tu negocio y qué secciones usás, en un solo paso." },
   { href: "/papelera", label: "Papelera", what: "Lo que borraste: se puede recuperar." },
   { href: "/actividad", label: "Actividad", what: "Todo lo que pasó, quién y cuándo." },
   { href: "/foco", label: "Modo foco", what: "Una sola tarea en pantalla, con temporizador." },
