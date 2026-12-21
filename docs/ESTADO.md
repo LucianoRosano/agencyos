@@ -23,7 +23,7 @@ Leyenda: ✅ funcionando y probado · 🟡 parcial · ⏳ falta una credencial o
 - ✅ **Facultad** (materias, evaluaciones, cuenta regresiva, plan de estudio → tareas) y **Calendario** (mes, semana, día, agenda; fuentes ocultables; iCal con token revocable).
 - ✅ **Servidor MCP** (`/mcp`) con tokens de alcance limitado, aprobaciones para lo que no tiene permiso, todo auditado.
 - ✅ Worker pg-boss: outbox → notificaciones, vencimientos diarios, resumen 8:00 (in-app + email si hay Brevo), purga de papelera.
-- ✅ Carga inicial de tus datos reales (`pnpm admin import-inicial`, primero muestra el plan).
+- ✅ Carga inicial de tus datos reales desde un archivo (`pnpm admin import-inicial docs/contexto/carga-inicial.json`, primero muestra el plan). Sirve igual para cualquier negocio que compre el sistema.
 
 ### Segunda vuelta (F2)
 - ✅ **Colaboración transversal**: **etiquetas** con selector, búsqueda y creación al vuelo, filtro por etiqueta en Proyectos, Tareas y Clientes; **comentarios internos** (nunca visibles para clientes); panel **"Conectado con"** con relaciones implícitas (proyecto → cliente, tarea → proyecto) y enlaces manuales a cualquier elemento vía buscador; **vistas guardadas** por usuario (cualquier combinación de filtros de la URL). En las fichas de cliente, contacto, oportunidad, proyecto, tarea, presupuesto y sitio.
@@ -357,6 +357,16 @@ Tu pedido: que se pueda vender y que lo entienda cualquiera. Auditoría, decisio
   - `first-setup.sh` pide `--email`, `ACME_EMAIL` es obligatorio y `EMAIL_FROM_NAME` queda vacío;
   - lint en cero.
 - Migración **0043**: copia tu nombre como persona de contacto y deja prendidas las secciones nuevas. Solo agrega.
+- ✅ **Revisión completa para venderlo**:
+  - **Tus datos fuera del código**: la carga inicial (`pnpm admin import-inicial <archivo.json>`) lee un archivo validado, sirve para cualquier negocio y dice qué fila corregir. La tuya quedó en `docs/contexto/carga-inicial.json`.
+  - **Distribución limpia** (`infra/scripts/preparar-distribucion.sh`): una copia sin `docs/`, pruebas, `CLAUDE.md` ni historial, para instalársela a otro negocio sin llevarle tus datos ni los de tus clientes.
+  - **Palabras claras**: «embudo de ventas» en lugar de *pipeline*, «versión de prueba» en lugar de *staging*, «tareas automáticas» en lugar de *worker*. Los ejemplos de los formularios ya no muestran el dominio de un cliente tuyo.
+  - **Mails con tu marca**: el encabezado y la recuperación de contraseña llevan el nombre del negocio.
+  - **El dueño llega a la bienvenida** apenas activa la verificación en dos pasos.
+  - **Celular**: el menú «más» ahora se desplaza; antes «Ayuda» y «Configuración» quedaban fuera de la pantalla.
+  - **Ayuda**: la búsqueda acepta otra forma de la palabra («cobro» encuentra «Por cobrar», «pagos» encuentra «pago»), y los pasos con enlace se ven subrayados.
+  - **Accesibilidad**: enlaces dentro de un texto siempre subrayados (Módulos, Automatizaciones, Estudiar activos).
+  - Con Facultad apagada, su espacio deja de aparecer en el selector. «Bitwarden» pasó a «tu gestor de contraseñas».
 
 ### Infraestructura (lista, falta el VPS)
 - ✅ Docker Compose (producción + staging), Caddy con HTTPS automático, imágenes web/worker sin root, CI (lint, typecheck, tests, e2e, gitleaks, auditoría de dependencias), deploy a staging por push y a producción por tag con aprobación, rollback, backups cifrados con rclone + prueba de restauración, hardening del VPS, runbooks. Probado localmente con Docker; ⏳ falta ejecutarlo en el VPS real.

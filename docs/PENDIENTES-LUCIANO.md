@@ -210,7 +210,7 @@ Está en el menú, grupo **Personal → Inversiones** (solo lo ves vos). No comp
 - **Aviso de dispositivo nuevo**: al entrar desde otro navegador o celular te llega una notificación (y un email cuando configures Brevo). Si no fuiste vos, cerrá esa sesión en Configuración → Seguridad.
 
 ### Datos para cargar en AGENCYOS
-- Revisar la **carga inicial** (`pnpm admin import-inicial` muestra el plan; con `--aplicar` lo ejecuta): clientes y proyectos de tu contexto (A4), proyectos personales y los dos vencimientos (Claude Design 14/12/2026, certificado ARCA 27/10/2028). Ajustá lo que no esté bien desde la app.
+- Revisar la **carga inicial**: tus clientes y proyectos ahora están en un archivo, `docs/contexto/carga-inicial.json`, y ya no en el código, así no viajan a los negocios que compren el sistema. `pnpm admin import-inicial docs/contexto/carga-inicial.json` muestra el plan; con `--aplicar` lo ejecuta. Incluye clientes y proyectos de tu contexto (A4), proyectos personales y los dos vencimientos (Claude Design 14/12/2026, certificado ARCA 27/10/2028). Corregí el archivo antes de aplicarlo, o ajustá después desde la app.
 - **Cuentas de dinero** con saldo inicial, **suscripciones** (Claude, Hostinger, dominios, VPS) con montos y fechas, y el **catálogo de servicios** con precios (quedan como tareas en tu Bandeja).
 - **Materias y fechas** de la facultad.
 - Revisar el **texto base de los presupuestos** (Presupuestos → al crear uno; la plantilla base está en la base de datos) y **tus datos en Configuración → Tu negocio** (nombre «Luciano Rosano», email y WhatsApp 11 5526-0021). **Ya no están fijos en el código**: en una instalación nueva los cargás en la bienvenida, y en la base que ya tenías la migración 0043 copia tu nombre como persona de contacto.

@@ -75,7 +75,9 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versione
   - **29 módulos en 6 grupos** que se pueden apagar (12 secciones nuevas como módulos);
   - **bienvenida** con perfiles de uso y **primeros pasos** en Hoy que se tildan solos;
   - **ayuda en cada pantalla** con el botón «?», **`/ayuda`** con buscador, guías, glosario y preguntas frecuentes, y un test que exige ayuda para cada sección;
-  - **página del producto** `/producto` con pedido de demo a la Bandeja (apagada por defecto, `PRODUCT_PAGE=1`).
+  - **página del producto** `/producto` con pedido de demo a la Bandeja (apagada por defecto, `PRODUCT_PAGE=1`);
+  - **carga inicial desde un archivo** (`pnpm admin import-inicial <archivo.json>`), validada, para cualquier negocio; los datos del dueño salieron del código;
+  - **distribución limpia** (`infra/scripts/preparar-distribucion.sh`) para instalarle el sistema a otro negocio sin documentos, pruebas ni historial.
 
-  Arreglos: enlace roto `/actividad`; ejemplos sin nombres de negocios reales; encabezado de los mails con el nombre del negocio; `first-setup.sh` pide `--email`; lint en cero. Migración 0043.
+  Arreglos: enlace roto `/actividad`; ejemplos sin nombres de negocios reales; encabezado de los mails con el nombre del negocio; `first-setup.sh` pide `--email`; el dueño llega a la bienvenida después del 2FA; menú del celular desplazable (antes «Ayuda» y «Configuración» quedaban fuera de la pantalla); búsqueda de la ayuda con otras formas de la palabra; enlaces dentro de texto subrayados; «embudo de ventas», «versión de prueba» y «tareas automáticas» en lugar de *pipeline*, *staging* y *worker*; lint en cero. Migración 0043.
 - Decimocuarta vuelta: **Estudiar un activo** (`/inversiones/estudiar`): cripto, CEDEARs, acciones, ETFs y bonos, los tengas o no — tendencia, variaciones, gráfico con medias de 50 y 200 días, qué está pasando, por qué se mueve (mercado, dólar CCL/MEP), días de movimiento fuerte con sus noticias, números explicados, a favor y en contra, precios para mirar, qué conviene según tu plan, noticias y glosario; PDF, «Seguir este activo», aviso de movimiento fuerte que abre el estudio y MCP `estudiar_activo`.

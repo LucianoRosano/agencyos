@@ -111,6 +111,23 @@ Esta vuelta no suma módulos nuevos: hace que lo que ya existe **se pueda vender
 
 ---
 
+### 2.8 Revisión completa (segunda pasada)
+- **Datos del dueño fuera del código.** La carga inicial lee un archivo JSON validado con Zod: `pnpm admin import-inicial <archivo.json>`. Dice en qué fila y en qué campo está el error, es idempotente y sirve para cualquier negocio. El formato está en `docs/DEVELOPMENT.md`. La de Luciano quedó en `docs/contexto/carga-inicial.json`.
+- **Distribución limpia.** `infra/scripts/preparar-distribucion.sh <carpeta> <versión>` arma un repositorio nuevo, de un solo commit, con `git archive`. Respeta `.gitattributes`, así que no lleva `docs/`, `tests/`, `CLAUDE.md`, `.claude/`, `.github/` ni el historial. Corta si aparece algo de eso o un texto prohibido (`DIST_NO_INCLUIR`). No sube nada: el repositorio de distribución lo crea el dueño.
+- **Palabras que entiende cualquiera**:
+  - «embudo de ventas» en lugar de *pipeline*;
+  - «versión de prueba» en lugar de *staging*;
+  - «tareas automáticas» en lugar de *worker*;
+  - «Ventas posibles (según su probabilidad)» en Negocio.
+
+  Los ejemplos de los formularios usan `tunegocio.com.ar`.
+- **Celular**: el menú «más» tiene altura máxima y se desplaza; antes «Ayuda» y «Configuración» quedaban fuera de la pantalla.
+- **Ayuda**:
+  - la búsqueda acepta plural, verbo y género («cobro» → «Por cobrar»; «pagos» → «pago»), sin estirarse a palabras cortas;
+  - los pasos con enlace se ven subrayados.
+- **Accesibilidad**: los enlaces dentro de un texto siempre van subrayados (axe `link-in-text-block`), y el logo ya no se lee dos veces.
+- **Pruebas más firmes**: los botones optimistas esperan la respuesta del servidor (`clickAndWaitForAction`) en lugar de `networkidle`, que después de cargar vuelve al instante.
+
 ## 3. Límites, dichos de frente
 
 - **Una instalación por negocio.** El modelo de venta es instalar AGENCYOS en un servidor del cliente (o en uno tuyo, por cliente) y configurarlo. **No hay** alta por cuenta propia, ni cobro automático, ni planes. La base de datos ya separa todo por espacio de trabajo, pero vender a muchos negocios en una sola instalación requiere un panel de altas y facturación que no existe.
