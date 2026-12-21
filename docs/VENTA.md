@@ -45,23 +45,31 @@ Usá **una instalación aparte para demos** con datos inventados que cargás vos
 | 14–15 | Preguntas | Decí los límites de la sección 8 antes de que pregunten. |
 
 ## 6. Cómo se entrega a un cliente nuevo
-1. **Servidor y dominio**: un VPS con Ubuntu 24.04 y un subdominio (por ejemplo `panel.sunegocio.com.ar`), a nombre del cliente o tuyo. Decidí quién paga y quién es dueño, y ponelo por escrito.
-2. **Preparar el servidor**: `infra/scripts/harden-vps.sh` y después:
+1. **Una copia limpia, sin tus datos**: nunca clones tu repositorio en el servidor de otro negocio. Ahí están tus documentos, los datos de tus clientes y todo el historial. Prepará la distribución:
+
+   ```bash
+   infra/scripts/preparar-distribucion.sh ../agencyos-distribucion v1.0.0
+   ```
+
+   Sale del último commit, sin `docs/`, `tests/`, `CLAUDE.md`, la configuración de GitHub ni el historial: un repositorio nuevo con un solo commit y la etiqueta de la versión. Con `DIST_NO_INCLUIR="texto1|texto2"` corta si encuentra esos textos, por ejemplo tu email o el nombre de un cliente. Subilo a un repositorio **privado** de distribución, que creás vos, y clonalo desde ahí en el servidor del cliente. Para actualizar, repetí con la versión nueva y desplegá esa etiqueta.
+2. **Servidor y dominio**: un VPS con Ubuntu 24.04 y un subdominio (por ejemplo `panel.sunegocio.com.ar`), a nombre del cliente o tuyo. Decidí quién paga y quién es dueño, y ponelo por escrito.
+3. **Preparar el servidor**: `infra/scripts/harden-vps.sh` y después:
 
    ```bash
    infra/scripts/first-setup.sh panel.sunegocio.com.ar --email responsable@sunegocio.com.ar
    ```
 
    Guardá los secretos que imprime en el gestor de contraseñas **del cliente**.
-3. **Desplegar** siguiendo `docs/DEPLOYMENT.md`.
-4. **Crear la cuenta del dueño** en `/setup` con el `SETUP_TOKEN` y activar la verificación en dos pasos. Los 10 códigos de respaldo los guarda el cliente.
-5. **Bienvenida** (`/bienvenida`): datos del negocio, cómo lo va a usar y si suma lo personal.
-6. **Traer sus datos**: Configuración → Datos → importar clientes y movimientos desde CSV (acepta formatos de banco y montos argentinos).
-7. **Sumar al equipo**: Configuración → Usuarios. Los colaboradores solo ven sus proyectos.
-8. **Mails**: cuenta de Brevo con remitente verificado (`BREVO_API_KEY` y `EMAIL_FROM`). Sin eso, las invitaciones se copian y se mandan por WhatsApp.
-9. **IA (opcional)**: la clave de Anthropic **del cliente**, con tope mensual, en IA → Configuración.
-10. **Copias de seguridad**: rclone con el almacenamiento del cliente y la prueba de restauración (`docs/DEPLOYMENT.md`).
-11. **Capacitación de 30 minutos**: los Primeros pasos de Hoy, el «?» y una vuelta por `/ayuda`.
+4. **Desplegar** siguiendo `docs/DEPLOYMENT.md`.
+5. **Crear la cuenta del dueño** en `/setup` con el `SETUP_TOKEN` y activar la verificación en dos pasos. Los 10 códigos de respaldo los guarda el cliente.
+6. **Bienvenida** (`/bienvenida`): datos del negocio, cómo lo va a usar y si suma lo personal.
+7. **Carga inicial (opcional)**: si el cliente te pasa sus clientes, proyectos y vencimientos, armá el archivo con el formato de `docs/DEVELOPMENT.md` («Carga inicial») y corré `pnpm admin import-inicial <archivo.json>`. Primero muestra el plan; con `--aplicar` lo carga, sin duplicar.
+8. **Traer sus datos**: Configuración → Datos → importar clientes y movimientos desde CSV (acepta formatos de banco y montos argentinos).
+9. **Sumar al equipo**: Configuración → Usuarios. Los colaboradores solo ven sus proyectos.
+10. **Mails**: cuenta de Brevo con remitente verificado (`BREVO_API_KEY` y `EMAIL_FROM`). Sin eso, las invitaciones se copian y se mandan por WhatsApp.
+11. **IA (opcional)**: la clave de Anthropic **del cliente**, con tope mensual, en IA → Configuración.
+12. **Copias de seguridad**: rclone con el almacenamiento del cliente y la prueba de restauración (`docs/DEPLOYMENT.md`).
+13. **Capacitación de 30 minutos**: los Primeros pasos de Hoy, el «?» y una vuelta por `/ayuda`.
 
 ## 7. Modelo de precio (para que decidas vos)
 Cada cliente tiene su propia instalación, así que **cada cliente tiene un costo mensual real**. Por eso conviene cobrar un abono y no solo una venta única.
@@ -90,7 +98,7 @@ Cada cliente tiene su propia instalación, así que **cada cliente tiene un cost
 ## 9. Qué falta para venderlo a escala
 - **Alta propia y cobro automático** (SaaS con varios negocios en una sola instalación): hoy es una instalación por cliente.
 - **Factura electrónica** con ARCA.
-- **Panel para administrar muchas instalaciones**: actualizar todas juntas y ver su estado.
+- **Panel para administrar muchas instalaciones**: actualizar todas juntas y ver su estado. Hoy cada una se actualiza con una distribución nueva y `deploy.sh`.
 - **Términos y privacidad** revisados por un abogado.
 - **Otros idiomas y monedas.**
 

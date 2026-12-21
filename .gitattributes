@@ -1,0 +1,8 @@
+# Lo que NO viaja a la instalación de otro negocio (infra/scripts/preparar-distribucion.sh usa `git archive`).
+# Son documentos y pruebas de esta instalación, con datos del dueño y de sus clientes; el servidor no los necesita
+# (las imágenes de Docker tampoco los copian: ver infra/docker/*.dockerignore).
+docs/ export-ignore
+tests/ export-ignore
+CLAUDE.md export-ignore
+.claude/ export-ignore
+.github/ export-ignore
