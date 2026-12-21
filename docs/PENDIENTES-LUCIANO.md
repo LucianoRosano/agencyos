@@ -32,6 +32,7 @@
 - **Precio**: en `docs/VENTA.md` §7 hay tres modelos (instalación + abono mensual, licencia anual o por usuario) y la cuenta para ponerle número. No puse precios: los decidís vos.
 - **Página del producto** (`/producto`): está apagada. Para publicarla, poné `PRODUCT_PAGE=1` en `infra/.env.prod` y reiniciá. Los pedidos de demo te caen en la Bandeja.
 - **Términos y privacidad**: ya usan el nombre de cada negocio, pero son un texto base. Antes de vendérselo a alguien, que los revise un abogado.
+- **Repositorio de distribución**: nunca clones tu repositorio en el servidor de otro negocio, porque lleva tus documentos, los datos de tus clientes y todo el historial. Creá en GitHub un repositorio **privado** aparte, por ejemplo `agencyos-distribucion`. Lo creás vos: no lo hice porque es un cambio en GitHub. Después corré `infra/scripts/preparar-distribucion.sh ../agencyos-distribucion v1.0.0`, subí lo que genera a ese repositorio y clonalo en el servidor del cliente. Detalle en `docs/VENTA.md` §6, paso 1.
 - **Instalación de demo**: para mostrarlo, conviene una instalación aparte con datos inventados que cargues vos (la app no trae datos de ejemplo a propósito). Guion de 15 minutos en `docs/VENTA.md` §5.
 
 ### Para probar (vigesimocuarta vuelta: producto vendible)
