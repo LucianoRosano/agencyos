@@ -39,7 +39,7 @@ export function SiteFields({ clients, projects, defaults, edit }: { clients: Opt
         <SelectField label="Tipo de sitio" name="kind" value={kind} onChange={(e) => setKind(e.target.value)} options={opts(L.siteKind)} />
         <SelectField label="Stack" name="stack" defaultValue={v("stack") || (kind === "store" ? "woocommerce" : "wordpress")} options={opts(L.siteStack)} />
         <TextField label="URL de producción" name="prodUrl" defaultValue={v("prodUrl")} inputMode="url" placeholder="ejemplo.com.ar" />
-        <TextField label="URL de staging" name="stagingUrl" defaultValue={v("stagingUrl")} inputMode="url" placeholder="pruebas.ejemplo.com.ar" />
+        <TextField label="URL de la versión de prueba (staging)" name="stagingUrl" defaultValue={v("stagingUrl")} inputMode="url" placeholder="pruebas.ejemplo.com.ar" />
       </div>
       {edit ? <TextAreaField label="Notas internas (Markdown)" name="notesMd" defaultValue={v("notesMd")} rows={4} /> : null}
     </>

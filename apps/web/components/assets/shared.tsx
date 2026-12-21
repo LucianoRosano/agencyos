@@ -10,7 +10,7 @@ export type Opt = { value: string; label: string };
 export const CERT_KIND: Record<string, string> = { ssl: "SSL", arca: "ARCA", other: "Otro" };
 export const PRODUCT_KIND: Record<string, string> = { wp_plugin: "Plugin de WordPress", php_panel: "Panel PHP", tool: "Herramienta", app: "Aplicación" };
 export const INSTALLATION_STATUS: Record<string, string> = { active: "Activa", paused: "En pausa", removed: "Desinstalada" };
-export const ENV_KIND: Record<string, string> = { prod: "Producción", staging: "Staging" };
+export const ENV_KIND: Record<string, string> = { prod: "Producción", staging: "Prueba (staging)" };
 
 export const opts = (m: Record<string, string>) => Object.entries(m).map(([value, l]) => ({ value, label: l }));
 

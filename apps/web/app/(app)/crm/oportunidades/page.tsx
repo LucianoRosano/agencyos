@@ -59,7 +59,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
   return (
     <div className="mx-auto max-w-[1920px]">
       <PageHeader
-        eyebrow="CRM · Pipeline"
+        eyebrow="CRM · Embudo de ventas"
         title="Oportunidades"
         accent={CRM_ACCENT}
         description={
@@ -88,7 +88,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
       ) : (
         <EmptyState
           icon={<Handshake />}
-          title={sp.q ? `Sin resultados para «${sp.q}»` : "El pipeline está vacío"}
+          title={sp.q ? `Sin resultados para «${sp.q}»` : "El embudo de ventas está vacío"}
           description={
             clients.length
               ? "Cada oportunidad avanza de «Nuevo» a «Ganada» (y ahí creás el proyecto) o «Perdida» con su motivo."

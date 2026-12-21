@@ -17,7 +17,7 @@ export function OpportunityStage({ opp, quotes, stages = DEFAULT_STAGES }: { opp
   const closed = opp.stage === "won" || opp.stage === "lost";
   return (
     <div className="flex flex-col gap-4">
-      <ol className="hidden grid-cols-[repeat(auto-fit,minmax(120px,1fr))] gap-1.5 md:grid" aria-label="Etapas del pipeline">
+      <ol className="hidden grid-cols-[repeat(auto-fit,minmax(120px,1fr))] gap-1.5 md:grid" aria-label="Etapas del embudo de ventas">
         {open.map(({ key: s, name }, i) => {
           const done = closed ? opp.stage === "won" : i < idx;
           const current = s === opp.stage;

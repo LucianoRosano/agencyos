@@ -31,10 +31,10 @@ export default async function StatusPage() {
         </dl>
       </Card>
       <Card className="p-5">
-        <SectionLabel className="mb-3">Worker y backups</SectionLabel>
+        <SectionLabel className="mb-3">Tareas automáticas y copias</SectionLabel>
         <dl>
           {row(
-            "Worker",
+            "Tareas automáticas (worker)",
             workerOk ? (
               <Badge tone="success">Activo · {relativeFromDate(s.workerSeenAt)}</Badge>
             ) : (

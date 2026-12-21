@@ -258,7 +258,7 @@ export default async function BusinessPage({ searchParams }: { searchParams: Pro
       </div>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
-        <BlockCard icon={<Target />} title="Pipeline del CRM (ponderado)">
+        <BlockCard icon={<Target />} title="Ventas posibles (según su probabilidad)">
           {k.pipeline.length ? (
             pipeCurrencies.map((c) => (
               <div key={c} className="mb-3">

@@ -514,7 +514,7 @@ export default async function ClientPage({
             <EmptyState
               icon={<Handshake />}
               title="Sin oportunidades"
-              description="Una oportunidad sigue una venta posible por el pipeline hasta ganarla (y crear el proyecto) o perderla."
+              description="Una oportunidad sigue una venta posible por el embudo de ventas hasta ganarla (y crear el proyecto) o perderla."
             />
           )}
         </div>

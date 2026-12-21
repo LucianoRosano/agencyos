@@ -27,7 +27,7 @@ export function StagesEditor({ stages }: { stages: EditableStage[] }) {
   const open = stages.filter((s) => s.kind === "open");
   return (
     <div className="flex flex-col gap-6">
-      <ol className="flex flex-col gap-2" aria-label="Etapas del pipeline">
+      <ol className="flex flex-col gap-2" aria-label="Etapas del embudo de ventas">
         {stages.map((s) => {
           const i = open.findIndex((o) => o.key === s.key);
           const closed = s.kind !== "open";

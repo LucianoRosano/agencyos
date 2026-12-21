@@ -85,7 +85,7 @@ export const L = {
     app: "App / panel a medida",
   },
   siteStack: { wordpress: "WordPress + Kadence", woocommerce: "WooCommerce", php: "PHP propio", nextjs: "Next.js", other: "Otro" },
-  publicationStatus: { building: "En construcción", staging: "Staging", ready: "Listo para publicar", live: "Publicado", maintenance: "En mantenimiento" },
+  publicationStatus: { building: "En construcción", staging: "En prueba (staging)", ready: "Listo para publicar", live: "Publicado", maintenance: "En mantenimiento" },
   slotKind: { title: "Título", text: "Texto", image: "Imagen", cta: "CTA", product: "Producto", form: "Formulario" },
   slotStatus: { pending: "Pendiente", draft: "Borrador", review: "En revisión", approved: "Aprobado", published: "Publicado" },
   siteAssignee: { user: "Equipo", client: "Cliente", agent: "Content Agent" },
@@ -93,7 +93,7 @@ export const L = {
   requirementStatus: { pending: "Pendiente", in_progress: "En curso", done: "Cumplido" },
   revisionItemStatus: { open: "Abierto", in_progress: "En curso", resolved: "Resuelto", postponed: "Pospuesto" },
   launchStatus: { todo: "Pendiente", done: "Hecho", na: "No aplica" },
-  envKind: { prod: "Producción", staging: "Staging" },
+  envKind: { prod: "Producción", staging: "Prueba (staging)" },
   entityType: {
     client: "Cliente",
     contact: "Contacto",

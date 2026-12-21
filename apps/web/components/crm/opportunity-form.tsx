@@ -38,7 +38,7 @@ export function NewOpportunitySheet({
 }) {
   const [open, setOpen] = useState(Boolean(openInitially));
   return (
-    <Sheet open={open} onOpenChange={setOpen} title="Nueva oportunidad" description="Entra al pipeline en «Nuevo»." wide trigger={trigger}>
+    <Sheet open={open} onOpenChange={setOpen} title="Nueva oportunidad" description="Entra al embudo de ventas en «Nuevo»." wide trigger={trigger}>
       <ActionForm action={createOpportunityAction} successMessage="Oportunidad creada" onSuccess={() => setOpen(false)} resetOnSuccess>
         <OpportunityFields clientId={clientId} clients={clients} d={{ clientId: defaultClientId }} />
         <div className="flex justify-end">

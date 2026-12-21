@@ -151,7 +151,7 @@ export default async function SitePage({
           )}
         </div>
         <div className="min-w-0">
-          <p className="text-text-muted">Staging</p>
+          <p className="text-text-muted">Versión de prueba</p>
           {s.stagingUrl ? (
             <a
               href={s.stagingUrl}

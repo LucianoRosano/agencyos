@@ -493,7 +493,7 @@ export async function RevisionsTab({ ctx, site }: P) {
         <EmptyState
           icon={<MessageSquareWarning />}
           title="Sin rondas de revisión"
-          description="Abrí la ronda R1 cuando el cliente vea el staging y cargá cada cambio que pida: página, descripción, prioridad y responsable."
+          description="Abrí la ronda R1 cuando el cliente vea la versión de prueba y cargá cada cambio que pida: página, descripción, prioridad y responsable."
           action={<OpenRoundButton siteId={site.s.id} next={1} />}
         />
       </Card>
@@ -639,7 +639,7 @@ export async function HostingTab({ ctx, site }: P) {
           <EmptyState
             compact
             title="Sin entornos"
-            description="Cargá producción y staging: URL, hosting y versiones de PHP y WordPress."
+            description="Cargá el sitio publicado y la versión de prueba: URL, hosting y versiones de PHP y WordPress."
             action={<EnvironmentSheet siteId={site.s.id} hostings={hostingOpts} />}
           />
         )}
