@@ -57,7 +57,7 @@ export default async function DominiosPage({ searchParams }: { searchParams: Pro
                     </p>
                   </div>
                   {credentialLabel ? (
-                    <span className="inline-flex items-center gap-1 text-[12px] text-text-muted" title="Referencia a Bitwarden">
+                    <span className="inline-flex items-center gap-1 text-[12px] text-text-muted" title="Referencia en tu gestor de contraseñas">
                       <KeyRound className="size-3.5" aria-hidden /> {credentialLabel}
                     </span>
                   ) : null}

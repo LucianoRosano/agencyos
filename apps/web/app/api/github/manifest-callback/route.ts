@@ -39,7 +39,7 @@ export async function GET(req: Request) {
   return htmlPage(
     "Credenciales de la GitHub App",
     `<h1>App «${escapeHtml(app.slug)}» creada</h1>
-<p class="warn"><strong>Se muestran una sola vez.</strong> Copialas ahora al .env del servidor (infra/.env.prod), guardá una copia en Bitwarden y reiniciá web y worker. AGENCYOS no las guarda.</p>
+<p class="warn"><strong>Se muestran una sola vez.</strong> Copialas ahora al .env del servidor (infra/.env.prod), guardá una copia en tu gestor de contraseñas y reiniciá web y worker. AGENCYOS no las guarda.</p>
 <pre>${escapeHtml(env)}</pre>
 <p>Después de reiniciar: Repositorios → «Instalar la App en GitHub» y elegí los repositorios.</p>
 <p><a href="/repositorios">Volver a Repositorios</a></p>`,

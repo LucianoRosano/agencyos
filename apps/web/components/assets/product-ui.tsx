@@ -238,7 +238,7 @@ function InstallationFields({ d, options }: { d?: InstallationData; options: Ins
         rows={4}
         className="font-mono"
         placeholder="Punto de venta 3 · CUIT del cliente en el archivo de config · hook propio para…"
-        hint="Referencias y diferencias de configuración. Credenciales: solo la ruta en Bitwarden."
+        hint="Referencias y diferencias de configuración. Credenciales: solo dónde están en tu gestor de contraseñas."
       />
     </>
   );

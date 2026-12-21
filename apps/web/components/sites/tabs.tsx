@@ -650,7 +650,7 @@ export async function HostingTab({ ctx, site }: P) {
           <EmptyState
             icon={<Globe />}
             title="Sin dominio, hosting ni certificados vinculados"
-            description="Se cargan en Activos técnicos (con vencimientos y avisos) y aparecen acá cuando están vinculados a este sitio o a su cliente. Las credenciales son solo referencias a Bitwarden."
+            description="Se cargan en Activos técnicos (con vencimientos y avisos) y aparecen acá cuando están vinculados a este sitio o a su cliente. Las credenciales son solo referencias a tu gestor de contraseñas."
             action={
               <Button asChild variant="primary">
                 <Link href="/activos">Ir a Activos técnicos</Link>

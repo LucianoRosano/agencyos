@@ -30,7 +30,7 @@ const zNotify = z.preprocess(empty, zInt(0, 365).default(30));
 
 const SECRET_RE = /(contraseña|contrasena|password|passwd|pwd|clave|token|secret)\s*[:=]/i;
 const noSecret = (v: string | undefined) => !v || !SECRET_RE.test(v);
-const NO_SECRET_MSG = "Guardá solo la referencia a Bitwarden, nunca la contraseña";
+const NO_SECRET_MSG = "Guardá solo dónde está (la referencia en tu gestor de contraseñas), nunca la contraseña";
 
 async function owned(t: Tx, ctx: Ctx, input: { clientId?: string; siteId?: string; credentialRefId?: string }) {
   await assertOwned(t, ctx, schema.client, input.clientId, "El cliente");
@@ -47,7 +47,7 @@ function nulls<T extends Record<string, unknown>>(input: T, keys: (keyof T)[]): 
   return out;
 }
 
-// --- Credenciales (solo referencias a Bitwarden) ---
+// --- Credenciales (solo referencias al gestor de contraseñas: Bitwarden, 1Password…) ---
 export const credentialInput = z.object({
   label: zRequired(160, "El nombre"),
   vault: z.preprocess(empty, z.enum(["bitwarden"]).default("bitwarden")),

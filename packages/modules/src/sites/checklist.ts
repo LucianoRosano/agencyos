@@ -33,7 +33,7 @@ export const LAUNCH_AREAS: LaunchArea[] = [
     title: "Seguridad",
     items: [
       { text: "HTTPS forzado en todo el sitio y certificado vigente", critical: true },
-      { text: "Usuario admin sin nombre por defecto y contraseñas en Bitwarden", critical: true },
+      { text: "Usuario admin sin nombre por defecto y contraseñas en un gestor de contraseñas", critical: true },
       { text: "Plugins, tema y núcleo actualizados" },
       { text: "Protección de login (límite de intentos / 2FA)" },
       { text: "Formularios con antispam (reCAPTCHA o Turnstile)" },

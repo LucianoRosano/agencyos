@@ -438,7 +438,7 @@ export function detectImprovements(x: EvolutionInput): ProposalDraft[] {
         title: `Configurar ${i.name}: hay ${i.neededBy.length} ${i.neededBy.length === 1 ? "agente que la necesita" : "agentes que la necesitan"}`,
         problem: `${i.neededBy.join(", ")} no ${i.neededBy.length === 1 ? "funciona" : "funcionan"} del todo sin ${i.name}.`,
         current: "Integración pendiente.",
-        proposal: `Cargar la credencial de ${i.name} desde Central → Integraciones (referencia en Bitwarden).`,
+        proposal: `Cargar la credencial de ${i.name} desde Central → Integraciones (referencia en tu gestor de contraseñas).`,
         rationale: "Desbloquea capacidades ya construidas sin desarrollo nuevo.",
         benefit: `${i.neededBy.length} ${i.neededBy.length === 1 ? "agente pasa" : "agentes pasan"} a funcionar completos.`,
         cost: "Depende del servicio: revisar su plan antes de contratar.",

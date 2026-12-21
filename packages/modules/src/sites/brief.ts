@@ -226,7 +226,7 @@ export const BRIEF_BLOCKS: BriefBlock[] = [
         key: "integrations_access",
         label: "Accesos necesarios",
         kind: "textarea",
-        hint: "Solo qué accesos faltan: las credenciales van a Bitwarden, nunca acá.",
+        hint: "Solo qué accesos faltan: las credenciales van a tu gestor de contraseñas, nunca acá.",
         question: "¿Me podés dar acceso (o invitarme como usuario) a las cuentas de las integraciones?",
       },
     ],

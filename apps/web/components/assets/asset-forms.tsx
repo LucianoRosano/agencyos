@@ -83,7 +83,7 @@ function CredentialSelect({ options, value }: { options: AssetOptions; value?: s
       defaultValue={value ?? ""}
       placeholder={options.credentials.length ? "Sin referencia" : "Cargá referencias en Credenciales"}
       options={options.credentials}
-      hint="Solo la ruta en Bitwarden, nunca la contraseña."
+      hint="Solo dónde está en tu gestor de contraseñas, nunca la contraseña."
     />
   );
 }
@@ -322,7 +322,7 @@ function CertFields({ d, options }: { d?: CertData; options: AssetOptions }) {
         name="notes"
         defaultValue={d?.notes ?? ""}
         rows={3}
-        hint="Ej.: dónde está el .crt en Bitwarden y cómo se renueva. Nunca la clave privada."
+        hint="Ej.: dónde está el .crt en tu gestor de contraseñas y cómo se renueva. Nunca la clave privada."
       />
     </>
   );
@@ -381,13 +381,13 @@ function CredFields({ d }: { d?: CredData }) {
     <>
       <TextField label="Nombre" name="label" required defaultValue={d?.label} placeholder="Hostinger · Tienda del cliente" autoFocus={!d} maxLength={160} />
       <TextField
-        label="Dónde está en Bitwarden"
+        label="Dónde está en tu gestor de contraseñas"
         name="itemPath"
         required
         defaultValue={d?.itemPath}
         placeholder="Bitwarden → Cliente → Hostinger"
         maxLength={300}
-        hint="La ruta del ítem. La contraseña queda solo en Bitwarden."
+        hint="La ruta del ítem. La contraseña queda solo en tu gestor."
       />
       <TextAreaField label="Notas" name="notes" defaultValue={d?.notes ?? ""} rows={3} placeholder="Usuario de acceso, quién más tiene acceso…" />
     </>
@@ -398,7 +398,7 @@ export function NewCredentialButton({ label = "Nueva referencia", variant }: { l
   const [open, setOpen] = useState(false);
   return (
     <FormSheet
-      title="Nueva referencia a Bitwarden"
+      title="Nueva referencia a una credencial"
       description="AGENCYOS nunca guarda contraseñas: solo dónde encontrarlas."
       action={createCredentialAction}
       success="Referencia guardada"

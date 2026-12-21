@@ -18,7 +18,7 @@ export default async function CredencialesPage() {
         <EmptyState
           icon={<Lock />}
           title="No tenés acceso a las credenciales"
-          description="Las referencias a Bitwarden las ven solo el dueño y los administradores."
+          description="Las referencias las ven solo el dueño y los administradores."
           action={
             <Button asChild>
               <Link href="/activos">Volver a Activos</Link>
@@ -33,7 +33,7 @@ export default async function CredencialesPage() {
       <AssetsHeader
         active="credenciales"
         title="Credenciales"
-        description="Solo referencias: dónde está cada acceso en Bitwarden. AGENCYOS nunca guarda contraseñas."
+        description="Solo referencias: dónde está cada acceso en tu gestor de contraseñas (Bitwarden, 1Password u otro). AGENCYOS nunca guarda contraseñas."
         actions={<NewCredentialButton />}
         counts={{ credenciales: rows.length }}
       />
@@ -49,7 +49,7 @@ export default async function CredencialesPage() {
                   <h3 className="truncate text-[15px] font-medium text-text">{c.label}</h3>
                   <p className="mt-0.5 font-mono text-[13px] break-words text-text-muted">{c.itemPath}</p>
                   <p className="mt-1 text-[12px] text-text-faint">
-                    Bitwarden · {c.uses ? `usada en ${c.uses} ${c.uses === 1 ? "activo" : "activos"}` : "sin usar todavía"}
+                    Referencia · {c.uses ? `usada en ${c.uses} ${c.uses === 1 ? "activo" : "activos"}` : "sin usar todavía"}
                     {c.notes ? ` · ${c.notes}` : ""}
                   </p>
                 </div>
@@ -62,7 +62,7 @@ export default async function CredencialesPage() {
         <Card>
           <EmptyState
             icon={<KeyRound />}
-            title="Sin referencias a Bitwarden"
+            title="Sin referencias todavía"
             description="Anotá dónde está cada acceso (ej.: «Bitwarden → Cliente → Hostinger») y vinculalo a sus dominios y hostings."
             action={<NewCredentialButton label="Agregar la primera" />}
           />

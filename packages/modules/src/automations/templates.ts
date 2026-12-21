@@ -151,7 +151,7 @@ export const TEMPLATES: AutomationTemplate[] = [
           type: "create_task",
           params: {
             title: "Preparar carpeta y accesos de {{proyecto.nombre}}",
-            description: "Carpeta, accesos (referencias a Bitwarden) y repositorio.",
+            description: "Carpeta, accesos (referencias al gestor de contraseñas) y repositorio.",
             priority: 3,
             dueInDays: 1,
             project: "event",

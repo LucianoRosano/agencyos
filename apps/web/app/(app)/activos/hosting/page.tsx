@@ -47,7 +47,7 @@ export default async function HostingPage({ searchParams }: { searchParams: Prom
                     <p className="font-mono text-[11px] text-text-faint">aviso {h.notifyDaysBefore} d antes</p>
                   </div>
                   {credentialLabel ? (
-                    <span className="inline-flex items-center gap-1 text-[12px] text-text-muted" title="Referencia a Bitwarden">
+                    <span className="inline-flex items-center gap-1 text-[12px] text-text-muted" title="Referencia en tu gestor de contraseñas">
                       <KeyRound className="size-3.5" aria-hidden /> {credentialLabel}
                     </span>
                   ) : null}
@@ -77,7 +77,7 @@ export default async function HostingPage({ searchParams }: { searchParams: Prom
           <EmptyState
             icon={<Server />}
             title="Todavía no cargaste hostings"
-            description="Cargá el hosting de cada cliente y tu VPS con su vencimiento. Las credenciales van como referencia a Bitwarden."
+            description="Cargá el hosting de cada cliente y tu VPS con su vencimiento. Las credenciales van solo como referencia a tu gestor de contraseñas."
             action={<NewHostingButton options={options} label="Agregar el primero" />}
           />
         </Card>

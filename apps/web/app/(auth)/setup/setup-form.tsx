@@ -15,10 +15,23 @@ export function SetupForm({ needsToken }: { needsToken: boolean }) {
         hint="Lo ven tus clientes en presupuestos y en el portal. Si lo dejás vacío se usa tu nombre; lo cambiás cuando quieras."
       />
       <TextField label="Email" name="email" type="email" autoComplete="email" required />
-      <TextField label="Contraseña" name="password" type="password" autoComplete="new-password" required hint="Mínimo 12 caracteres. Guardala en Bitwarden." />
+      <TextField
+        label="Contraseña"
+        name="password"
+        type="password"
+        autoComplete="new-password"
+        required
+        hint="Mínimo 12 caracteres. Guardala en tu gestor de contraseñas."
+      />
       <TextField label="Repetir contraseña" name="password2" type="password" autoComplete="new-password" required />
       {needsToken ? (
-        <TextField label="Código de instalación" name="token" autoComplete="off" required hint="Está en la variable SETUP_TOKEN del servidor." />
+        <TextField
+          label="Código de instalación"
+          name="token"
+          autoComplete="off"
+          required
+          hint="Te lo da quien instaló AGENCYOS (variable SETUP_TOKEN del servidor)."
+        />
       ) : null}
       <SubmitButton className="mt-2 w-full">Crear cuenta</SubmitButton>
     </ActionForm>

@@ -127,7 +127,9 @@ export function SecurityPanel() {
 
       <section className="md:max-w-md">
         <h3 className="mb-1 text-[15px] font-medium">Códigos de respaldo del 2FA</h3>
-        <p className="mb-3 text-[13px] text-text-muted">Generar nuevos invalida los anteriores. Guardalos en Bitwarden.</p>
+        <p className="mb-3 text-[13px] text-text-muted">
+          Generar nuevos invalida los anteriores. Guardalos en tu gestor de contraseñas o en papel, en un lugar seguro.
+        </p>
         {codes ? (
           <ul className="mb-3 grid grid-cols-2 gap-1 rounded-lg border border-warning/30 bg-warning-soft p-3 font-mono text-[13px]">
             {codes.map((c) => (
