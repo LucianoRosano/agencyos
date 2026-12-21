@@ -13,4 +13,10 @@ describe("mails con la estética de la marca", () => {
   it("sin enlaces no hay botón", () => {
     expect(emailHtml("Hola", "Solo texto")).not.toContain(">Abrir<");
   });
+  it("el encabezado y el pie llevan el nombre del negocio, escapado", () => {
+    const html = emailHtml("Hola", "Texto", "Estudio <Sur> & Cía");
+    expect(html).toContain("Estudio &lt;Sur&gt; &amp; Cía</td>");
+    expect(html).toContain("Enviado por Estudio &lt;Sur&gt; &amp; Cía.");
+    expect(html).not.toContain("Enviado por AGENCYOS");
+  });
 });

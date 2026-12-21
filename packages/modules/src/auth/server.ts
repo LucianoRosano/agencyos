@@ -91,10 +91,13 @@ function createAuth() {
       resetPasswordTokenExpiresIn: 15 * 60,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
+        // Lo piden tanto el equipo como los clientes del portal: va con el nombre del negocio, no el del producto.
+        const { installBrand } = await import("../shared/brand");
+        const brand = (await installBrand()).name;
         await sendEmail({
           to: user.email,
-          subject: "AGENCYOS · Recuperar contraseña",
-          text: `Pediste recuperar tu contraseña de AGENCYOS.\n\nAbrí este enlace (vence en 15 minutos):\n${url}\n\nSi no fuiste vos, ignorá este mail.`,
+          subject: `${brand} · Recuperar contraseña`,
+          text: `Pediste recuperar tu contraseña para entrar a ${brand}.\n\nAbrí este enlace (vence en 15 minutos):\n${url}\n\nSi no fuiste vos, ignorá este mail.`,
         });
       },
     },

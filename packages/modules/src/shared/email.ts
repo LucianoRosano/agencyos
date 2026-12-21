@@ -1,12 +1,12 @@
-import { installBrand } from "./brand";
+import { installBrand, PRODUCT_NAME } from "./brand";
 
 /**
  * Envío de email transaccional con Brevo. Si no hay BREVO_API_KEY y EMAIL_FROM, no envía:
  * lo deja registrado en el log del servidor (sin datos sensibles) y devuelve false.
- * El remitente se llama como el negocio (Configuración → Tu negocio), salvo que EMAIL_FROM_NAME diga otra cosa.
+ * El remitente y el encabezado del mail llevan el nombre del negocio (Configuración → Tu negocio),
+ * salvo que EMAIL_FROM_NAME diga otra cosa.
  */
 export async function sendEmail(msg: { to: string; subject: string; text: string; html?: string }): Promise<boolean> {
-  const html = msg.html ?? emailHtml(msg.subject, msg.text);
   const key = process.env.BREVO_API_KEY;
   const from = process.env.EMAIL_FROM;
   if (!key || !from) {
@@ -14,11 +14,13 @@ export async function sendEmail(msg: { to: string; subject: string; text: string
     if (process.env.NODE_ENV !== "production") console.info(`[email:dev] para ${msg.to}\n${msg.text}`);
     return false;
   }
+  const senderName = process.env.EMAIL_FROM_NAME || (await installBrand()).name;
+  const html = msg.html ?? emailHtml(msg.subject, msg.text, senderName);
   const res = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({
-      sender: { email: from, name: process.env.EMAIL_FROM_NAME || (await installBrand()).name },
+      sender: { email: from, name: senderName },
       to: [{ email: msg.to }],
       subject: msg.subject,
       textContent: msg.text,
@@ -42,8 +44,8 @@ const escHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<"
  * Párrafos por línea en blanco, enlaces clickeables y el último enlace como botón. Funciona en Gmail/Outlook
  * (tablas e estilos en línea, sin CSS externo ni imágenes).
  */
-export function emailHtml(subject: string, text: string): string {
-  const brand = escHtml(process.env.EMAIL_FROM_NAME ?? "AGENCYOS");
+export function emailHtml(subject: string, text: string, brandName: string = process.env.EMAIL_FROM_NAME || PRODUCT_NAME): string {
+  const brand = escHtml(brandName);
   const urls = text.match(/https?:\/\/[^\s)]+/g) ?? [];
   const cta = urls[urls.length - 1];
   const body = escHtml(

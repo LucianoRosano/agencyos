@@ -139,9 +139,13 @@ AUTH_HIBP=on
 AUTH_RATE_LIMIT=on
 
 # Email (Brevo). Sin BREVO_API_KEY la app no envía mails (recuperar contraseña queda deshabilitado).
+# EMAIL_FROM_NAME vacío = los mails salen con el nombre del negocio (Configuración → Tu negocio).
 BREVO_API_KEY=
 EMAIL_FROM=
-EMAIL_FROM_NAME=AGENCYOS
+EMAIL_FROM_NAME=
+
+# Página pública del producto (/producto). Vacío = apagada; 1 = publicada.
+PRODUCT_PAGE=
 
 # Push (opcional): npx web-push generate-vapid-keys
 VAPID_PUBLIC_KEY=
