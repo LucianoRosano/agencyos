@@ -47,7 +47,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     // Colaborador: solo los módulos de trabajo de proyectos.
     enabledModules: limited ? ctx.workspace.enabledModules.filter((m) => m === "projects" || m === "sites") : ctx.workspace.enabledModules,
     counts: { inbox, projects: projects?.n ?? 0, clients: clients?.n ?? 0, notifications: unread },
-    spaces: spaces.map((s) => ({ id: s.id, name: s.name, color: s.color, projects: s.projects })),
+    // Con Facultad apagada, su espacio no aparece en el selector (salvo que tenga proyectos). No se borra: vuelve al prenderla.
+    spaces: spaces
+      .filter((s) => s.kind !== "study" || s.projects > 0 || ctx.workspace.enabledModules.includes("study"))
+      .map((s) => ({ id: s.id, name: s.name, color: s.color, projects: s.projects })),
     selectedSpace: limited ? undefined : selectedSpace,
     theme,
     workspace: { id: ctx.workspace.id, name: ctx.workspace.name },
