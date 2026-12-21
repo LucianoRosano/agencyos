@@ -19,7 +19,10 @@ const ACTION_LABEL: Record<string, string> = {
   "entity.purged": "Eliminación definitiva",
   "trash.purged": "Purga de papelera",
   "fiscal.viewed": "Datos fiscales vistos",
-  "workspace.settings_updated": "Datos de la agencia actualizados",
+  "workspace.settings_updated": "Datos del negocio actualizados",
+  "workspace.onboarded": "Bienvenida completada",
+  "workspace.first_steps_hidden": "Primeros pasos ocultos",
+  "workspace.first_steps_shown": "Primeros pasos visibles otra vez",
   "workspace.modules_updated": "Módulos actualizados",
   "backup.completed": "Backup completado",
 };

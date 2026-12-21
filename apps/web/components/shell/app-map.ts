@@ -130,9 +130,10 @@ export const EXTRA_PAGES = [
   { href: "/configuracion", label: "Configuración", what: "Tu cuenta, la marca, seguridad y el espacio de trabajo." },
   { href: "/bienvenida", label: "Bienvenida", what: "Los datos de tu negocio y qué secciones usás, en un solo paso." },
   { href: "/papelera", label: "Papelera", what: "Lo que borraste: se puede recuperar." },
-  { href: "/actividad", label: "Actividad", what: "Todo lo que pasó, quién y cuándo." },
+  { href: "/configuracion/actividad", label: "Actividad", what: "Todo lo que pasó, quién y cuándo." },
   { href: "/foco", label: "Modo foco", what: "Una sola tarea en pantalla, con temporizador." },
   { href: "/mapa", label: "Mapa de AGENCYOS", what: "Dónde está cada cosa." },
+  { href: "/ayuda", label: "Ayuda", what: "Guías paso a paso, glosario y preguntas frecuentes." },
 ];
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();

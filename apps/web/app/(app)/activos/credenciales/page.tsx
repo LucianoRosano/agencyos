@@ -63,7 +63,7 @@ export default async function CredencialesPage() {
           <EmptyState
             icon={<KeyRound />}
             title="Sin referencias a Bitwarden"
-            description="Anotá dónde está cada acceso (ej.: «Bitwarden → Librería Uno → Hostinger») y vinculalo a sus dominios y hostings."
+            description="Anotá dónde está cada acceso (ej.: «Bitwarden → Cliente → Hostinger») y vinculalo a sus dominios y hostings."
             action={<NewCredentialButton label="Agregar la primera" />}
           />
         </Card>

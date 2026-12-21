@@ -84,7 +84,7 @@ export default async function NegociosPage() {
           <EmptyState
             icon={<Store />}
             title="Cargá tu primer negocio"
-            description="Ej.: Librería Uno, Sofía Casa Editorial o Bellezatecnia. Cargás los resultados del mes (o los trae WooCommerce), los precios de la competencia y los proveedores, y la Central te avisa cuando algo se mueve."
+            description="Ej.: tu tienda online, un local o un emprendimiento. Cargás los resultados del mes (o los trae WooCommerce), los precios de la competencia y los proveedores, y la Central te avisa cuando algo se mueve."
             action={sheet}
           />
         </Card>

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ComponentType, useCallback, useEffect, useState } from "react";
 import { setSpaceAction } from "@/app/actions/shell";
+import { HelpButton } from "@/components/help/help-button";
 import { ROUTE_TITLES } from "./nav-config";
 import { openCapture } from "./palette-trigger";
 import type { ShellData } from "./sidebar";
@@ -22,6 +23,7 @@ export function Topbar({ data }: { data: ShellData }) {
           {title}
         </Link>
       </nav>
+      <HelpButton enabled={data.enabledModules} role={data.role} />
       <BellLink count={data.counts.notifications ?? 0} panel />
       {data.limited ? null : (
         <>

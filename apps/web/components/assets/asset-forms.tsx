@@ -379,13 +379,13 @@ export type CredData = { id: string; label: string; itemPath: string; notes: str
 function CredFields({ d }: { d?: CredData }) {
   return (
     <>
-      <TextField label="Nombre" name="label" required defaultValue={d?.label} placeholder="Hostinger · Librería Uno" autoFocus={!d} maxLength={160} />
+      <TextField label="Nombre" name="label" required defaultValue={d?.label} placeholder="Hostinger · Tienda del cliente" autoFocus={!d} maxLength={160} />
       <TextField
         label="Dónde está en Bitwarden"
         name="itemPath"
         required
         defaultValue={d?.itemPath}
-        placeholder="Bitwarden → Librería Uno → Hostinger"
+        placeholder="Bitwarden → Cliente → Hostinger"
         maxLength={300}
         hint="La ruta del ítem. La contraseña queda solo en Bitwarden."
       />

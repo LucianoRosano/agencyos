@@ -14,7 +14,7 @@ export function SiteFields({ clients, projects, defaults, edit }: { clients: Opt
   const [kind, setKind] = useState(v("kind") || "institutional");
   return (
     <>
-      <TextField label="Nombre del sitio" name="name" required defaultValue={v("name")} placeholder="Ej.: Tienda Librería Uno" maxLength={160} />
+      <TextField label="Nombre del sitio" name="name" required defaultValue={v("name")} placeholder="Ej.: Tienda online de Estudio Norte" maxLength={160} />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <SelectField
           label="Proyecto"

@@ -135,7 +135,7 @@ export const agencyReport = pgTable(
   ],
 );
 
-/** Un negocio propio (Librería Uno, Sofía Casa Editorial, Bellezatecnia…) o una idea en estudio. */
+/** Un negocio propio (una tienda, un local, un emprendimiento…) o una idea en estudio. */
 export const venture = pgTable(
   "venture",
   {

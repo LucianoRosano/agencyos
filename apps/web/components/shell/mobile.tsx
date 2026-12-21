@@ -74,6 +74,7 @@ export function MobileHeader({ data }: { data: ShellData }) {
             </>
           )}
           <MenuSeparator />
+          <MenuItem onSelect={() => router.push(`/ayuda?desde=${encodeURIComponent(window.location.pathname)}`)}>Ayuda</MenuItem>
           <MenuItem onSelect={() => router.push("/configuracion")}>Configuración</MenuItem>
         </Menu>
       </div>

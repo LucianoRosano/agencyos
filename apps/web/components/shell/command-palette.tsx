@@ -109,7 +109,7 @@ export function CommandPalette({
   ].filter((c) => c.show);
   const nav = navFor(enabledModules, role);
   const extras = EXTRA_PAGES.filter(
-    (p) => !limited || ["/notificaciones", "/configuracion", "/configuracion/notificaciones", "/foco", "/mapa"].includes(p.href),
+    (p) => !limited || ["/notificaciones", "/configuracion", "/configuracion/notificaciones", "/foco", "/mapa", "/ayuda"].includes(p.href),
   );
   const term = q.trim();
   const pageHits = term

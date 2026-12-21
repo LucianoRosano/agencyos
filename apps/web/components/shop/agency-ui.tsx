@@ -57,7 +57,7 @@ export function NewShopSheet({ clients }: { clients: { value: string; label: str
           successMessage={(d) => ((d as { emailed: boolean }).emailed ? "Comercio creado: invitación enviada por email" : "Comercio creado")}
           onSuccess={(d) => setUrl((d as { url: string }).url)}
         >
-          <TextField label="Nombre del comercio" name="name" required placeholder="Ej.: Librería Uno" />
+          <TextField label="Nombre del comercio" name="name" required placeholder="Ej.: Librería del Centro" />
           <SelectField label="Cliente del CRM (opcional)" name="clientId" options={clients} placeholder="Sin vincular" />
           <TextField label="Nombre del dueño" name="ownerName" required />
           <TextField label="Email del dueño" name="ownerEmail" type="email" required />

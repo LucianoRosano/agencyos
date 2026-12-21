@@ -201,7 +201,7 @@ export function MemorySheet({
             />
           )}
         </div>
-        <TextField label="Título" name="title" required maxLength={160} defaultValue={memory?.title ?? ""} placeholder="Ej.: Margen mínimo de Librería Uno" />
+        <TextField label="Título" name="title" required maxLength={160} defaultValue={memory?.title ?? ""} placeholder="Ej.: Margen mínimo de la tienda" />
         <TextAreaField
           label="Qué hay que recordar"
           name="body"

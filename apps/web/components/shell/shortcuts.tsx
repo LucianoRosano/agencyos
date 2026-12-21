@@ -73,6 +73,16 @@ export function Shortcuts({ limited, enabledModules, role }: { limited?: boolean
         >
           ¿Buscás una acción? Abrí la paleta de comandos →
         </button>
+        <button
+          type="button"
+          onClick={() => {
+            setHelp(false);
+            router.push("/ayuda");
+          }}
+          className="self-start text-[13px] text-text-muted underline-offset-2 hover:text-text hover:underline"
+        >
+          Ayuda completa: guías, glosario y preguntas frecuentes →
+        </button>
       </div>
     </Sheet>
   );

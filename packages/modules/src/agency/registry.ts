@@ -27,7 +27,7 @@ export const DEPARTMENTS = [
     key: "negocios",
     name: "Mis negocios",
     short: "Negocios",
-    description: "Un equipo por negocio (Librería Uno, Sofía Casa Editorial, Bellezatecnia) y New Ventures para ideas nuevas.",
+    description: "Un equipo por cada negocio propio y New Ventures para ideas nuevas.",
   },
   { key: "tech", name: "AI & Technology Lab", short: "Tecnología", description: "IA, automatizaciones, arquitectura, seguridad, infraestructura y calidad." },
   { key: "personal", name: "Personal OS", short: "Personal", description: "Prioridades, agenda, tareas, objetivos, conocimiento, decisiones y compras." },

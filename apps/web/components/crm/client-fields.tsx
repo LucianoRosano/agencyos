@@ -11,7 +11,7 @@ export function ClientFields({ spaces, d = {} }: { spaces: Opt[]; d?: Defaults }
   const v = (k: string) => d[k] ?? "";
   return (
     <>
-      <TextField label="Nombre" name="name" required defaultValue={v("name")} autoFocus={!d.name} maxLength={160} placeholder="Ej.: Bellezatecnia" />
+      <TextField label="Nombre" name="name" required defaultValue={v("name")} autoFocus={!d.name} maxLength={160} placeholder="Ej.: Estudio Norte" />
       <div className="grid gap-4 md:grid-cols-2">
         <SelectField label="Estado" name="status" defaultValue={v("status") || "prospect"} options={opts(L.clientStatus)} />
         <SelectField label="Relación" name="relationship" defaultValue={v("relationship") || "external"} options={opts(L.relationship)} />

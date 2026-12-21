@@ -102,6 +102,9 @@ export const SYSTEM_ROUTES = [
   "/aprobaciones",
   "/espacios",
   "/foco",
+  "/ayuda",
+  "/bienvenida",
+  "/configuracion/modulos",
 ] as const;
 
 /** Pantallas de alta y editores (las más pesadas en JS: formularios, editor de notas, constructor de reglas). */

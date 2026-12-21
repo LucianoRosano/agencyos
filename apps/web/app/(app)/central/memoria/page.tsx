@@ -116,7 +116,7 @@ export default async function MemoriaPage({ searchParams }: { searchParams: Prom
             description={
               q || scope
                 ? "Probá con otra palabra o mirá todo."
-                : "Guardá lo que la Central tiene que tener en cuenta siempre. Ej.: «Margen mínimo de Librería Uno: 35 %», «No invertir más del 10 % en cripto»."
+                : "Guardá lo que la Central tiene que tener en cuenta siempre. Ej.: «Margen mínimo de la tienda: 35 %», «No invertir más del 10 % en cripto»."
             }
             action={sheet}
           />

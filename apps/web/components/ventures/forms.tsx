@@ -73,7 +73,7 @@ export function VentureSheet({
         onSuccess={() => setOpen(false)}
         redirectTo={v ? undefined : (d) => `/negocios/${d.id}`}
       >
-        <TextField label="Nombre" name="name" required maxLength={120} defaultValue={v?.name ?? ""} placeholder="Ej.: Librería Uno" />
+        <TextField label="Nombre" name="name" required maxLength={120} defaultValue={v?.name ?? ""} placeholder="Ej.: Tu tienda online" />
         <div className="grid gap-3 md:grid-cols-3">
           <SelectField label="Rubro" name="kind" defaultValue={v?.kind ?? "libreria"} options={kinds} />
           <SelectField label="Estado" name="status" defaultValue={v?.status ?? "activo"} options={statuses} />

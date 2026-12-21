@@ -55,7 +55,8 @@ export default async function MapaPage() {
         <SectionLabel className="mb-2">Además</SectionLabel>
         <Card className="divide-y divide-border">
           {EXTRA_PAGES.filter(
-            (p) => p.href !== "/mapa" && (!limited || ["/notificaciones", "/configuracion", "/configuracion/notificaciones", "/foco"].includes(p.href)),
+            (p) =>
+              p.href !== "/mapa" && (!limited || ["/notificaciones", "/configuracion", "/configuracion/notificaciones", "/foco", "/ayuda"].includes(p.href)),
           ).map((p) => (
             <Link
               key={p.href}

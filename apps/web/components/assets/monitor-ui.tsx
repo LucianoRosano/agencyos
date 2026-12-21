@@ -62,7 +62,7 @@ export function NewEnvironmentButton({
               label="Nombre del sitio"
               name="siteName"
               required
-              placeholder="Librería Uno · tienda"
+              placeholder="Tienda del cliente"
               maxLength={160}
               hint={options.sites.length ? undefined : "Se crea un sitio mínimo que después completás en Sitios."}
             />

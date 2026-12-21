@@ -131,6 +131,7 @@ export const ROUTE_TITLES: [string, string][] = [
   ["/informes", "Informes"],
   ["/mapa", "Mapa"],
   ["/bienvenida", "Bienvenida"],
+  ["/ayuda", "Ayuda"],
   ["/conviene/nueva", "Nueva evaluación"],
   ["/conviene", "¿Conviene?"],
   ["/trading/terminal", "Terminal de gráficos"],
@@ -202,6 +203,5 @@ export const ROUTE_TITLES: [string, string][] = [
   ["/revision-semanal", "Revisión semanal"],
   ["/aprobaciones", "Aprobaciones"],
   ["/espacios", "Espacios"],
-  ["/actividad", "Actividad"],
   ["/notificaciones", "Notificaciones"],
 ];

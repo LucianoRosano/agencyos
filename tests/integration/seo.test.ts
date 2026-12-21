@@ -62,7 +62,9 @@ describe("SEO Auditor", () => {
 
     // robots.txt: nunca se pidió /privado/ y el user-agent es el del auditor
     expect(site.hits.some((h) => h.includes("/privado/"))).toBe(false);
-    expect(site.hits.filter((h) => h.includes("127.0.0.1")).every((h) => h.includes("AGENCYOS-SEO-Auditor/1.0 (+lucianorosanott@gmail.com)"))).toBe(true);
+    const local = site.hits.filter((h) => h.includes("127.0.0.1"));
+    expect(local.length).toBeGreaterThan(0);
+    expect(local.every((h) => h.includes("AGENCYOS-SEO-Auditor/1.0"))).toBe(true);
 
     const groups = await listIssueGroups(ctx, id);
     const codes = new Map(groups.map((g) => [g.code, g]));
