@@ -1,7 +1,7 @@
 /**
  * CLI de administración (se corre en el servidor):
  *   pnpm admin reset-password <email>      → pide la nueva contraseña por stdin (sin eco en el historial)
- *   pnpm admin import-inicial [--aplicar]   → carga inicial de clientes y proyectos de Luciano (revisión previa)
+ *   pnpm admin import-inicial <archivo.json> [--aplicar] → carga inicial de clientes, proyectos y vencimientos desde un archivo (primero muestra el plan)
  *   pnpm admin purgar-papelera
  *   pnpm admin copia-ahora                   → una copia de seguridad de cada espacio (la misma que hace el worker de noche)
  *   pnpm admin restaurar-copia <id> [--aplicar] → recupera lo que falte desde una copia, sin pisar ni borrar nada
@@ -29,8 +29,20 @@ async function main() {
       break;
     }
     case "import-inicial": {
+      const file = args.find((a) => !a.startsWith("--"));
+      if (!file) {
+        console.log(
+          [
+            "Uso: pnpm admin import-inicial <archivo.json> [--aplicar]   (sin --aplicar solo muestra el plan)",
+            "Formato mínimo del archivo:",
+            '  { "clients": [{ "name": "Cliente", "projects": [{ "name": "Sitio nuevo", "kind": "website", "status": "in_progress" }] }],',
+            '    "personal": [], "reminders": [{ "title": "Renovar el dominio", "kind": "domain", "dueDate": "2027-03-01" }], "inbox": ["Cargar precios"] }',
+          ].join("\n"),
+        );
+        break;
+      }
       const { runInitialImport } = await import("./initial-import");
-      await runInitialImport({ apply: args.includes("--aplicar") });
+      await runInitialImport({ apply: args.includes("--aplicar"), file });
       break;
     }
     case "purgar-papelera": {
@@ -64,7 +76,7 @@ async function main() {
     }
     default:
       console.log(
-        "Comandos: reset-password <email> · import-inicial [--aplicar] · purgar-papelera · copia-ahora · restaurar-copia <id> [--aplicar] · restaurar-zip <zip> <workspaceId> [--aplicar]",
+        "Comandos: reset-password <email> · import-inicial <archivo.json> [--aplicar] · purgar-papelera · copia-ahora · restaurar-copia <id> [--aplicar] · restaurar-zip <zip> <workspaceId> [--aplicar]",
       );
   }
 }

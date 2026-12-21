@@ -39,4 +39,4 @@ Nunca editar una migración ya aplicada en producción. Las destructivas requier
 
 ## Datos iniciales
 - Al crear el dueño (`/setup`): espacios Agencia/Personal/Facultad, libros Agencia/Personal, categorías, 8 plantillas de proyecto y la plantilla de presupuesto base. **Sin datos de ejemplo.**
-- Carga real de Luciano (clientes, proyectos y vencimientos del contexto A4/D9): `pnpm admin import-inicial` muestra el plan; `pnpm admin import-inicial --aplicar` lo ejecuta (idempotente).
+- Carga inicial desde un archivo (cualquier negocio; formato en docs/DEVELOPMENT.md): `pnpm admin import-inicial <archivo.json>` muestra el plan; con `--aplicar` lo ejecuta (idempotente). La de Luciano: `docs/contexto/carga-inicial.json`.

@@ -1,0 +1,233 @@
+{
+  "clients": [
+    {
+      "name": "Librería Uno",
+      "relationship": "family",
+      "status": "active",
+      "industry": "Librería, papelería, cotillón y juguetería",
+      "city": "San Miguel",
+      "website": "https://pruebas.libreriauno.com",
+      "notes": "Staging en pruebas.libreriauno.com. Certificado de producción de ARCA vence el 27/10/2028.",
+      "projects": [
+        {
+          "name": "Tienda WooCommerce",
+          "status": "in_progress",
+          "kind": "store",
+          "goal": "Lanzar la tienda online",
+          "nextAction": "Recorrer el checklist de lanzamiento de 17 áreas en staging"
+        },
+        {
+          "name": "LibreríaOS Panel",
+          "status": "planning",
+          "kind": "panel",
+          "goal": "Panel propio para gestionar el local sin WordPress",
+          "nextAction": "Diseñar las 2 pantallas del jefe que faltan"
+        },
+        {
+          "name": "LibreríaOS Fiscal",
+          "status": "in_progress",
+          "kind": "panel",
+          "goal": "Facturación automática por web services de ARCA (v1.1.0 probada en staging)",
+          "nextAction": "Esperar la orden de «empecemos con la fase final»"
+        },
+        {
+          "name": "Caja del local",
+          "status": "planning",
+          "kind": "panel",
+          "goal": "Sistema de caja con dos cuentas fiscales",
+          "nextAction": "Definir requerimientos de la caja"
+        },
+        {
+          "name": "App de gestión de empleadas",
+          "status": "paused",
+          "kind": "panel"
+        },
+        {
+          "name": "Agente de chat del local",
+          "status": "idea",
+          "kind": "other"
+        }
+      ],
+      "province": "Buenos Aires"
+    },
+    {
+      "name": "Sofía Casa Editorial",
+      "relationship": "family",
+      "status": "active",
+      "industry": "Editorial",
+      "website": "https://sofiacasaeditorial.com",
+      "projects": [
+        {
+          "name": "Sitio WooCommerce (mantenimiento)",
+          "status": "in_progress",
+          "kind": "maintenance",
+          "goal": "Sitio en producción",
+          "nextAction": "Revisar actualizaciones y backups del sitio"
+        },
+        {
+          "name": "Panel propio de Sofía",
+          "status": "in_progress",
+          "kind": "panel",
+          "goal": "Panel PHP independiente sobre la REST de WooCommerce",
+          "nextAction": "Inventariar el código del panel en el hosting"
+        },
+        {
+          "name": "Facturador ARCA (Python)",
+          "status": "in_progress",
+          "kind": "panel",
+          "goal": "Facturador de escritorio con Playwright",
+          "nextAction": "Evaluar migrar a LibreríaOS Fiscal"
+        },
+        {
+          "name": "Auditoría SEO",
+          "status": "in_progress",
+          "kind": "seo",
+          "nextAction": "Continuar la auditoría SEO en curso"
+        },
+        {
+          "name": "Dashboard financiero",
+          "status": "planning",
+          "kind": "panel",
+          "goal": "En diagnóstico"
+        },
+        {
+          "name": "Clon de LibreríaOS para Sofía",
+          "status": "planning",
+          "kind": "panel",
+          "goal": "Decidido, sin empezar"
+        }
+      ],
+      "province": "Buenos Aires"
+    },
+    {
+      "name": "ADEH",
+      "relationship": "family",
+      "status": "active",
+      "industry": "Asociación de Estudios Humanísticos",
+      "projects": [
+        {
+          "name": "Certificados IX Congreso de Lengua y Literatura",
+          "status": "in_progress",
+          "kind": "other",
+          "goal": "Generación de certificados PDF por tandas",
+          "nextAction": "Generar la próxima tanda de certificados"
+        }
+      ],
+      "province": "Buenos Aires"
+    },
+    {
+      "name": "Bellezatecnia",
+      "relationship": "family",
+      "status": "active",
+      "industry": "Belleza y peluquería (~1.000 productos)",
+      "projects": [
+        {
+          "name": "Plataforma mayorista",
+          "status": "in_progress",
+          "kind": "store",
+          "goal": "Mayorista B2B en su Hostinger; se transfiere al aprobarse",
+          "nextAction": "Enviar la lista única de preguntas al cliente"
+        },
+        {
+          "name": "Rediseño de la minorista",
+          "status": "idea",
+          "kind": "store"
+        }
+      ],
+      "province": "Buenos Aires"
+    },
+    {
+      "name": "Parinama Nutrición",
+      "relationship": "external",
+      "status": "finished",
+      "industry": "Nutrición (Omnilife)",
+      "city": "Tandil",
+      "projects": [
+        {
+          "name": "Panel Gestión SCE",
+          "status": "done",
+          "kind": "panel"
+        },
+        {
+          "name": "SEO completo",
+          "status": "done",
+          "kind": "seo"
+        },
+        {
+          "name": "Reescritura legal del contenido",
+          "status": "done",
+          "kind": "other"
+        }
+      ],
+      "province": "Buenos Aires"
+    }
+  ],
+  "personal": [
+    {
+      "name": "AGENCYOS",
+      "status": "in_progress",
+      "kind": "personal",
+      "goal": "Mi sistema operativo personal y de la agencia",
+      "nextAction": "Probar AGENCYOS a diario y anotar ajustes"
+    },
+    {
+      "name": "SEÑAL",
+      "status": "in_progress",
+      "kind": "personal",
+      "goal": "Diario semanal automatizado en PDF",
+      "nextAction": "Preparar la próxima edición semanal"
+    },
+    {
+      "name": "Ciberseguridad (UTN)",
+      "status": "planning",
+      "kind": "personal",
+      "goal": "Cursos de la UTN el año que viene"
+    },
+    {
+      "name": "Pasantía UNGS",
+      "status": "planning",
+      "kind": "personal",
+      "goal": "Conseguir una pasantía"
+    },
+    {
+      "name": "Importación desde China",
+      "status": "idea",
+      "kind": "personal",
+      "goal": "Investigación"
+    },
+    {
+      "name": "Libros-PDF de estudio",
+      "status": "in_progress",
+      "kind": "personal",
+      "goal": "Biblioteca de libros de estudio en PDF",
+      "nextAction": "Elegir el próximo libro a armar"
+    },
+    {
+      "name": "Ecosistema Claude",
+      "status": "in_progress",
+      "kind": "personal",
+      "goal": "Personalizar mi ecosistema de Claude",
+      "nextAction": "Conectar Claude a AGENCYOS por MCP"
+    }
+  ],
+  "reminders": [
+    {
+      "title": "Exportar diseños de LibreríaOS desde Claude Design",
+      "kind": "deadline",
+      "dueDate": "2026-12-14",
+      "notifyDaysBefore": 45
+    },
+    {
+      "title": "Certificado de producción de ARCA (Librería Uno)",
+      "kind": "certificate",
+      "dueDate": "2028-10-27",
+      "notifyDaysBefore": 60
+    }
+  ],
+  "inbox": [
+    "Completar montos y fechas de las suscripciones (Claude, Hostinger, dominios, VPS) en Finanzas",
+    "Cargar mis cuentas de dinero (efectivo, Mercado Pago, banco, USD) con su saldo inicial",
+    "Cargar el catálogo de servicios con precios",
+    "Cargar materias y fechas de evaluación de la facultad"
+  ]
+}

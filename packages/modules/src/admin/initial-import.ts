@@ -1,208 +1,104 @@
+import { readFileSync } from "node:fs";
 import { systemCtx } from "@agencyos/core";
 import { recordEvent } from "@agencyos/core/events";
 import { getDb, schema } from "@agencyos/db";
 import { and, eq } from "drizzle-orm";
+import { z } from "zod";
+import { installWorkspaceId } from "../shared/brand";
 
 /**
- * Carga inicial de Luciano (contexto A4 + D9). Sin montos inventados: lo que falta queda como
- * tareas "Completar…" en la Bandeja. Idempotente por nombre. Por defecto solo muestra el plan.
+ * Carga inicial desde un archivo JSON: clientes con sus proyectos, proyectos personales, vencimientos y
+ * pendientes para la Bandeja. Sirve para cualquier negocio: los datos viven en el archivo, nunca en el código
+ * (ADR 0020). Sin montos inventados: lo que falta se carga como pendiente en la Bandeja. Idempotente por nombre.
+ * Por defecto solo muestra el plan; con `apply` lo ejecuta.
  */
-type P = { name: string; status: "idea" | "planning" | "in_progress" | "paused" | "done"; kind: string; nextAction?: string; goal?: string };
-type C = {
-  name: string;
-  relationship: "family" | "referral" | "external";
-  status: "active" | "finished" | "prospect";
-  industry?: string;
-  website?: string;
-  city?: string;
-  notes?: string;
-  projects: P[];
-};
+const text = (max: number) => z.string().trim().min(1).max(max);
+const optText = (max: number) => z.string().trim().max(max).optional();
 
-export const CLIENTS: C[] = [
-  {
-    name: "Librería Uno",
-    relationship: "family",
-    status: "active",
-    industry: "Librería, papelería, cotillón y juguetería",
-    city: "San Miguel",
-    website: "https://pruebas.libreriauno.com",
-    notes: "Staging en pruebas.libreriauno.com. Certificado de producción de ARCA vence el 27/10/2028.",
-    projects: [
-      {
-        name: "Tienda WooCommerce",
-        status: "in_progress",
-        kind: "store",
-        goal: "Lanzar la tienda online",
-        nextAction: "Recorrer el checklist de lanzamiento de 17 áreas en staging",
-      },
-      {
-        name: "LibreríaOS Panel",
-        status: "planning",
-        kind: "panel",
-        goal: "Panel propio para gestionar el local sin WordPress",
-        nextAction: "Diseñar las 2 pantallas del jefe que faltan",
-      },
-      {
-        name: "LibreríaOS Fiscal",
-        status: "in_progress",
-        kind: "panel",
-        goal: "Facturación automática por web services de ARCA (v1.1.0 probada en staging)",
-        nextAction: "Esperar la orden de «empecemos con la fase final»",
-      },
-      {
-        name: "Caja del local",
-        status: "planning",
-        kind: "panel",
-        goal: "Sistema de caja con dos cuentas fiscales",
-        nextAction: "Definir requerimientos de la caja",
-      },
-      { name: "App de gestión de empleadas", status: "paused", kind: "panel" },
-      { name: "Agente de chat del local", status: "idea", kind: "other" },
-    ],
-  },
-  {
-    name: "Sofía Casa Editorial",
-    relationship: "family",
-    status: "active",
-    industry: "Editorial",
-    website: "https://sofiacasaeditorial.com",
-    projects: [
-      {
-        name: "Sitio WooCommerce (mantenimiento)",
-        status: "in_progress",
-        kind: "maintenance",
-        goal: "Sitio en producción",
-        nextAction: "Revisar actualizaciones y backups del sitio",
-      },
-      {
-        name: "Panel propio de Sofía",
-        status: "in_progress",
-        kind: "panel",
-        goal: "Panel PHP independiente sobre la REST de WooCommerce",
-        nextAction: "Inventariar el código del panel en el hosting",
-      },
-      {
-        name: "Facturador ARCA (Python)",
-        status: "in_progress",
-        kind: "panel",
-        goal: "Facturador de escritorio con Playwright",
-        nextAction: "Evaluar migrar a LibreríaOS Fiscal",
-      },
-      { name: "Auditoría SEO", status: "in_progress", kind: "seo", nextAction: "Continuar la auditoría SEO en curso" },
-      { name: "Dashboard financiero", status: "planning", kind: "panel", goal: "En diagnóstico" },
-      { name: "Clon de LibreríaOS para Sofía", status: "planning", kind: "panel", goal: "Decidido, sin empezar" },
-    ],
-  },
-  {
-    name: "ADEH",
-    relationship: "family",
-    status: "active",
-    industry: "Asociación de Estudios Humanísticos",
-    projects: [
-      {
-        name: "Certificados IX Congreso de Lengua y Literatura",
-        status: "in_progress",
-        kind: "other",
-        goal: "Generación de certificados PDF por tandas",
-        nextAction: "Generar la próxima tanda de certificados",
-      },
-    ],
-  },
-  {
-    name: "Bellezatecnia",
-    relationship: "family",
-    status: "active",
-    industry: "Belleza y peluquería (~1.000 productos)",
-    projects: [
-      {
-        name: "Plataforma mayorista",
-        status: "in_progress",
-        kind: "store",
-        goal: "Mayorista B2B en su Hostinger; se transfiere al aprobarse",
-        nextAction: "Enviar la lista única de preguntas al cliente",
-      },
-      { name: "Rediseño de la minorista", status: "idea", kind: "store" },
-    ],
-  },
-  {
-    name: "Parinama Nutrición",
-    relationship: "external",
-    status: "finished",
-    industry: "Nutrición (Omnilife)",
-    city: "Tandil",
-    projects: [
-      { name: "Panel Gestión SCE", status: "done", kind: "panel" },
-      { name: "SEO completo", status: "done", kind: "seo" },
-      { name: "Reescritura legal del contenido", status: "done", kind: "other" },
-    ],
-  },
-];
+const projectSchema = z.object({
+  name: text(160),
+  status: z.enum(["idea", "planning", "in_progress", "paused", "done"]).default("planning"),
+  kind: z.enum(["website", "store", "panel", "seo", "maintenance", "personal", "study", "other"]).default("other"),
+  goal: optText(500),
+  nextAction: optText(500),
+});
 
-export const PERSONAL: P[] = [
-  {
-    name: "AGENCYOS",
-    status: "in_progress",
-    kind: "personal",
-    goal: "Mi sistema operativo personal y de la agencia",
-    nextAction: "Probar AGENCYOS a diario y anotar ajustes",
-  },
-  { name: "SEÑAL", status: "in_progress", kind: "personal", goal: "Diario semanal automatizado en PDF", nextAction: "Preparar la próxima edición semanal" },
-  { name: "Ciberseguridad (UTN)", status: "planning", kind: "personal", goal: "Cursos de la UTN el año que viene" },
-  { name: "Pasantía UNGS", status: "planning", kind: "personal", goal: "Conseguir una pasantía" },
-  { name: "Importación desde China", status: "idea", kind: "personal", goal: "Investigación" },
-  {
-    name: "Libros-PDF de estudio",
-    status: "in_progress",
-    kind: "personal",
-    goal: "Biblioteca de libros de estudio en PDF",
-    nextAction: "Elegir el próximo libro a armar",
-  },
-  {
-    name: "Ecosistema Claude",
-    status: "in_progress",
-    kind: "personal",
-    goal: "Personalizar mi ecosistema de Claude",
-    nextAction: "Conectar Claude a AGENCYOS por MCP",
-  },
-];
+const clientSchema = z.object({
+  name: text(160),
+  relationship: z.enum(["family", "referral", "external"]).default("external"),
+  status: z.enum(["prospect", "active", "paused", "finished"]).default("active"),
+  industry: optText(160),
+  website: optText(300),
+  city: optText(120),
+  province: optText(120),
+  notes: optText(4000),
+  projects: z.array(projectSchema).default([]),
+});
 
-export const REMINDERS = [
-  { title: "Exportar diseños de LibreríaOS desde Claude Design", kind: "deadline", dueDate: "2026-12-14", notifyDaysBefore: 45 },
-  { title: "Certificado de producción de ARCA (Librería Uno)", kind: "certificate", dueDate: "2028-10-27", notifyDaysBefore: 60 },
-];
+export const initialImportSchema = z.object({
+  clients: z.array(clientSchema).default([]),
+  personal: z.array(projectSchema).default([]),
+  reminders: z
+    .array(
+      z.object({
+        title: text(200),
+        kind: text(40).default("other"),
+        dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha AAAA-MM-DD"),
+        notifyDaysBefore: z.number().int().min(0).max(365).default(30),
+      }),
+    )
+    .default([]),
+  inbox: z.array(text(500)).default([]),
+});
 
-export const INBOX = [
-  "Completar montos y fechas de las suscripciones (Claude, Hostinger, dominios, VPS) en Finanzas",
-  "Cargar mis cuentas de dinero (efectivo, Mercado Pago, banco, USD) con su saldo inicial",
-  "Cargar el catálogo de servicios con precios",
-  "Cargar materias y fechas de evaluación de la facultad",
-];
+export type InitialImport = z.infer<typeof initialImportSchema>;
+type P = z.infer<typeof projectSchema>;
 
-export async function runInitialImport({ apply }: { apply: boolean }) {
+/** Lee y valida el archivo. Los errores dicen qué fila y qué campo corregir. */
+export function readInitialImport(file: string): InitialImport {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(readFileSync(file, "utf8"));
+  } catch (e) {
+    throw new Error(`No pude leer ${file} como JSON: ${(e as Error).message}`);
+  }
+  const parsed = initialImportSchema.safeParse(raw);
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map((i) => `  - ${i.path.join(".") || "(archivo)"}: ${i.message}`).join("\n");
+    throw new Error(`El archivo ${file} tiene errores:\n${issues}`);
+  }
+  return parsed.data;
+}
+
+export async function runInitialImport({ apply, file }: { apply: boolean; file: string }) {
+  const data = readInitialImport(file);
   const db = getDb();
-  const [ws] = await db.select().from(schema.workspace).limit(1);
+  const wsId = await installWorkspaceId();
+  const [ws] = wsId ? await db.select().from(schema.workspace).where(eq(schema.workspace.id, wsId)) : [];
   if (!ws) throw new Error("Primero creá la cuenta del dueño en /setup.");
   const [m] = await db.select().from(schema.membership).where(eq(schema.membership.workspaceId, ws.id)).limit(1);
   const ctx = { ...systemCtx(ws.id), actor: { type: "system" as const, id: null, name: "Carga inicial" }, userId: m?.userId ?? null };
   const spaces = await db.select().from(schema.space).where(eq(schema.space.workspaceId, ws.id));
   const agency = spaces.find((s) => s.kind === "agency");
   const personal = spaces.find((s) => s.kind === "personal");
-  if (!agency || !personal) throw new Error("Faltan los espacios Agencia/Personal.");
+  if (!agency) throw new Error("Falta el espacio del negocio.");
+  if (data.personal.length && !personal) throw new Error("Falta el espacio Personal para los proyectos personales.");
 
-  console.log(`\nPlan de carga inicial (${apply ? "APLICANDO" : "solo vista previa; agregá --aplicar para ejecutar"}):`);
-  for (const c of CLIENTS) {
+  console.log(`\nPlan de carga inicial desde ${file} (${apply ? "APLICANDO" : "solo vista previa; agregá --aplicar para ejecutar"}):`);
+  for (const c of data.clients) {
     console.log(`\n• Cliente ${c.name} (${c.status})`);
     for (const p of c.projects) console.log(`   - ${p.name} [${p.status}]${p.nextAction ? ` → ${p.nextAction}` : ""}`);
   }
-  console.log("\n• Personal:");
-  for (const p of PERSONAL) console.log(`   - ${p.name} [${p.status}]`);
-  console.log("\n• Vencimientos:", REMINDERS.map((r) => `${r.title} (${r.dueDate})`).join(" · "));
-  console.log("• Bandeja:", INBOX.length, "pendientes de completar");
+  if (data.personal.length) {
+    console.log("\n• Personal:");
+    for (const p of data.personal) console.log(`   - ${p.name} [${p.status}]`);
+  }
+  if (data.reminders.length) console.log("\n• Vencimientos:", data.reminders.map((r) => `${r.title} (${r.dueDate})`).join(" · "));
+  if (data.inbox.length) console.log("• Bandeja:", data.inbox.length, "pendientes de completar");
   if (!apply) return;
 
   await db.transaction(async (t) => {
-    for (const c of CLIENTS) {
+    for (const c of data.clients) {
       let [client] = await t
         .select()
         .from(schema.client)
@@ -219,10 +115,10 @@ export async function runInitialImport({ apply }: { apply: boolean }) {
             industry: c.industry,
             website: c.website,
             city: c.city,
-            province: "Buenos Aires",
+            province: c.province,
             notesMd: c.notes,
             spaceId: agency.id,
-            source: c.relationship === "family" ? "familia" : "referido",
+            source: c.relationship === "family" ? "familia" : c.relationship === "referral" ? "referido" : "carga inicial",
           })
           .returning();
         await recordEvent(t, ctx, { type: "cliente.creado", entityType: "client", entityId: client?.id, summary: `Carga inicial: cliente «${c.name}»` });
@@ -230,20 +126,20 @@ export async function runInitialImport({ apply }: { apply: boolean }) {
       if (!client) continue;
       for (const p of c.projects) await upsertProject(t, ws.id, ctx.userId, { ...p, spaceId: agency.id, clientId: client.id });
     }
-    for (const p of PERSONAL) await upsertProject(t, ws.id, ctx.userId, { ...p, spaceId: personal.id });
-    for (const r of REMINDERS) {
+    if (personal) for (const p of data.personal) await upsertProject(t, ws.id, ctx.userId, { ...p, spaceId: personal.id });
+    for (const r of data.reminders) {
       const [exists] = await t
         .select()
         .from(schema.reminder)
         .where(and(eq(schema.reminder.workspaceId, ws.id), eq(schema.reminder.title, r.title)));
       if (!exists) await t.insert(schema.reminder).values({ workspaceId: ws.id, createdBy: ctx.userId, ...r });
     }
-    for (const text of INBOX) {
+    for (const item of data.inbox) {
       const [exists] = await t
         .select()
         .from(schema.inboxItem)
-        .where(and(eq(schema.inboxItem.workspaceId, ws.id), eq(schema.inboxItem.text, text)));
-      if (!exists) await t.insert(schema.inboxItem).values({ workspaceId: ws.id, createdBy: ctx.userId, text, suggestedType: "task", source: "app" });
+        .where(and(eq(schema.inboxItem.workspaceId, ws.id), eq(schema.inboxItem.text, item)));
+      if (!exists) await t.insert(schema.inboxItem).values({ workspaceId: ws.id, createdBy: ctx.userId, text: item, suggestedType: "task", source: "app" });
     }
   });
   console.log("\nCarga inicial aplicada.");
