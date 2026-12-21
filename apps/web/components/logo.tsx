@@ -13,12 +13,13 @@ export function Logo({ compact, className }: { compact?: boolean; className?: st
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <Isotype />
-      {compact ? null : (
+      {compact ? (
+        <span className="sr-only">AGENCYOS</span>
+      ) : (
         <span className="text-[15px] font-semibold tracking-[0.12em] text-text">
           AGENCY<span className="text-accent-text">OS</span>
         </span>
       )}
-      <span className="sr-only">AGENCYOS</span>
     </span>
   );
 }

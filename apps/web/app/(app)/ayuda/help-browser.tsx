@@ -80,7 +80,7 @@ export function HelpBrowser({ guides, sections, glossary, faq, firstStepsHidden 
                   {x.steps.map((st) => (
                     <li key={st.text}>
                       {st.href ? (
-                        <Link href={st.href} className="text-text underline-offset-2 hover:underline">
+                        <Link href={st.href} className="text-text underline underline-offset-2 hover:text-accent">
                           {st.text}
                         </Link>
                       ) : (

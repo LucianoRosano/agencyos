@@ -731,7 +731,7 @@ function ActionParams({ i, a, meta, set }: { i: number; a: Action; meta: Builder
       ) : (
         <p className="text-[14px] text-text-muted">
           Todavía no tenés webhooks salientes.{" "}
-          <Link href="/automatizaciones/webhooks" className="text-accent underline-offset-2 hover:underline">
+          <Link href="/automatizaciones/webhooks" className="text-accent underline underline-offset-2">
             Crear uno
           </Link>{" "}
           y volvé a esta regla.

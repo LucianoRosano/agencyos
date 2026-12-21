@@ -14,7 +14,7 @@ export default async function ModulesPage() {
       <p className="mb-5 text-[13px] text-text-muted">
         Apagar una sección la saca del menú y de los avisos, pero no borra nada: si la volvés a prender, está todo como lo dejaste. ¿No sabés por dónde empezar?
         Usá la{" "}
-        <Link href="/bienvenida" className="text-accent underline-offset-2 hover:underline">
+        <Link href="/bienvenida" className="text-accent underline underline-offset-2">
           bienvenida
         </Link>{" "}
         y elegí un perfil.

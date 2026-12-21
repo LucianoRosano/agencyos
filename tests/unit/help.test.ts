@@ -54,4 +54,17 @@ describe("ayuda integrada", () => {
     expect(helpMatches("cobro portal", "Registrar un cobro")).toBe(false);
     expect(helpMatches("", "lo que sea")).toBe(true);
   });
+
+  it("la búsqueda acepta otra forma de la misma palabra (plural, verbo, género)", () => {
+    expect(helpMatches("cobro", "Por cobrar / Por pagar")).toBe(true);
+    expect(helpMatches("cobrar", "Registrar un cobro")).toBe(true);
+    expect(helpMatches("pagos", "Registrar un pago")).toBe(true);
+    expect(helpMatches("facturas", "Facturar un abono")).toBe(true);
+    expect(helpMatches("copias", "Copia de seguridad")).toBe(true);
+    expect(helpMatches("presupuestos aceptados", "Presupuesto aceptado")).toBe(true);
+    // No se estira de más: palabras cortas o raíces distintas no coinciden.
+    expect(helpMatches("sol", "Registrar un cobro")).toBe(false);
+    expect(helpMatches("portal", "Registrar un cobro")).toBe(false);
+    expect(helpMatches("cliente", "Clima del día")).toBe(false);
+  });
 });

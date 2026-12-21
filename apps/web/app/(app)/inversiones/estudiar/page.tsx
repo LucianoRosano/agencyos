@@ -454,7 +454,7 @@ function Bullets({ items, tone }: { items: string[]; tone?: "success" | "danger"
 
 function ExternalA({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="text-accent underline-offset-2 hover:underline">
+    <a href={href} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2">
       {children}
     </a>
   );
