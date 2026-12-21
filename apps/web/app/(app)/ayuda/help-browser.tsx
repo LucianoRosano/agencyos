@@ -5,7 +5,7 @@ import { Search } from "lucide-react";
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
 import { showFirstStepsAction } from "@/app/(app)/bienvenida/actions";
-import { helpMatches } from "@/components/help/help-content";
+import { helpMatches } from "@/components/help/search";
 import { useAction } from "@/components/use-action";
 
 type Step = { text: string; href?: string };
