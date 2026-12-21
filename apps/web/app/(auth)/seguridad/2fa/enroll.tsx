@@ -5,7 +5,7 @@ import QRCode from "qrcode";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
-export function EnrollTwoFactor() {
+export function EnrollTwoFactor({ next = "/hoy" }: { next?: "/hoy" | "/bienvenida" }) {
   const [step, setStep] = useState<"password" | "scan">("password");
   const [qr, setQr] = useState<string | null>(null);
   const [secret, setSecret] = useState<string>("");
@@ -41,7 +41,7 @@ export function EnrollTwoFactor() {
       setError("El código no coincide. Revisá la hora del celular y probá de nuevo.");
       return;
     }
-    window.location.href = "/hoy";
+    window.location.href = next;
   }
 
   if (step === "password") {
@@ -49,7 +49,10 @@ export function EnrollTwoFactor() {
       <form onSubmit={start} className="flex flex-col gap-4">
         <div>
           <h1 className="text-xl font-semibold">Activá la verificación en dos pasos</h1>
-          <p className="mt-1 text-sm text-text-muted">Es obligatoria para el dueño. Necesitás una app como Google Authenticator, Aegis o la de Bitwarden.</p>
+          <p className="mt-1 text-sm text-text-muted">
+            Es obligatoria para el dueño y el equipo: protege los datos de tus clientes aunque alguien sepa tu contraseña. Necesitás una app como Google
+            Authenticator, Aegis o la de Bitwarden.
+          </p>
         </div>
         <Field label="Confirmá tu contraseña" name="password" error={error ?? undefined}>
           <Input id="password" name="password" type="password" autoComplete="current-password" required autoFocus />
@@ -79,7 +82,9 @@ export function EnrollTwoFactor() {
             <li key={c}>{c}</li>
           ))}
         </ul>
-        <p className="mt-2 text-[12px] text-text-muted">Guardalos en Bitwarden.</p>
+        <p className="mt-2 text-[12px] text-text-muted">
+          Guardalos en tu gestor de contraseñas o en papel, en un lugar seguro: te sirven para entrar si perdés el celular.
+        </p>
       </div>
       <Field label="Código de 6 dígitos" name="code" error={error ?? undefined}>
         <Input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required className="font-mono tracking-[0.04em]" />

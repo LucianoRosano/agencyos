@@ -32,7 +32,10 @@ export async function login(page: Page) {
     writeFileSync(SECRET_FILE, secret);
     await page.fill("[name=code]", await freshCode(secret));
     await page.click("button[type=submit]");
-    await page.waitForURL("**/hoy");
+    // Instalación nueva: el dueño sigue a la bienvenida. La completa la prueba 53; las demás arrancan desde Hoy.
+    await page.waitForURL("**/bienvenida");
+    await expect(page.getByRole("heading", { level: 1, name: /Te damos la bienvenida a AGENCYOS/ })).toBeVisible();
+    await page.goto("/hoy");
     return;
   }
   if (page.url().includes("/hoy")) return;

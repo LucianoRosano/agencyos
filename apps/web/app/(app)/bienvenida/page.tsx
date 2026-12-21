@@ -16,7 +16,7 @@ export default async function BienvenidaPage() {
     <div className="mx-auto max-w-3xl">
       <PageHeader
         eyebrow={s.onboardedAt ? "Podés cambiarlo cuando quieras" : "Paso 1 de 1 · tarda dos minutos"}
-        title={s.onboardedAt ? "Tu negocio y tus secciones" : "Bienvenido a AGENCYOS"}
+        title={s.onboardedAt ? "Tu negocio y tus secciones" : "Te damos la bienvenida a AGENCYOS"}
         description="Contanos de tu negocio y cómo lo vas a usar. Con eso armamos el menú, los presupuestos y el portal de tus clientes con tu marca. Nada de esto borra datos."
       />
       <Card className="p-5 md:p-6">

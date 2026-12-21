@@ -388,6 +388,7 @@ export const GUIDES: Guide[] = [
       { text: "Entrá a Configuración → Módulos.", href: "/configuracion/modulos" },
       { text: "Destildá lo que no usás y guardá." },
       { text: "No se borra nada: lo volvés a prender cuando quieras." },
+      { text: "¿Preferís empezar de nuevo? Volvé a la bienvenida y elegí cómo lo usás.", href: "/bienvenida" },
     ],
   },
   {
