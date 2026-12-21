@@ -1,5 +1,5 @@
 /**
- * Checklist de lanzamiento (docs/02 M06 §8): plantilla de 17 áreas basada en el checklist de Librería Uno.
+ * Checklist de lanzamiento (docs/02 M06 §8): plantilla de 17 áreas basada en el lanzamiento real de una tienda.
  * Los ítems marcados como críticos impiden pasar el sitio a «Publicado» sin confirmación.
  */
 

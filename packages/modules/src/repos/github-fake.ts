@@ -27,7 +27,7 @@ const FULL_README = `# LibreríaOS Fiscal
 Facturación automática en ARCA para pedidos WooCommerce.
 
 ## Cliente / Proyecto
-Producto propio (Librería Uno, Sofía).
+Producto propio.
 
 ## Estado
 Activo.

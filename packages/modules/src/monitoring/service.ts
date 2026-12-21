@@ -25,7 +25,7 @@ export function parseMonitorUrl(raw: unknown): string {
   try {
     u = new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`);
   } catch {
-    throw validation("URL inválida", { url: "URL inválida (ej.: https://libreriauno.com.ar)" });
+    throw validation("URL inválida", { url: "URL inválida (ej.: https://tunegocio.com.ar)" });
   }
   const bad = (m: string) => validation(m, { url: m });
   if (u.protocol !== "http:" && u.protocol !== "https:") throw bad("Solo http o https");
@@ -34,7 +34,7 @@ export function parseMonitorUrl(raw: unknown): string {
   const host = u.hostname.replace(/^\[|\]$/g, "");
   if (/^(localhost|.*\.local|.*\.internal)$/i.test(host)) throw bad("Ese host no se puede monitorear");
   if (isIP(host) && isBlockedIp(host)) throw bad("Esa IP es privada o reservada");
-  if (!isIP(host) && !host.includes(".")) throw bad("URL inválida (ej.: https://libreriauno.com.ar)");
+  if (!isIP(host) && !host.includes(".")) throw bad("URL inválida (ej.: https://tunegocio.com.ar)");
   u.hash = "";
   return u.toString();
 }

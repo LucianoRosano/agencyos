@@ -69,7 +69,7 @@ export function NewEnvironmentButton({
             <SelectField label="Cliente" name="clientId" placeholder="Propio / sin cliente" options={options.clients} />
           </div>
         ) : null}
-        <TextField label="URL" name="url" required inputMode="url" autoCapitalize="none" placeholder="https://libreriauno.com.ar" />
+        <TextField label="URL" name="url" required inputMode="url" autoCapitalize="none" placeholder="https://tunegocio.com.ar" />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <SelectField label="Entorno" name="kind" defaultValue="prod" options={opts(ENV_KIND)} />
           <SelectField label="Hosting" name="hostingId" placeholder="Sin hosting" options={options.hostings} />

@@ -161,7 +161,7 @@ function DomainFields({ d, options }: { d?: DomainData; options: AssetOptions })
         name="name"
         required
         defaultValue={d?.name}
-        placeholder="libreriauno.com.ar"
+        placeholder="tunegocio.com.ar"
         autoFocus={!d}
         inputMode="url"
         autoCapitalize="none"
@@ -180,7 +180,7 @@ function DomainFields({ d, options }: { d?: DomainData; options: AssetOptions })
           hint="Si lo dejás vacío, el chequeo diario lo busca por RDAP."
         />
         <NotifyField value={d?.notifyDaysBefore} />
-        <TextField label="DNS (referencia)" name="dnsRef" defaultValue={d?.dnsRef ?? ""} placeholder="Cloudflare · zona libreriauno" maxLength={300} />
+        <TextField label="DNS (referencia)" name="dnsRef" defaultValue={d?.dnsRef ?? ""} placeholder="Cloudflare · zona tunegocio" maxLength={300} />
         <CredentialSelect options={options} value={d?.credentialRefId} />
       </div>
       <CheckField label="Renovación automática" name="autoRenew" defaultChecked={d?.autoRenew} hint="Igual te avisamos, para revisar que se haya cobrado." />
@@ -308,7 +308,7 @@ function CertFields({ d, options }: { d?: CertData; options: AssetOptions }) {
           name="subject"
           required
           defaultValue={d?.subject}
-          placeholder="libreriauno.com.ar · ARCA producción"
+          placeholder="tunegocio.com.ar · ARCA producción"
           autoFocus={!d}
           maxLength={200}
         />
@@ -466,7 +466,7 @@ export function ConvertReminderButton({ r }: { r: { id: string; title: string; k
           name="name"
           required
           defaultValue={target === "certificate" ? r.title : ""}
-          placeholder={target === "domain" ? "libreriauno.com.ar" : target === "hosting" ? "Hostinger" : ""}
+          placeholder={target === "domain" ? "tunegocio.com.ar" : target === "hosting" ? "Hostinger" : ""}
           key={target}
         />
         {target === "certificate" ? <SelectField label="Tipo" name="certKind" defaultValue={isArca ? "arca" : "other"} options={opts(CERT_KIND)} /> : null}

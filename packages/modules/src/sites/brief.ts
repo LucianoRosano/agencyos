@@ -65,7 +65,7 @@ export const BRIEF_BLOCKS: BriefBlock[] = [
         key: "audience_area",
         label: "Alcance geográfico",
         kind: "text",
-        placeholder: "Ej.: San Miguel y alrededores",
+        placeholder: "Ej.: zona norte y alrededores",
         question: "¿A qué zona vendés o atendés? (local, provincia, todo el país)",
       },
       {

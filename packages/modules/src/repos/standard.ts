@@ -33,7 +33,7 @@ export function slugPart(s: string): string {
     .replace(/-{2,}/g, "-");
 }
 
-/** Slug compacto para topics de cliente ("Librería Uno" → "libreriauno"). */
+/** Slug compacto para topics de cliente ("Estudio Sur" → "estudiosur"). */
 export function compactSlug(s: string): string {
   return slugPart(s).replace(/-/g, "");
 }
@@ -96,8 +96,8 @@ export function suggestRepoName(current: string, scope: RepoScope | null, owner?
 }
 
 /**
- * Slug de cliente para topics y nombres: el nombre compacto si es corto ("Librería Uno" → "libreriauno"),
- * si no, la primera palabra ("Sofía Casa Editorial" → "sofia").
+ * Slug de cliente para topics y nombres: el nombre compacto si es corto ("Estudio Sur" → "estudiosur"),
+ * si no, la primera palabra ("Panadería La Espiga Dorada" → "panaderia").
  */
 export function clientSlug(c: { name: string; tradeName?: string | null }): string {
   const full = compactSlug(c.tradeName || c.name);

@@ -91,7 +91,7 @@ export const domainInput = z.object({
     z
       .string({ error: "El dominio es obligatorio" })
       .min(1, "El dominio es obligatorio")
-      .refine((v) => !v.startsWith("!"), "Dominio inválido (ej.: libreriauno.com.ar)"),
+      .refine((v) => !v.startsWith("!"), "Dominio inválido (ej.: tunegocio.com.ar)"),
   ),
   clientId: zOptUuid,
   siteId: zOptUuid,
