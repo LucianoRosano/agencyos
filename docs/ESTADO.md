@@ -1,6 +1,6 @@
 # Estado de AGENCYOS
 
-**Actualizado:** 09/12/2026 (vigesimotercera vuelta) · versión propuesta **v1.0.0-rc.1** · rama `claude/peaceful-faraday-j13pjv`
+**Actualizado:** 21/12/2026 (vigesimocuarta vuelta) · versión propuesta **v1.0.0-rc.2** · rama `claude/peaceful-faraday-j13pjv`
 
 Leyenda: ✅ funcionando y probado · 🟡 parcial · ⏳ falta una credencial o compra externa · ⬜ no hecho (fase posterior)
 
@@ -17,7 +17,7 @@ Leyenda: ✅ funcionando y probado · 🟡 parcial · ⏳ falta una credencial o
 - ✅ Proyectos: estados, etapas, siguiente acción obligatoria en curso, bloqueos (aparecen en Hoy), decisiones, entregas, changelog automático y manual, 8 plantillas + asistente de 5 pasos, guardar como plantilla.
 - ✅ Tareas: prioridades, fecha/hora, recurrencia, subtareas, checklist, lista/kanban, deslizar en el celular (→ completa, ← pospone), convertir en proyecto, **modo foco** con temporizador 25/50 y registro de tiempo.
 - ✅ **CRM**: clientes (fiscales ocultos y auditados), contactos (WhatsApp/tel), interacciones, oportunidades con kanban ponderado, ganada → asistente de proyecto, perdida con motivo, fusionar duplicados, ficha 360°.
-- ✅ **Presupuestos**: catálogo de servicios, numeración P-AAAA-NNNN, ítems y descuentos, ARS/USD, plan de cobro, versiones con comparación, estados con vencimiento automático, **PDF** (marca Luciano Rosano, monograma LR), texto para WhatsApp/email, aceptación → proyecto + cobros + oportunidad ganada.
+- ✅ **Presupuestos**: catálogo de servicios, numeración P-AAAA-NNNN, ítems y descuentos, ARS/USD, plan de cobro, versiones con comparación, estados con vencimiento automático, **PDF** (con la marca del negocio y sus iniciales; ver vuelta 24), texto para WhatsApp/email, aceptación → proyecto + cobros + oportunidad ganada.
 - ✅ **Finanzas**: libros, cuentas con saldo, movimientos y transferencias (con cotización manual), categorías, suscripciones con "registrar pago", por cobrar/pagar con pagos parciales, constancia "no válida como factura", reportes y CSV.
 - ✅ **Notas** (CodeMirror, `[[enlaces]]`, menciones `@cliente`/`#proyecto`, backlinks, menciones no enlazadas, frontmatter, nota diaria, versiones, exportación compatible con Obsidian) y **Cerebro** (grafo WebGL con constelaciones, pulso, panel/hoja inferior, grafo local, buscar y volar, filtros, línea de tiempo, vista lista).
 - ✅ **Facultad** (materias, evaluaciones, cuenta regresiva, plan de estudio → tareas) y **Calendario** (mes, semana, día, agenda; fuentes ocultables; iCal con token revocable).
@@ -27,7 +27,7 @@ Leyenda: ✅ funcionando y probado · 🟡 parcial · ⏳ falta una credencial o
 
 ### Segunda vuelta (F2)
 - ✅ **Colaboración transversal**: **etiquetas** con selector, búsqueda y creación al vuelo, filtro por etiqueta en Proyectos, Tareas y Clientes; **comentarios internos** (nunca visibles para clientes); panel **"Conectado con"** con relaciones implícitas (proyecto → cliente, tarea → proyecto) y enlaces manuales a cualquier elemento vía buscador; **vistas guardadas** por usuario (cualquier combinación de filtros de la URL). En las fichas de cliente, contacto, oportunidad, proyecto, tarea, presupuesto y sitio.
-- ✅ **Presupuestos con enlace público** (`/p/<token>`, ADR 0010): generar, copiar, mandar por WhatsApp o email (Brevo), revocar; el cliente ve el presupuesto con la marca Luciano Rosano, descarga el PDF y lo **acepta o rechaza online** (queda "Visto"; aceptar crea proyecto + cobros + oportunidad ganada).
+- ✅ **Presupuestos con enlace público** (`/p/<token>`, ADR 0010): generar, copiar, mandar por WhatsApp o email (Brevo), revocar; el cliente ve el presupuesto con la marca del negocio, descarga el PDF y lo **acepta o rechaza online** (queda "Visto"; aceptar crea proyecto + cobros + oportunidad ganada).
 - ✅ **Revisión semanal guiada** (`/revision-semanal`): asistente por pasos que termina en una nota "Revisión S## · AAAA".
 - ✅ **Notificaciones push** (Web Push con claves VAPID generadas y guardadas cifradas) por dispositivo + **preferencias por evento** (app / push / email) en Configuración → Notificaciones. ⏳ En el celular requiere el dominio con HTTPS.
 - ✅ **Activos técnicos** (`/activos`): dominios (con punycode), hosting, certificados (SSL, ARCA, otros), referencias a credenciales (solo Bitwarden), productos propios con versiones e instalaciones (versión nueva → tareas "Actualizar…" por instalación); vencimientos en Hoy y Calendario; convertir vencimientos sueltos en activos.
@@ -39,18 +39,18 @@ Leyenda: ✅ funcionando y probado · 🟡 parcial · ⏳ falta una credencial o
 - ✅ **Website Factory** (`/sitios`): alta desde proyecto, briefing por bloques con lista única de preguntas (copiar para WhatsApp, PDF), requerimientos MoSCoW, estructura (6 plantillas, editor, versiones), contenidos por slot, recursos (archivos de la Biblioteca), rondas de revisión, dominio y hosting, checklist de lanzamiento de 17 áreas, documentación viva, monitoreo.
 - ✅ **Biblioteca** (`/biblioteca`): subida por arrastrar o elegir (varios, con progreso) con validación por magic bytes, SVG sanitizado, nombres normalizados, máximo 100 MB y cuota por workspace; miniaturas WebP (sharp); cliente → proyecto → carpetas, vistas Logos/Imágenes/Documentos/Últimos, búsqueda y filtros, grilla y lista; ficha con metadatos, etiquetas, **versiones** (descargar y restaurar) y "adjuntado en"; descarga con **URL firmada de 5 min** + sesión; **kit de marca** por cliente (`/biblioteca/marca/<cliente>`); **plantillas** con `{{variables}}` (`/biblioteca/plantillas`); **adjuntos** en tareas, notas, clientes (pestaña Archivos) y comprobantes de movimientos; al purgar de la papelera se borra del almacenamiento (más job diario de huérfanos).
 
-- ✅ **Horas y rentabilidad**: registrar horas a mano o desde el Modo foco (proyecto/tarea, facturable, tarifa); pestaña Horas en proyectos, bloque Tiempo en tareas; **tarifa efectiva por hora** en proyectos y en Negocio, con objetivo editable en Configuración → Agencia.
+- ✅ **Horas y rentabilidad**: registrar horas a mano o desde el Modo foco (proyecto/tarea, facturable, tarifa); pestaña Horas en proyectos, bloque Tiempo en tareas; **tarifa efectiva por hora** en proyectos y en Negocio, con objetivo editable en Configuración → Tu negocio.
 - ✅ **CRM extra**: **etapas del pipeline editables** (Configuración → CRM), **servicios de interés** en oportunidades (precargan el presupuesto), **importar chats de WhatsApp** (una interacción por día, sin duplicar), **adjuntos en las conversaciones**, pestaña **Sitios** en la ficha de cliente.
 - ✅ **Plantillas de notas** con `{{fecha}}`, `{{titulo}}`, `{{cliente}}` (4 de base).
 - ✅ **Agentes internos con IA** (`/ia`): 9 agentes (Business, PM, Web Architect, Content, SEO, QA, Code Reviewer, Research, Repo) sobre las herramientas del MCP, con alcances por agente, aprobaciones, **tope mensual** en USD, trazas paso a paso y costos. La API key se guarda cifrada. ⏳ Ocultos hasta cargar la API key de Anthropic.
 - ✅ **Finanzas a Excel** (movimientos, resumen mensual y rentabilidad en .xlsx), además de CSV.
-- ✅ **Cerebro**: filtro por etiqueta. **Sitios**: capturas adjuntas en los ítems de revisión. **Biblioteca**: cuota editable en Configuración → Agencia.
+- ✅ **Cerebro**: filtro por etiqueta. **Sitios**: capturas adjuntas en los ítems de revisión. **Biblioteca**: cuota editable en Configuración → Tu negocio.
 - ✅ **Términos y privacidad** públicos (`/legal/terminos`, `/legal/privacidad`, Ley 25.326).
 
 ### F6 · Colaboradores y portal de clientes
 - ✅ **Usuarios e invitaciones** (Configuración → Usuarios, solo dueño/admin): invitar por email como admin, colaborador (con proyectos asignados) o cliente (con su cliente del CRM). Token de 256 bits guardado **hasheado**, vence a los 7 días, un solo uso; copiar el enlace (sin Brevo), generar uno nuevo, reenviar por email (con Brevo) o revocar. `/invitacion/<token>`: el invitado crea su cuenta (contraseña 12+) o acepta con la suya; admins y colaboradores **deben activar 2FA**. Lista con rol, último acceso, 2FA y proyectos; cambiar rol/alcance; **desactivar** (cierra sus sesiones, no borra datos) y reactivar. El dueño no se puede desactivar ni bajar de rol. Las cuentas solo se crean por invitación.
 - ✅ **Colaborador** (`member`): solo sus proyectos asignados y lo que cuelga de ellos (tareas, etapas, entregas, decisiones, bloqueos, sitios, comentarios, horas sin tarifa). Filtro centralizado `projectScope/siteScope/assertProjectAccess/assertEntityAccess` (`packages/modules/src/shared/db.ts`). Sin CRM, presupuestos, finanzas, notas, facultad, bandeja, biblioteca, configuración de la agencia, IA ni MCP; la navegación muestra solo Hoy, Proyectos, Tareas y Sitios, y cualquier otra ruta vuelve a Hoy. "Hoy" reducido (sus tareas, entregas y proyectos).
-- ✅ **Portal de clientes** (`/portal`, marca Luciano Rosano): sus proyectos con estado, etapa actual y avance; próximas entregas; ficha con etapas, **entregas para aprobar o pedir cambios** (evento + notificación al dueño), **feedback en la ronda de revisión abierta** del sitio, **recursos compartidos** (descarga con URL firmada de 5 min + sesión); **presupuestos** enviados: ver, PDF, aceptar o rechazar con nombre (misma lógica que el enlace público). Login con contraseña o **"Recibir enlace por email"** (magic link, solo para clientes y con Brevo); 2FA opcional. Un cliente que entra a la app interna es redirigido al portal.
+- ✅ **Portal de clientes** (`/portal`, con la marca del negocio): sus proyectos con estado, etapa actual y avance; próximas entregas; ficha con etapas, **entregas para aprobar o pedir cambios** (evento + notificación al dueño), **feedback en la ronda de revisión abierta** del sitio, **recursos compartidos** (descarga con URL firmada de 5 min + sesión); **presupuestos** enviados: ver, PDF, aceptar o rechazar con nombre (misma lógica que el enlace público). Login con contraseña o **"Recibir enlace por email"** (magic link, solo para clientes y con Brevo); 2FA opcional. Un cliente que entra a la app interna es redirigido al portal.
 - ✅ Ficha de archivo de la Biblioteca: interruptor **"Compartir con el cliente"** (usa la etiqueta reservada `compartido`).
 
 ### Tercera vuelta · mejoras, escalabilidad y diseño
@@ -60,7 +60,7 @@ Leyenda: ✅ funcionando y probado · 🟡 parcial · ⏳ falta una credencial o
 - ✅ **Compartir desde el celular** a la Bandeja (PWA Share Target) y **contador de notificaciones en el ícono** de la app instalada.
 - ✅ **Automatización «cobro vencido → recordatorio»** al cliente (pasa por Aprobaciones) y tarea de seguimiento.
 - ✅ **Informe mensual por cliente en PDF** (menú «…» de la ficha del cliente): tareas cerradas por proyecto, entregas, horas, abonos con horas usadas, sitios con disponibilidad, SSL y puntaje SEO, y dominios. Con tu marca, para mandar por WhatsApp o email.
-- ✅ **Carga de la semana** en Tareas: horas estimadas por día contra tu capacidad (Configuración → Agencia → horas por día hábil); lo vencido suma a hoy y marca los días por encima de tu capacidad.
+- ✅ **Carga de la semana** en Tareas: horas estimadas por día contra tu capacidad (Configuración → Tu negocio → horas por día hábil); lo vencido suma a hoy y marca los días por encima de tu capacidad.
 - ✅ **Claude por MCP**: `listar_abonos` (con ingreso recurrente y horas) y `crear_tarea` entiende fechas escritas («mañana 10hs», «el viernes»).
 - ✅ Pipeline: la probabilidad que ponés a mano queda marcada y se respeta al mover de etapa (antes podía pisarse si coincidía con la de una etapa intermedia).
 - ✅ Biblioteca: **vista previa de PDF** (pdf.js) y **mover carpetas y archivos** con Deshacer. Finanzas: **filtro y etiquetas en Movimientos** e **informe PDF** de reportes con la marca. Cerebro: **modo 3D** (carga diferida).
@@ -326,6 +326,37 @@ Tus tres pedidos (Trading 1.0, suite avanzada y Continuous Intelligence), **suma
 - **No existe operación real** ni conexión a brokers: no hay código que mande órdenes. Investigación en `docs/API_INTEGRATIONS.md`.
 - **Honestidad:** sin worker desplegado, nada corre solo. Los datos se bajan al abrir las pantallas y la mejora continua se revisa con «Revisar ahora».
 - Migraciones **0040** (trading), **0041** (órdenes y diario) y **0042** (evolución). Solo agregan.
+
+### Vigesimocuarta vuelta · producto vendible y fácil de entender (21/12/2026)
+Tu pedido: que se pueda vender y que lo entienda cualquiera. Auditoría, decisiones y límites en `docs/24-producto-vendible.md`; guía para venderlo en `docs/VENTA.md`.
+- ✅ **Marca de cada negocio** (Configuración → **Tu negocio**, antes «Agencia»):
+  - nombre, a qué se dedica, persona de contacto, email, WhatsApp, web y ciudad;
+  - salen de ahí presupuestos (PDF y enlace), portal, invitaciones, mails (remitente y encabezado), recuperar contraseña, páginas legales, login, constancias, informes, agentes de IA, MCP, repositorios y automatizaciones (`negocio.*`).
+  
+  **Ya no hay datos tuyos fijos en el código**: en tu instalación, tu nombre sale de la configuración.
+- ✅ **Todo se puede apagar**: 29 módulos en 6 grupos con descripciones simples (las 12 secciones que no se podían apagar ahora son módulos). Lo apagado desaparece del menú, de `Ctrl+K`, del mapa y de la ayuda, y no se borra nada.
+- ✅ **Bienvenida** (`/bienvenida`, solo el dueño):
+  - datos del negocio;
+  - cómo lo va a usar: agencia o estudio web, servicios profesionales, o todo;
+  - si suma lo personal.
+  
+  Se puede volver a hacer sin perder la configuración.
+- ✅ **Primeros pasos** en Hoy:
+  - 6 pasos que se tildan solos con datos reales (negocio, cliente, presupuesto, proyecto, movimiento y equipo);
+  - se ocultan con Deshacer.
+- ✅ **Ayuda en cada pantalla**:
+  - botón **«?»** arriba (en el celular, en el menú) con la ayuda de la pantalla en la que estás;
+  - **`/ayuda`** con buscador, 12 guías paso a paso, las 31 secciones explicadas, glosario de 31 términos y 10 preguntas frecuentes, filtrado por módulos y rol;
+  - un test impide sumar una sección sin su ayuda.
+- ✅ **Página del producto** (`/producto`, pública, apagada por defecto con `PRODUCT_PAGE`):
+  - qué hace, cómo funciona, seguridad y **lo que todavía no hace**;
+  - formulario **«Pedir una demo»**, que cae en tu Bandeja con aviso, con límite por IP y trampa para robots.
+- ✅ **Limpieza**:
+  - ejemplos sin nombres de negocios reales;
+  - enlace roto `/actividad` corregido;
+  - `first-setup.sh` pide `--email`, `ACME_EMAIL` es obligatorio y `EMAIL_FROM_NAME` queda vacío;
+  - lint en cero.
+- Migración **0043**: copia tu nombre como persona de contacto y deja prendidas las secciones nuevas. Solo agrega.
 
 ### Infraestructura (lista, falta el VPS)
 - ✅ Docker Compose (producción + staging), Caddy con HTTPS automático, imágenes web/worker sin root, CI (lint, typecheck, tests, e2e, gitleaks, auditoría de dependencias), deploy a staging por push y a producción por tag con aprobación, rollback, backups cifrados con rclone + prueba de restauración, hardening del VPS, runbooks. Probado localmente con Docker; ⏳ falta ejecutarlo en el VPS real.

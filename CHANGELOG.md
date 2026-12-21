@@ -2,7 +2,7 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones [SemVer](https://semver.org/lang/es/).
 
-## [Sin publicar] — 1.0.0-rc.1
+## [Sin publicar] — 1.0.0-rc.2
 ### Agregado
 - Fundaciones: monorepo, esquema completo de datos con migraciones, núcleo (dinero, fechas ART, CUIT, permisos, outbox), design system "Centro de mando" oscuro/claro.
 - Acceso con Better Auth: configuración inicial, login, 2FA TOTP obligatorio con códigos de respaldo, sesiones, cambio y recuperación de contraseña.
@@ -70,4 +70,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versione
   - alertas, centro de mando, agentes de motor propio y MCP `ver_trading`/`ver_trading_activo`.
   
   Sin operación real. **Mejora continua** (`/central/evolucion`): salud con estados honestos, propuestas con evidencia y memoria, aprobación solo humana, radar tecnológico, dependencias contra npm, puntaje de agentes, informe semanal, trabajos diario y semanal, y MCP `ver_evolucion`. Migraciones 0040–0042.
+- Vigesimocuarta vuelta: **producto vendible y fácil de entender** (`docs/24-producto-vendible.md`, `docs/VENTA.md`). Incluye:
+  - **marca de cada negocio** (Configuración → Tu negocio) en presupuestos, portal, invitaciones, mails, recuperar contraseña, legales, login, constancias, informes, agentes de IA, MCP, repositorios y automatizaciones, sin datos fijos de nadie en el código (ADR 0020, reemplaza a la 0008);
+  - **29 módulos en 6 grupos** que se pueden apagar (12 secciones nuevas como módulos);
+  - **bienvenida** con perfiles de uso y **primeros pasos** en Hoy que se tildan solos;
+  - **ayuda en cada pantalla** con el botón «?», **`/ayuda`** con buscador, guías, glosario y preguntas frecuentes, y un test que exige ayuda para cada sección;
+  - **página del producto** `/producto` con pedido de demo a la Bandeja (apagada por defecto, `PRODUCT_PAGE=1`).
+
+  Arreglos: enlace roto `/actividad`; ejemplos sin nombres de negocios reales; encabezado de los mails con el nombre del negocio; `first-setup.sh` pide `--email`; lint en cero. Migración 0043.
 - Decimocuarta vuelta: **Estudiar un activo** (`/inversiones/estudiar`): cripto, CEDEARs, acciones, ETFs y bonos, los tengas o no — tendencia, variaciones, gráfico con medias de 50 y 200 días, qué está pasando, por qué se mueve (mercado, dólar CCL/MEP), días de movimiento fuerte con sus noticias, números explicados, a favor y en contra, precios para mirar, qué conviene según tu plan, noticias y glosario; PDF, «Seguir este activo», aviso de movimiento fuerte que abre el estudio y MCP `estudiar_activo`.

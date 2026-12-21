@@ -1,7 +1,7 @@
 # AGENCYOS — reglas para Claude
 
 Dueño: Luciano Rosano (lucianorosanott@gmail.com). Es dueño de producto: decide y prueba. Vos escribís, desplegás y verificás.
-El sistema se llama **AGENCYOS**. Hacia los clientes (PDFs, presupuestos) la marca es **Luciano Rosano**.
+El sistema se llama **AGENCYOS** y se vende a otros negocios. Hacia los clientes (PDFs, presupuestos, portal, mails) la marca es la de cada negocio, cargada en Configuración → Tu negocio (en la instalación de Luciano: **Luciano Rosano**). Nunca fijar en el código datos de un negocio ni de una persona (ADR 0020, `shared/brand.ts`).
 Especificación: docs/00-LEEME.md (orden de lectura y precedencia). Estado: docs/ESTADO.md. Pendientes de Luciano: docs/PENDIENTES-LUCIANO.md.
 
 ## Siempre

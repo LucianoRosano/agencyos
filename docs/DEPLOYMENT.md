@@ -120,9 +120,10 @@ cd /opt/agencyos
 
 ```bash
 cd /opt/agencyos
-infra/scripts/first-setup.sh <dominio>
+infra/scripts/first-setup.sh <dominio> --email <email-del-responsable>
 ```
 
+- El **email es obligatorio** (no hay uno por defecto): le llegan los avisos de Let's Encrypt sobre los certificados y es el contacto de las notificaciones push. Si instalás AGENCYOS para otro negocio, usá el email de esa persona responsable.
 - Te pregunta si querés **un usuario y contraseña extra delante de staging** (recomendado: sí; guardalos en Bitwarden como "AGENCYOS · staging basic auth").
 - Crea `infra/.env`, `infra/.env.prod` e `infra/.env.staging` con **permisos 600** y secretos aleatorios (distintos para staging y producción). Nunca se suben a git.
 - Instala el crontab (backup 03:00, prueba de restauración el día 1) y la rotación de logs.
@@ -138,7 +139,9 @@ grep -E '^(AUTH_SECRET|APP_ENCRYPTION_KEY)=' infra/.env.prod
 
 **Cotización del dólar:** el worker la trae sola de `dolarapi.com` (gratis, sin clave) varias veces por día; necesita salida HTTPS a internet (la tiene por defecto). Para apagarla: `FX_DISABLED=1`.
 
-**Email (Brevo):** cuando tengas la API key, editá los dos archivos (`nano infra/.env.prod` y `nano infra/.env.staging`) y completá `BREVO_API_KEY` y `EMAIL_FROM`. Los cambios se aplican en el próximo deploy (o con `docker compose -f infra/docker-compose.yml --profile prod up -d web worker`).
+**Email (Brevo):** cuando tengas la API key, editá los dos archivos (`nano infra/.env.prod` y `nano infra/.env.staging`) y completá `BREVO_API_KEY` y `EMAIL_FROM`. Los cambios se aplican en el próximo deploy (o con `docker compose -f infra/docker-compose.yml --profile prod up -d web worker`). Dejá `EMAIL_FROM_NAME` vacío: los mails salen con el nombre del negocio cargado en Configuración → Tu negocio.
+
+**Página del producto (`/producto`):** está apagada. Para publicarla (para mostrar AGENCYOS y recibir pedidos de demo en la Bandeja), poné `PRODUCT_PAGE=1` en `infra/.env.prod` y reiniciá `web`. Apagada responde 404.
 
 ## 6. Cargar los secrets en GitHub
 
@@ -181,7 +184,8 @@ Comprobá en el navegador: `https://staging.<dominio>/api/health` → `{"ok":tru
 1. Abrí `https://staging.<dominio>/setup` (si activaste el usuario extra de staging, el navegador te lo pide primero).
 2. Completá nombre, email, contraseña (12+ caracteres; guardala en Bitwarden) y el **SETUP_TOKEN de staging**.
 3. La app te lleva a **activar 2FA**: escaneá el QR con tu app (Bitwarden Authenticator, Google Authenticator, etc.) y **guardá los 10 códigos de respaldo** en Bitwarden.
-4. Probá un cierre de sesión y un inicio con 2FA.
+4. Después aparece la **bienvenida** (`/bienvenida`): cargá los datos del negocio (son los que ven los clientes en presupuestos, portal y mails) y elegí cómo lo vas a usar. Se puede repetir cuando quieras.
+5. Probá un cierre de sesión y un inicio con 2FA.
 
 ## 9. Backups: rclone con tu Google Drive
 

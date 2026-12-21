@@ -1,6 +1,6 @@
 # Pendientes de Luciano
 
-**Actualizado:** 09/12/2026. Dos listas: lo que tenés que hacer vos (cuentas, compras, datos) y lo que falta del programa para una próxima pasada.
+**Actualizado:** 21/12/2026. Dos listas: lo que tenés que hacer vos (cuentas, compras, datos) y lo que falta del programa para una próxima pasada.
 
 ## A. Lo que tenés que hacer vos
 
@@ -10,8 +10,8 @@
 ### Para publicar (en este orden)
 1. **Comprar el VPS** Hostinger KVM 2 (São Paulo, Ubuntu 24.04) — o KVM 1 si preferís menos pago adelantado — y **un dominio**. Todo lo demás ya está preparado: seguí `docs/DEPLOYMENT.md` paso a paso.
 2. **Cargar los secrets en GitHub** (Settings → Secrets and variables → Actions): `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` (el detalle está en `docs/DEPLOYMENT.md`). Con eso, cada push a `main` despliega solo a staging.
-3. **Guardar en Bitwarden** los secretos que genera `infra/scripts/first-setup.sh` (`AUTH_SECRET`, `APP_ENCRYPTION_KEY`, contraseñas de la base) y la contraseña de cifrado de los backups.
-4. Abrir `https://staging.<tu-dominio>/setup` con el `SETUP_TOKEN`, crear tu cuenta y **activar el 2FA** (guardá los 10 códigos de respaldo en Bitwarden).
+3. **Preparar el servidor** con `infra/scripts/first-setup.sh <tu-dominio> --email <tu email>`. El email ahora es obligatorio: le llegan los avisos de los certificados. **Guardá en Bitwarden** los secretos que genera (`AUTH_SECRET`, `APP_ENCRYPTION_KEY`, contraseñas de la base) y la contraseña de cifrado de los backups.
+4. Abrir `https://staging.<tu-dominio>/setup` con el `SETUP_TOKEN`, crear tu cuenta y **activar el 2FA** (guardá los 10 códigos de respaldo en Bitwarden). Después te aparece la **bienvenida**: cargá «Luciano Rosano», tu email y tu WhatsApp, que es lo que ven tus clientes.
 5. **Backups:** configurar rclone con tu Google Drive (lucianorosanott@gmail.com) una sola vez (comando en `docs/DEPLOYMENT.md`).
 6. **Producción:** cuando staging esté bien, aprobar el tag `v1.0.0` (te lo pido yo; nada va a producción sin tu OK).
 
@@ -27,6 +27,20 @@
 - **Portal de clientes**: con Brevo configurado, las invitaciones se mandan solas y los clientes pueden entrar con "Recibir enlace por email". Sin Brevo, copiá el enlace de invitación (Configuración → Usuarios) y mandalo por WhatsApp. Para compartir archivos con un cliente, en la ficha del archivo activá "Compartir con el cliente" (el archivo tiene que estar vinculado al cliente o a un proyecto suyo).
 - **Passkeys**: después del primer ingreso, agregá la huella o Face ID de tu celular y de tu PC en Configuración → Seguridad.
 - **Instalá AGENCYOS en el celular** (Chrome → "Agregar a pantalla principal"): así aparece en el menú **Compartir** de cualquier app (WhatsApp, Chrome, Instagram) y lo que compartís cae en la Bandeja. El ícono muestra cuántas notificaciones tenés sin leer.
+
+### Para decidir (vigesimocuarta vuelta: venderlo)
+- **Precio**: en `docs/VENTA.md` §7 hay tres modelos (instalación + abono mensual, licencia anual o por usuario) y la cuenta para ponerle número. No puse precios: los decidís vos.
+- **Página del producto** (`/producto`): está apagada. Para publicarla, poné `PRODUCT_PAGE=1` en `infra/.env.prod` y reiniciá. Los pedidos de demo te caen en la Bandeja.
+- **Términos y privacidad**: ya usan el nombre de cada negocio, pero son un texto base. Antes de vendérselo a alguien, que los revise un abogado.
+- **Instalación de demo**: para mostrarlo, conviene una instalación aparte con datos inventados que cargues vos (la app no trae datos de ejemplo a propósito). Guion de 15 minutos en `docs/VENTA.md` §5.
+
+### Para probar (vigesimocuarta vuelta: producto vendible)
+- **Tu negocio** (Configuración → Tu negocio): revisá nombre, a qué te dedicás, persona de contacto, email, WhatsApp, web y ciudad. Abrí un presupuesto, su enlace público y el portal: todo tiene que decir lo que cargaste.
+- **Bienvenida** (`/bienvenida`, también desde Ayuda): elegí «Agencia o estudio web» y mirá cómo queda el menú. Volvé a entrar y elegí «Quiero ver todo» para recuperar todo. No se borra nada.
+- **Módulos** (Configuración → Módulos): ahora están en 6 grupos. Apagá, por ejemplo, Trading: desaparece del menú, de `Ctrl+K`, del mapa y de la ayuda. Prendelo y vuelve todo.
+- **Primeros pasos** en Hoy: se tildan solos a medida que cargás cosas. Probá «Ocultar» y después «Volver a mostrarlos» desde Ayuda.
+- **Ayuda**: en cualquier pantalla tocá **«?»** arriba a la derecha (en el celular, menú → Ayuda). Probá el buscador de `/ayuda` con «cobro» o «portal».
+- **Página del producto**: con `PRODUCT_PAGE=1` en tu `.env.local`, abrí `/producto` sin sesión, leé los textos (sobre todo «Lo que todavía no hace») y mandá un pedido de demo de prueba: te tiene que caer en la Bandeja.
 
 ### Para probar (vigesimotercera vuelta: Trading y mejora continua)
 - **Trading** (menú Personal → Trading): entrá al **panel** y mirá de dónde sale cada precio (proveedor, tipo y hora). Forex del BCE es de referencia diaria: no es un precio para operar.
@@ -168,7 +182,7 @@ Está en el menú, grupo **Personal → Inversiones** (solo lo ves vos). No comp
 - **Vencimientos fiscales:** Calendario → «Vencimientos fiscales» (monotributo, recategorización y la fecha de tu certificado de ARCA: 27/10/2028).
 
 ### Para probar (séptima vuelta: documentos, remitos y Cerebro)
-- **Presupuesto**: abrí uno y mirá la vista previa y el PDF (membrete nuevo, total destacado). Si querés cambiar el nombre, las iniciales o el pie, está en Configuración → Agencia.
+- **Presupuesto**: abrí uno y mirá la vista previa y el PDF (membrete nuevo, total destacado). Si querés cambiar el nombre, las iniciales o el pie, está en Configuración → Tu negocio.
 - **Comprobante y remito**: en un comercio de prueba cargá dirección, teléfono y CUIT en Ajustes → «Datos para comprobantes y remitos», hacé una venta (en el aviso tocá «Comprobante») y un pedido (botones «Remito» y «Con precios»).
 - **Cerebro**: probalo en tema claro y oscuro (Configuración → Perfil → tema, o el botón de sol/luna abajo a la izquierda).
 
@@ -184,11 +198,11 @@ Está en el menú, grupo **Personal → Inversiones** (solo lo ves vos). No comp
 - **Importar CSV** (Configuración → Datos): subí tu planilla de clientes o el extracto del banco; primero ves la vista previa.
 - **Fechas escritas**: en `Ctrl+K` o al crear una tarea escribí «Llamar a Sofía mañana 10hs» o «Entregar el viernes».
 - **Informe mensual para un cliente**: en la ficha del cliente, menú «…» → «Informe de octubre · PDF». Revisá que el texto y los datos te sirvan para mandarlo.
-- **Capacidad**: en Configuración → Agencia cargá tus horas de trabajo por día hábil; en Tareas aparece la carga de la semana (poné estimaciones a las tareas para que sea útil).
+- **Capacidad**: en Configuración → Tu negocio cargá tus horas de trabajo por día hábil; en Tareas aparece la carga de la semana (poné estimaciones a las tareas para que sea útil).
 - **Automatización «cobro vencido → recordatorio»** (Automatizaciones → plantillas): el email al cliente queda en Aprobaciones.
 - **Permisos extra de colaboradores** (Configuración → Usuarios), **un segundo workspace** (selector arriba en la barra lateral) y el **enlace por email** en una cuenta de cliente con 2FA activado.
 - **Capacidad de las próximas 6 semanas** (Negocio): poné estimación y fecha a tus tareas y horas incluidas a tus abonos; ahí ves cuánto te queda libre por semana.
-- **Presupuesto vs. real** (proyecto → Horas): cargá tu tarifa objetivo (Configuración → Agencia) y vinculá el presupuesto aceptado; avisa cuando un proyecto se pasa.
+- **Presupuesto vs. real** (proyecto → Horas): cargá tu tarifa objetivo (Configuración → Tu negocio) y vinculá el presupuesto aceptado; avisa cuando un proyecto se pasa.
 - **Encuesta de satisfacción**: cuando pases un proyecto a «Terminado», tu cliente ve la encuesta en su portal; el resultado aparece en su ficha y en Negocio.
 - **Captura sin conexión**: en el celular, poné modo avión, capturá algo y volvé a conectar: se sube solo a la Bandeja.
 - **Ajustar abonos por inflación** (Finanzas → Abonos → «Ajustar montos»): probá con un porcentaje y usá «Deshacer» si querés volver.
@@ -199,7 +213,7 @@ Está en el menú, grupo **Personal → Inversiones** (solo lo ves vos). No comp
 - Revisar la **carga inicial** (`pnpm admin import-inicial` muestra el plan; con `--aplicar` lo ejecuta): clientes y proyectos de tu contexto (A4), proyectos personales y los dos vencimientos (Claude Design 14/12/2026, certificado ARCA 27/10/2028). Ajustá lo que no esté bien desde la app.
 - **Cuentas de dinero** con saldo inicial, **suscripciones** (Claude, Hostinger, dominios, VPS) con montos y fechas, y el **catálogo de servicios** con precios (quedan como tareas en tu Bandeja).
 - **Materias y fechas** de la facultad.
-- Revisar el **texto base de los presupuestos** (Presupuestos → al crear uno; la plantilla base está en la base de datos) y tus datos en Configuración → Agencia (nombre "Luciano Rosano", email y WhatsApp 11 5526-0021 que aparecen en los PDFs).
+- Revisar el **texto base de los presupuestos** (Presupuestos → al crear uno; la plantilla base está en la base de datos) y **tus datos en Configuración → Tu negocio** (nombre «Luciano Rosano», email y WhatsApp 11 5526-0021). **Ya no están fijos en el código**: en una instalación nueva los cargás en la bienvenida, y en la base que ya tenías la migración 0043 copia tu nombre como persona de contacto.
 - ⚠️ **Exportar los diseños de LibreríaOS desde Claude Design antes del 14/12/2026** (también quedó como vencimiento en Hoy).
 
 ## B. Lo que falta del programa y mejoras propuestas
@@ -232,6 +246,14 @@ Todo lo de las fases F1–F6 está construido y probado, más una tercera vuelta
 - **Borrar todo un módulo** de una vez (con confirmación y papelera) y **retención** configurable (p. ej. borrar el diario de más de N años). Hoy se borra elemento por elemento.
 - **Avisos** de turnos de salud y mantenimiento del hogar por el worker (hoy se ven en Mi día y en su pantalla, sin aviso propio).
 - **Tutor con IA** en Aprender: necesita la API key de Anthropic.
+
+### Producto vendible: lo que falta (doc 24, `docs/VENTA.md` §9)
+- **Alta propia y cobro automático** (varios negocios en una sola instalación, con planes): hoy es **una instalación por cliente**. La base ya separa todo por espacio de trabajo; falta el panel de altas, los planes y el cobro.
+- **Panel para administrar muchas instalaciones**: actualizar todas juntas y ver su estado desde un lugar.
+- **Factura electrónica de ARCA** (ver la idea 2 de abajo): es lo primero que va a preguntar un comprador.
+- **Términos y privacidad** revisados por un abogado (texto base con el nombre de cada negocio).
+- **Marca en el autenticador y en las passkeys**: hoy dicen «AGENCYOS» (lo ve solo el equipo, no el cliente final).
+- **Otros idiomas y monedas**: hoy español de Argentina con pesos y dólares.
 
 ### Ideas para hacer crecer el negocio (propuestas, no hechas)
 1. **Cobrar online con Mercado Pago**: link de pago en cada cobro, abono y presupuesto aceptado; el webhook lo marca como cobrado y registra el ingreso. Necesita tu cuenta de Mercado Pago y credenciales de producción.
