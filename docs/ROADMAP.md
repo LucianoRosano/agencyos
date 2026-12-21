@@ -6,6 +6,14 @@ El plan original está en `docs/10-roadmap.md` (fases F0–F6, todas hechas). Es
 1. **VPS y dominio** → staging → producción con tu aprobación (`docs/DEPLOYMENT.md`). Sin esto nada corre 24/7.
 2. **Brevo** (emails) y **API key de Anthropic** con tope (agentes y tutor).
 
+## Producto para vender (siguiente vuelta, en orden)
+1. **Instalación de demo** con datos inventados, separada de la real, para mostrarlo (`docs/VENTA.md` §5).
+2. **Factura electrónica de ARCA** desde un cobro: es lo primero que pregunta un comprador.
+3. **Cobro online con Mercado Pago** en cobros, abonos y presupuestos aceptados.
+4. **Panel de instalaciones**: ver el estado y actualizar todas las instalaciones de tus clientes desde un lugar.
+5. **Alta propia con planes y cobro** (varios negocios en una instalación), solo si el modelo de venta lo pide.
+6. **Términos y privacidad** revisados por un abogado; marca propia en el autenticador y las passkeys.
+
 ## Vida inteligente (siguiente vuelta)
 1. **Fotos privadas** en Hogar y Experiencias (archivo privado de Vida, no visible para admins).
 2. **Importar Apple Health** desde el `export.zip` del iPhone (lectura en streaming).

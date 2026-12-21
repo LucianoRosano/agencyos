@@ -1,8 +1,11 @@
-# AGENCYOS · Digital Agency OS
+# AGENCYOS
 
-El centro de mando de Luciano Rosano: agencia, proyectos, dinero, conocimiento y facultad en un solo lugar, con Claude como equipo de trabajo vía MCP.
+**El sistema para manejar un negocio de servicios**: clientes, presupuestos, proyectos, cobros y el día a día en un solo lugar, con la marca de cada negocio y con Claude como equipo de trabajo (siempre con aprobación).
 
-> Hacia los clientes (presupuestos, constancias) la marca es **Luciano Rosano**.
+- **Para quién**: agencias y estudios web, freelancers y negocios que cobran por proyecto o por abono. Hecho para Argentina (pesos y dólares, CUIT, feriados, dd/mm/aaaa).
+- **Se entiende solo**: bienvenida guiada, primeros pasos que se tildan solos, botón **«?»** con la ayuda de cada pantalla y `/ayuda` con guías, glosario y preguntas frecuentes.
+- **Marca blanca**: lo que ven los clientes (presupuestos, portal, mails) sale de Configuración → Tu negocio ([ADR 0020](docs/adr/0020-marca-de-cada-negocio.md)).
+- **Venderlo**: guía, guion de demo y modelo de precio en [`docs/VENTA.md`](docs/VENTA.md); qué se hizo para que sea vendible en [`docs/24-producto-vendible.md`](docs/24-producto-vendible.md).
 
 ## Qué incluye
 | Área | Estado |
@@ -39,6 +42,9 @@ El centro de mando de Luciano Rosano: agencia, proyectos, dinero, conocimiento y
 | Facultad y Calendario (con iCal) | ✅ |
 | Servidor MCP con tokens de alcance limitado | ✅ |
 | Paleta `Ctrl+K`, búsqueda sin tildes, papelera 30 días, actividad, auditoría, exportación total, PWA | ✅ |
+| Marca de cada negocio, 29 módulos que se apagan, bienvenida, primeros pasos, ayuda en cada pantalla y página del producto con pedido de demo | ✅ |
+| Central de IA, decisiones (¿Conviene?), informes en PDF, inteligencia de mercado, objetivos y mejora continua | ✅ (la IA necesita la clave de Anthropic) |
+| Personal (solo el dueño): inversiones, divisas, vida, facultad y trading de práctica (sin dinero real) | ✅ |
 
 Detalle de lo hecho y lo pendiente: [`docs/ESTADO.md`](docs/ESTADO.md) y [`docs/PENDIENTES-LUCIANO.md`](docs/PENDIENTES-LUCIANO.md).
 

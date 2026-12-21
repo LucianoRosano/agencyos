@@ -4,6 +4,18 @@ Resumen corto y verificable. El detalle vuelta por vuelta está en `docs/ESTADO.
 
 Leyenda: ✅ hecho y probado (unit/integración + e2e en celular y escritorio, oscuro y claro) · 🟡 parcial · ⏳ listo, falta una credencial · ⬜ no hecho.
 
+## Producto vendible (doc 24) — 21/12/2026
+| Qué | Estado | Pruebas |
+|---|---|---|
+| Marca de cada negocio en todo lo que ve un cliente (presupuestos, portal, invitaciones, mails, legales, login, IA, MCP, repositorios, automatizaciones) | ✅ | integración `quotes`, unit `email-html` |
+| 29 módulos en 6 grupos que se apagan (sin borrar nada) | ✅ | e2e 53, accesibilidad de todas las rutas |
+| Bienvenida con perfiles de uso; el dueño llega apenas activa el 2FA | ✅ | integración `onboarding`, e2e 53 y primer ingreso |
+| Primeros pasos en Hoy que se tildan solos | ✅ | integración `onboarding` |
+| Ayuda en cada pantalla («?»), `/ayuda` con buscador, guías, glosario y preguntas | ✅ | unit `help` (ninguna sección sin ayuda), e2e 53 |
+| Página del producto con pedido de demo a la Bandeja | ✅ (apagada por defecto, `PRODUCT_PAGE=1`) | integración `product-demo`, e2e 53 |
+| Alta propia, planes y cobro automático (SaaS multi-negocio) | ⬜ | — |
+| Factura electrónica ARCA | ⬜ | — |
+
 ## Vida inteligente (doc 22) — 08/12/2026
 | Fase | Qué | Estado | Pruebas |
 |---|---|---|---|

@@ -29,6 +29,9 @@ Contiene la especificación completa de **AGENCYOS**, el sistema operativo propi
 | 14 | `14-agentes-ia.md` | AI Command Center: agentes, permisos, herramientas y trazabilidad |
 | 15 | `15-repositorios.md` | **Parámetro prioritario: Claude organiza los repositorios** |
 | 16 | `16-preguntas-abiertas.md` | Información que todavía falta de Luciano |
+| 20–23 | `20-sistema-operativo-ia.md` … `23-trading.md` | Ampliaciones por vuelta: Central de IA, ecosistema 3.0, Vida inteligente y Trading |
+| 24 | `24-producto-vendible.md` | **AGENCYOS como producto para vender**: marca de cada negocio, módulos, bienvenida, ayuda y página del producto |
+| — | `VENTA.md` | Cómo mostrarlo, venderlo y entregarlo a un negocio |
 | — | `contexto/AGENCYOS-CONTEXTO-DEFINITIVO.md` | Quién es Luciano, cómo trabaja, clientes, identidad visual |
 | — | `contexto/referencias/*.png` | Vistas de referencia: Hoy y Cerebro, en desktop y celular |
 
@@ -40,7 +43,7 @@ Contiene la especificación completa de **AGENCYOS**, el sistema operativo propi
 
 ## Supuestos explícitos
 
-- **Nombre del producto:** AGENCYOS (subtítulo: Digital Agency OS). Luciano lo eligió.
+- **Nombre del producto:** AGENCYOS (subtítulo: Digital Agency OS). Luciano lo eligió. Desde la vigesimocuarta vuelta (21/12/2026) también se vende a otros negocios: hacia los clientes de cada uno se usa **su** marca (`24-producto-vendible.md`, ADR 0020).
 - **"Que Claude me organice los repositorios"** se interpreta en dos niveles, y se implementan los dos:
   1. **Una sola vez, en la Fase 0:** Claude Code inventaría, ordena, estandariza y migra los repositorios y el código suelto de Luciano a GitHub, con convenciones fijas. Lo hace con su aprobación antes de cualquier cambio.
   2. **De forma permanente:** AGENCYOS tiene un módulo **Repositorios** y un **Repo Agent** que mantienen ese orden en el tiempo: detectan desvíos, proponen correcciones y las ejecutan con aprobación.
