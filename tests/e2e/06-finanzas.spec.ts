@@ -154,7 +154,8 @@ test("finanzas: cobro parcial de un cliente → constancia imprimible @visual", 
   expect(href).toMatch(/^\/finanzas\/constancia\/[0-9a-f-]{36}$/);
   await page.goto(href as string);
   await expect(page.getByText("Documento no válido como factura").first()).toBeVisible();
-  await expect(page.getByText("Luciano Rosano").first()).toBeVisible();
+  // La marca del negocio, en el encabezado de la constancia (no la del selector de espacio, oculta en el celular).
+  await expect(page.locator("main article").getByText("Luciano Rosano").first()).toBeVisible();
   await expect(page.getByText(clientName)).toBeVisible();
   await expect(page.getByText("$ 40.000,00")).toBeVisible();
   await expectNoHorizontalScroll(page);

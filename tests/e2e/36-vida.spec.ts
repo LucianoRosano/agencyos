@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
-import { expectAccessible, expectNoHorizontalScroll, login, settleAnimations, shot } from "./helpers";
+import { clickAndWaitForAction, expectAccessible, expectNoHorizontalScroll, login, settleAnimations, shot } from "./helpers";
 
 const E2E_DB = process.env.E2E_DATABASE_URL ?? "postgres://agencyos:agencyos@127.0.0.1:5432/agencyos_e2e";
 
@@ -75,9 +75,8 @@ test("vida: hábitos con racha, metas, personas, papeles, presupuesto, rueda, Ho
   await expect(page.getByText("Agregado: Meditar 10 minutos").first()).toBeVisible();
   const mark = main.getByRole("button", { name: "Marcar «Meditar 10 minutos»" });
   await expect(mark).toBeVisible();
-  await mark.click();
+  await clickAndWaitForAction(page, mark); // la marca es optimista: esperar a que el servidor la guarde
   await expect(main.getByRole("button", { name: "Desmarcar «Meditar 10 minutos»" })).toHaveAttribute("aria-pressed", "true");
-  await page.waitForLoadState("networkidle"); // la marca es optimista: esperar a que el servidor la guarde
   await page.reload();
   await expect(main.getByText("¡Todo hecho por hoy!")).toBeVisible();
 
@@ -106,9 +105,8 @@ test("vida: hábitos con racha, metas, personas, papeles, presupuesto, rueda, Ho
   await expect(page.getByRole("heading", { name: "Meditar 10 minutos", level: 1 })).toBeVisible();
   await expect(main.getByRole("img", { name: /Últimas 12 semanas: lo hiciste 1 días/ })).toBeVisible();
   const ayer = d.yesterday_dmy;
-  await main.getByRole("button", { name: `Marcar «Meditar 10 minutos» el ${ayer}` }).click();
+  await clickAndWaitForAction(page, main.getByRole("button", { name: `Marcar «Meditar 10 minutos» el ${ayer}` }));
   await expect(main.getByRole("button", { name: `Desmarcar «Meditar 10 minutos» el ${ayer}` })).toHaveAttribute("aria-pressed", "true");
-  await page.waitForLoadState("networkidle");
   await page.reload();
   await expect(main.getByRole("img", { name: /Últimas 12 semanas: lo hiciste 2 días/ })).toBeVisible();
   await check(page, "vida-habito", info.project.name);

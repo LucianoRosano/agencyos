@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { totp } from "./totp";
 
 export const OWNER = { name: "Luciano Rosano", email: "lucianorosanott@gmail.com", password: "ContraseñaSegura2026!" };
@@ -68,6 +68,16 @@ export async function expectNoHorizontalScroll(page: Page) {
     return { overflow: document.documentElement.scrollWidth - w, culprits };
   });
   expect(overflow, `scroll horizontal (${culprits.join(" | ")})`).toBeLessThanOrEqual(1);
+}
+
+/**
+ * Hace clic y espera a que el servidor responda la acción (para botones optimistas, que cambian antes de guardar).
+ * `waitForLoadState("networkidle")` no sirve después de cargar: ya se cumplió y vuelve al instante.
+ */
+export async function clickAndWaitForAction(page: Page, target: Locator) {
+  const saved = page.waitForResponse((r) => r.request().method() === "POST" && Boolean(r.request().headers()["next-action"]));
+  await target.click();
+  expect((await saved).ok()).toBe(true);
 }
 
 /** Espera a que terminen las animaciones finitas (transición entre pantallas, aparición de skeletons) antes de medir contraste. */

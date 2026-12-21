@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
-import { expectAccessible, expectNoHorizontalScroll, login, settleAnimations, shot } from "./helpers";
+import { clickAndWaitForAction, expectAccessible, expectNoHorizontalScroll, login, settleAnimations, shot } from "./helpers";
 
 const E2E_DB = process.env.E2E_DATABASE_URL ?? "postgres://agencyos:agencyos@127.0.0.1:5432/agencyos_e2e";
 
@@ -91,7 +91,7 @@ test("vida: Mi día con prioridades sugeridas, choques y cierre; semana, agenda 
   await expect(main.getByText(/Pospuesta 3 veces/)).toBeVisible();
 
   // Marcar hecha la prioridad marca la tarea real
-  await main.getByRole("button", { name: "Marcar «Pagar el monotributo» como hecha" }).click();
+  await clickAndWaitForAction(page, main.getByRole("button", { name: "Marcar «Pagar el monotributo» como hecha" }));
   await expect(main.getByRole("button", { name: "Marcar «Pagar el monotributo» como pendiente" })).toHaveAttribute("aria-pressed", "true");
   const [task] = await q<{ status: string }>("select status from task where title = 'Pagar el monotributo'");
   expect(task?.status).toBe("done");
