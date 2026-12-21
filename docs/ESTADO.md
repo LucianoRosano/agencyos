@@ -371,7 +371,18 @@ Tu pedido: que se pueda vender y que lo entienda cualquiera. Auditoría, decisio
 ### Infraestructura (lista, falta el VPS)
 - ✅ Docker Compose (producción + staging), Caddy con HTTPS automático, imágenes web/worker sin root, CI (lint, typecheck, tests, e2e, gitleaks, auditoría de dependencias), deploy a staging por push y a producción por tag con aprobación, rollback, backups cifrados con rclone + prueba de restauración, hardening del VPS, runbooks. Probado localmente con Docker; ⏳ falta ejecutarlo en el VPS real.
 
-### Calidad (última corrida: 09/12/2026)
+### Calidad (última corrida: 21/12/2026)
+- **Vigesimocuarta vuelta (21/12/2026, producto vendible):**
+  - **Vitest:** **944 tests en verde**. Los nuevos cubren marca por negocio, bienvenida y perfiles, primeros pasos, ayuda de cada sección, búsqueda de la ayuda con otras formas de la palabra, mails con la marca, pedido de demo y carga inicial desde un archivo (validación, vista previa e idempotencia).
+  - **Suite e2e completa** (308 pruebas, build de producción, mobile-390 y desktop-1440, oscuro y claro): **297 en verde**, 2 salteadas por diseño y 9 fallas que vienen de 5 causas, todas corregidas:
+    - un enlace sin subrayar en Módulos (axe);
+    - la búsqueda de la ayuda no encontraba «Por cobrar» con «cobro»;
+    - el menú «más» del celular no se desplazaba, así que «Ayuda» quedaba fuera de la pantalla;
+    - una carrera en la prueba de hábitos: `networkidle` no espera a las acciones;
+    - una prueba de Finanzas que encontraba primero el nombre oculto del selector de espacio.
+  - **Segunda corrida focalizada** (núcleo, CRM, finanzas, sitios, activos, portal, rendimiento, accesibilidad de todas las rutas, Vida, Vida-plan y producto, en los 4 proyectos): **80 en verde, 0 fallas**.
+  - **Rendimiento:** JS inicial máximo de **169,5 KB** (ficha de proyecto), todas las rutas bajo 170 KB. LCP de Hoy en el celular: **708 ms**.
+  - **Revisión:** typecheck y lint en verde, capturas revisadas (bienvenida, ayuda, hoja de ayuda, producto y Hoy).
 - **Vigesimotercera vuelta (09/12/2026, Trading y mejora continua):** Vitest **920 tests en verde** (nuevos: indicadores contra valores conocidos, agregación de velas, sesiones con horario de verano, tamaño de posición en Forex y futuros, vencimientos, régimen sin mirar el futuro, backtest, validación, arena, academia, rectángulos del mapa, salud y propuestas de mejora; integración de trading de punta a punta, MCP con y sin alcance, y evolución con un registro de npm simulado). E2E nuevas `51-trading` (las 16 pantallas con axe y sin scroll horizontal, estrategia desde plantilla → prueba con supuestos, repaso que avanza y se evalúa) y `52-evolucion` (revisar, aprobar con nota, radar, informe) **en verde en los 4 proyectos**. Capturas revisadas: se corrigieron el estado del selector después de aprobar y una página demasiado larga en el celular. **Suite e2e completa** (300 pruebas, build de producción, mobile-390 y desktop-1440, oscuro y claro, con axe, sin scroll horizontal y presupuesto de JS): **294 en verde** (56 min), 1 salteada por diseño, 1 sin correr y 4 fallas, corregidas y verificadas en una segunda corrida (rendimiento, inversiones y las dos de Vida en los 4 proyectos: 16/16):
   - **/inversiones/operaciones llegó a 170,1 KB** por el ítem nuevo del menú. El formulario de operaciones ahora se descarga al abrir la hoja (`tx-form.tsx`) y quedó en **169,1 KB**, la ruta más cerca del tope.
   - Dos carreras en pruebas viejas de Vida: recargar antes de que el servidor guardara la marca de un hábito, y corregir un enlace antes de que llegara el error «URL inválida».
@@ -399,7 +410,7 @@ Tu pedido: que se pueda vender y que lo entienda cualquiera. Auditoría, decisio
 - Capturas: `docs/capturas/<proyecto>/*.png`.
 
 ## En curso
-- Nada a medio hacer. **Trading** y **mejora continua**: lo que falta depende de proveedores, de IA o del servidor (ver `docs/ROADMAP.md`). **Vida inteligente** (`docs/22-vida-inteligente.md`): las 12 fases hechas y probadas; de la 12 quedó afuera a propósito lo que requeriría procesos en segundo plano (ver `docs/PENDIENTES-LUCIANO.md` → «Vida inteligente: lo que falta»).
+- Nada a medio hacer. **Producto vendible** (`docs/24-producto-vendible.md`, `docs/VENTA.md`): listo para mostrar; para venderlo faltan decisiones tuyas (precio, repositorio privado de distribución, revisión legal), anotadas en `docs/PENDIENTES-LUCIANO.md`. **Trading** y **mejora continua**: lo que falta depende de proveedores, de IA o del servidor (ver `docs/ROADMAP.md`). **Vida inteligente** (`docs/22-vida-inteligente.md`): las 12 fases hechas y probadas; de la 12 quedó afuera a propósito lo que requeriría procesos en segundo plano (ver `docs/PENDIENTES-LUCIANO.md` → «Vida inteligente: lo que falta»).
 
 ## Siguiente (fases posteriores)
 Ver `docs/PENDIENTES-LUCIANO.md` → "Lo que falta del programa".
