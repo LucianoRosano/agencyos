@@ -104,8 +104,8 @@ export function CommandPalette({
     { label: "Subir documento al Cerebro (PDF, Word)", href: "/cerebro/documentos", icon: <FileUp />, show: has("brain") || has("notes") },
     { label: "Respuestas rápidas (WhatsApp y email)", href: "/crm/respuestas", icon: <MessageSquareText />, show: has("crm") },
     { label: "Registrar movimiento", href: "/finanzas/movimientos?nuevo=1", icon: <Wallet />, show: has("finance") },
-    { label: "¿Conviene? Evaluar una venta, compra o negocio", href: "/conviene/nueva", icon: <Scale />, show: !limited },
-    { label: "Imprimir un informe (PDF)", href: "/informes", icon: <Printer />, show: !limited },
+    { label: "¿Conviene? Evaluar una venta, compra o negocio", href: "/conviene/nueva", icon: <Scale />, show: !limited && has("decide") },
+    { label: "Imprimir un informe (PDF)", href: "/informes", icon: <Printer />, show: !limited && has("reports") },
   ].filter((c) => c.show);
   const nav = navFor(enabledModules, role);
   const extras = EXTRA_PAGES.filter(

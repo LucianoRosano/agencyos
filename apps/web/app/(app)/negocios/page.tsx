@@ -25,7 +25,7 @@ export default async function NegociosPage() {
   return (
     <div className="mx-auto max-w-6xl">
       <PageHeader
-        eyebrow="CEO Office"
+        eyebrow="Negocios propios"
         title="Mis negocios"
         description="Tus negocios propios y las ideas que estudiás: resultados por mes, competencia, proveedores, viabilidad y WooCommerce."
         accent={NEGOCIOS_ACCENT}

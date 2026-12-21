@@ -18,7 +18,7 @@ export default async function ShopsAdminPage() {
   return (
     <div className="mx-auto max-w-6xl">
       <PageHeader
-        eyebrow="SaaS de gestión"
+        eyebrow="Sistema para tus clientes con local"
         title="Comercios"
         description="Sistema de gestión para tus clientes con comercio: ventas, stock, pedidos, clientes, estadísticas y reportes automáticos. Cada comercio entra en /comercio con sus usuarios."
         accent="#4F7A52"

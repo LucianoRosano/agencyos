@@ -41,7 +41,7 @@ export default async function InteligenciaPage({ searchParams }: { searchParams:
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader
-        eyebrow="Global & Market Intelligence"
+        eyebrow="Noticias y mercados"
         title="Inteligencia"
         description={
           channel

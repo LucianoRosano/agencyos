@@ -6,28 +6,78 @@ import { z } from "zod";
 import { getDb } from "../shared/db";
 import { cursorColumn, orderByKeys, paginate, type SortKey } from "../shared/pagination";
 
-export const OPTIONAL_MODULES = [
-  { key: "inbox", label: "Bandeja", description: "Captura rápida y procesamiento uno por uno." },
-  { key: "projects", label: "Proyectos y tareas", description: "Proyectos, plantillas, tareas, modo foco." },
-  { key: "crm", label: "CRM", description: "Clientes, contactos, interacciones y oportunidades." },
-  { key: "quotes", label: "Presupuestos", description: "Catálogo de servicios, presupuestos con PDF y versiones." },
-  { key: "finance", label: "Finanzas", description: "Cuentas, movimientos, suscripciones, por cobrar y por pagar." },
-  { key: "notes", label: "Notas", description: "Markdown con [[enlaces]]: el reemplazo de Obsidian." },
-  { key: "brain", label: "Cerebro", description: "Grafo de todo lo conectado." },
-  { key: "calendar", label: "Calendario", description: "Todas las fechas del sistema en un lugar." },
-  { key: "study", label: "Facultad", description: "Materias, evaluaciones y apuntes." },
-  { key: "ai", label: "IA / MCP", description: "Servidor MCP para que Claude opere AGENCYOS y agentes internos." },
-  { key: "sites", label: "Sitios (Website Factory)", description: "Producción de sitios: briefing, estructura, contenidos, revisiones y publicación." },
-  { key: "assets", label: "Activos técnicos", description: "Dominios, hosting, certificados, productos propios e instalaciones; monitoreo." },
-  { key: "seo", label: "SEO Auditor", description: "Auditorías SEO con datos reales y comparación en el tiempo." },
-  { key: "repos", label: "Repositorios", description: "GitHub ordenado: estándar, puntaje de salud y planes con aprobación." },
-  { key: "library", label: "Biblioteca", description: "Archivos, versiones, kits de marca y plantillas reutilizables." },
-  { key: "automations", label: "Automatizaciones", description: "Reglas: cuando pasa X, hacer Y (con aprobación para lo externo)." },
-  { key: "review", label: "Revisión semanal", description: "Asistente guiado para cerrar la semana." },
+/** Áreas en las que se agrupan los módulos (Configuración → Módulos y la bienvenida). */
+export const MODULE_GROUPS = [
+  { key: "trabajo", label: "Trabajo de todos los días" },
+  { key: "numeros", label: "Números y decisiones" },
+  { key: "web", label: "Producción web" },
+  { key: "conocimiento", label: "Conocimiento" },
+  { key: "ia", label: "IA y automatización" },
+  { key: "personal", label: "Personal (solo lo ve el dueño)" },
 ] as const;
+
+/**
+ * Módulos que se prenden y apagan. Lo apagado desaparece del menú y deja de calcularse, pero no se borra nada.
+ * Las descripciones están escritas para cualquier persona, sin jerga.
+ */
+export const OPTIONAL_MODULES = [
+  { key: "inbox", group: "trabajo", label: "Bandeja", description: "Anotá cualquier cosa al vuelo y después la ordenás de a una." },
+  { key: "crm", group: "trabajo", label: "Clientes", description: "Tus clientes, sus contactos, lo que hablaron y las ventas en curso." },
+  { key: "projects", group: "trabajo", label: "Proyectos y tareas", description: "Cada trabajo con sus etapas, tareas, fechas y quién hace qué." },
+  {
+    key: "quotes",
+    group: "trabajo",
+    label: "Presupuestos",
+    description: "Presupuestos prolijos en PDF que el cliente acepta y firma en línea.",
+  },
+  { key: "finance", group: "trabajo", label: "Finanzas", description: "Lo que entra y sale, lo que te deben y lo que debés, por moneda." },
+  { key: "calendar", group: "trabajo", label: "Calendario", description: "Todas las fechas (tareas, cobros, vencimientos) en un solo lugar." },
+  { key: "review", group: "trabajo", label: "Revisión semanal", description: "Una guía corta para cerrar la semana y planear la próxima." },
+  { key: "business", group: "numeros", label: "Negocio", description: "Tus indicadores (ventas, cobros, margen) calculados con tus datos reales." },
+  { key: "reports", group: "numeros", label: "Informes", description: "Todo para imprimir o mandar en PDF: elegís el período y lo bajás." },
+  {
+    key: "decide",
+    group: "numeros",
+    label: "¿Conviene?",
+    description: "Antes de vender, comprar o pagar en cuotas, cargás los números y te dice si conviene y por qué.",
+  },
+  { key: "ventures", group: "numeros", label: "Mis negocios", description: "Tus negocios propios e ideas: resultados por mes, competencia y viabilidad." },
+  { key: "shops", group: "numeros", label: "Comercios", description: "Un sistema de ventas y stock para darles a tus clientes que tienen local." },
+  { key: "sites", group: "web", label: "Sitios web", description: "Producción de sitios paso a paso: briefing, contenidos, revisiones y publicación." },
+  { key: "assets", group: "web", label: "Activos técnicos", description: "Dominios, hosting y certificados, con aviso antes de que venzan." },
+  { key: "seo", group: "web", label: "SEO", description: "Cómo aparece un sitio en Google, con datos reales y comparación en el tiempo." },
+  { key: "repos", group: "web", label: "Repositorios", description: "Tu código en GitHub ordenado, con chequeos y cambios que aprobás vos." },
+  { key: "library", group: "web", label: "Biblioteca", description: "Archivos, versiones y kits de marca de cada cliente." },
+  { key: "notes", group: "conocimiento", label: "Notas", description: "Notas enlazadas entre sí, como un cuaderno que se ordena solo." },
+  { key: "brain", group: "conocimiento", label: "Cerebro", description: "Buscá en todo lo que guardaste y mirá cómo se conecta." },
+  { key: "intel", group: "conocimiento", label: "Inteligencia", description: "Noticias y señales del mercado de las fuentes que elegís." },
+  { key: "study", group: "conocimiento", label: "Facultad", description: "Materias, exámenes y apuntes, si estudiás." },
+  { key: "ai", group: "ia", label: "IA", description: "Conectá Claude para que te ayude con tus datos, siempre con tu aprobación." },
+  {
+    key: "central",
+    group: "ia",
+    label: "Central de agentes",
+    description: "Un equipo de asistentes de IA que reparte un pedido, junta los resultados y te marca las dudas.",
+  },
+  { key: "control", group: "ia", label: "Centro de control", description: "Objetivos, agentes, skills y herramientas en un solo tablero." },
+  {
+    key: "automations",
+    group: "ia",
+    label: "Automatizaciones",
+    description: "Reglas del tipo «cuando pase esto, hacé aquello»; lo que sale hacia afuera pide tu OK.",
+  },
+  { key: "invest", group: "personal", label: "Inversiones", description: "Tu cartera con precios reales, análisis y simulador." },
+  { key: "trading", group: "personal", label: "Trading", description: "Gráficos, estrategias y operaciones de práctica, sin dinero real." },
+  { key: "fx", group: "personal", label: "Divisas", description: "Dólares, inflación y cómo te afecta que suban o bajen." },
+  { key: "life", group: "personal", label: "Vida", description: "Hábitos, metas, salud, casa y experiencias." },
+] as const;
+
+export type ModuleKey = (typeof OPTIONAL_MODULES)[number]["key"];
 
 export const workspaceInput = z.object({
   agencyName: zOptText(120),
+  agencyTagline: zOptText(80),
+  contactName: zOptText(80),
   agencyEmail: zEmail,
   agencyPhone: zPhone,
   agencyWebsite: zUrl,
